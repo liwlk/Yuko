@@ -14,6 +14,7 @@ export interface Props {
   nextLabel?: string;
   footerSummary?: string;
   ogImageAlt?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -25,10 +26,17 @@ const {
   nextLabel,
   footerSummary,
   ogImageAlt = 'Símbolo e marca Yuko — Parceria Assistida entre Devs Independentes e Microempresas',
+  noindex = false,
 } = Astro.props;
 
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://yuko-one.vercel.app';
-const canonicalUrl = new URL(currentPath || '/', `${siteOrigin}/`).toString();
+const normalizedCanonicalPath =
+  !currentPath || currentPath === '/'
+    ? '/'
+    : currentPath.endsWith('/')
+      ? currentPath
+      : `${currentPath}/`;
+const canonicalUrl = new URL(normalizedCanonicalPath, `${siteOrigin}/`).toString();
 const ogImageUrl = new URL('/assets/og-yuko-v2.png', `${siteOrigin}/`).toString();
 ---
 
@@ -39,14 +47,18 @@ const ogImageUrl = new URL('/assets/og-yuko-v2.png', `${siteOrigin}/`).toString(
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
     <meta name="theme-color" content="#a93714" />
 
     <!-- Open Graph / Discord / WhatsApp / LinkedIn -->
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Yuko" />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />

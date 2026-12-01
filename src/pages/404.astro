@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Página não encontrada (404) — Yuko"
+  description="O endereço acessado não existe ou foi movido. Volte à página inicial da Yuko ou acesse o Ciclo de Entrega Assistida, Extensões, Qualidade & LGPD e Manual v1.0."
+  ogImageAlt="Página não encontrada — Yuko"
+  currentPath="/404/"
+  footerVariant="compact"
+  nextHref="/"
+  nextLabel="Voltar ao Início →"
+  noindex={true}
+>
+  <section class="sub-hero" aria-labelledby="erro404Heading">
+    <div class="container">
+      <div class="section-kicker">Erro 404 · Endereço indisponível</div>
+      <h1 id="erro404Heading" class="sub-hero-title">Página não encontrada</h1>
+      <p class="hero-lead">
+        O caminho acessado não está disponível neste endereço. Use os atalhos abaixo para retornar ao fluxo principal ou consultar a documentação pública da Yuko.
+      </p>
+      <div class="hero-actions" style="margin-bottom:0">
+        <a href="/" class="btn btn-primary">Ir para a página inicial</a>
+        <a href="/#simulador" class="btn btn-tonal">Simular pedido</a>
+        <a href="/manual/" class="btn btn-outline">Consultar Manual v1.0</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rotas404Heading" style="padding-top:24px">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Navegação assistida</div>
+        <h2 id="rotas404Heading" class="section-title">Continue explorando a Yuko</h2>
+        <p class="section-desc">
+          Acesse diretamente as seções centrais para conhecer as portas públicas, as 6 etapas da entrega e os critérios de qualidade e LGPD.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="m3-card">
+          <div>
+            <h3 style="margin-bottom:8px">Ciclo de Entrega Assistida</h3>
+            <p>
+              Veja as 6 etapas da esteira sem caixa-preta, os papéis de executor, revisores (2+ pares) e suporte, além da regra de continuidade em 5 dias úteis.
+            </p>
+          </div>
+          <div style="margin-top:auto">
+            <a href="/ciclo/" class="btn btn-tonal btn-sm">Explorar as 6 etapas →</a>
+          </div>
+        </article>
+
+        <article class="m3-card">
+          <div>
+            <h3 style="margin-bottom:8px">Extensões &amp; Discord</h3>
+            <p>
+              Conheça as 6 extensões públicas da Yuko, as 6 frentes internas e nosso ponto de encontro voluntário e autônomo no Discord.
+            </p>
+          </div>
+          <div style="margin-top:auto">
+            <a href="/extensoes/" class="btn btn-tonal btn-sm">Ver extensões e Discord →</a>
+          </div>
+        </article>
+
+        <article class="m3-card">
+          <div>
+            <h3 style="margin-bottom:8px">Qualidade, Segurança &amp; LGPD</h3>
+            <p>
+              Consulte os critérios de pronto (DoD), tecnologias maduras sem dependência de nuvem (lock-in) e a aplicação prática da LGPD.
+            </p>
+          </div>
+          <div style="margin-top:auto">
+            <a href="/governanca/" class="btn btn-tonal btn-sm">Ver padrões e LGPD →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

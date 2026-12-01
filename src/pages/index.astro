@@ -104,19 +104,7 @@ import {
                 )}
               </div>
               <h3>{pillar.title}</h3>
-              <p class={pillar.topics?.length ? 'feature-intro' : undefined}>{pillar.description}</p>
-              {pillar.topics && pillar.topics.length > 0 && (
-                <ul class="feature-topics">
-                  {pillar.topics.map((topic) => (
-                    <li>
-                      <span class="feature-topic-dot" aria-hidden="true" />
-                      <span>
-                        <strong>{topic.title}</strong> — {topic.detail}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <p>{pillar.description}</p>
             </div>
             <span class="feature-tag">{pillar.tag}</span>
           </a>
