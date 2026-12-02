@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const REVEAL_SELECTOR =
-  '.section-head, .feature-card, .plan-card, .lab-panel, .m3-card:not([data-glossary-item]):not(#glossaryEmpty), .cta-banner, .control-table';
+  '.section-head, .feature-card, .plan-card, .audience-card, .faq-item, .lab-panel, .m3-card:not([data-glossary-item]):not(#glossaryEmpty), .cta-banner, .control-table, .control-dl';
 
 let pluginRegistered = false;
 let listenersBound = false;
@@ -10,6 +10,8 @@ let progressTrigger: ScrollTrigger | null = null;
 let batchTriggers: ScrollTrigger[] = [];
 let scrollFallbackHandler: (() => void) | null = null;
 let resizeRefreshHandler: (() => void) | null = null;
+let hashChangeHandler: (() => void) | null = null;
+let popStateHandler: (() => void) | null = null;
 let resizeTimer: number | null = null;
 let choreographyEpoch = 0;
 let pendingRevealTargets = new Set<HTMLElement>();
@@ -47,6 +49,24 @@ function getRevealTargets(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR)).filter(
     (el) => !el.hidden && !el.hasAttribute('hidden')
   );
+}
+
+function getHashTargetElement(hashOverride?: string): HTMLElement | null {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  const rawHash = hashOverride ?? window.location.hash;
+  if (!rawHash || rawHash.length <= 1) return null;
+  let id = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Keep raw id if URI decoding fails
+  }
+  return id ? document.getElementById(id) : null;
+}
+
+function isHashRelatedElement(el: HTMLElement, hashTarget: HTMLElement | null): boolean {
+  if (!hashTarget) return false;
+  return el === hashTarget || hashTarget.contains(el) || el.contains(hashTarget);
 }
 
 function clearInlineRevealStyles(targets: HTMLElement[]): void {
@@ -103,8 +123,6 @@ function bindGlobalLifecycleListeners(): void {
     };
     if (typeof mq.addEventListener === 'function') {
       mq.addEventListener('change', handleMotionPrefChange);
-    } else if (typeof mq.addListener === 'function') {
-      mq.addListener(handleMotionPrefChange);
     }
   }
 }
@@ -140,6 +158,16 @@ export function destroyChoreography(): void {
     resizeRefreshHandler = null;
   }
 
+  if (typeof window !== 'undefined' && hashChangeHandler) {
+    window.removeEventListener('hashchange', hashChangeHandler);
+    hashChangeHandler = null;
+  }
+
+  if (typeof window !== 'undefined' && popStateHandler) {
+    window.removeEventListener('popstate', popStateHandler);
+    popStateHandler = null;
+  }
+
   const targets = getRevealTargets();
   if (targets.length > 0) {
     clearInlineRevealStyles(targets);
@@ -155,7 +183,8 @@ export function initChoreography(): void {
   destroyChoreography();
 
   const epochAtInit = choreographyEpoch;
-  const stReady = ensureScrollTrigger();
+  const simplifyMotion = shouldSimplifyMotion();
+  const stReady = simplifyMotion ? false : ensureScrollTrigger();
 
   updateScrollProgress();
 
@@ -184,12 +213,13 @@ export function initChoreography(): void {
     attachScrollFallback();
   }
 
-  const revealPendingInFoldAndRefresh = () => {
+  const revealPendingInFoldAndRefresh = (immediate = false) => {
     if (epochAtInit !== choreographyEpoch) return;
     updateScrollProgress();
 
     if (pendingRevealTargets.size > 0) {
       const threshold = window.innerHeight * 0.92;
+      const hashTarget = getHashTargetElement();
       const nowVisible: HTMLElement[] = [];
 
       for (const el of pendingRevealTargets) {
@@ -197,25 +227,29 @@ export function initChoreography(): void {
           pendingRevealTargets.delete(el);
           continue;
         }
-        if (el.getBoundingClientRect().top <= threshold) {
+        if (el.getBoundingClientRect().top <= threshold || isHashRelatedElement(el, hashTarget)) {
           pendingRevealTargets.delete(el);
           nowVisible.push(el);
         }
       }
 
       if (nowVisible.length > 0) {
-        try {
-          gsap.to(nowVisible, {
-            opacity: 1,
-            y: 0,
-            duration: 0.48,
-            stagger: 0.06,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            overwrite: 'auto',
-          });
-        } catch {
+        if (immediate || shouldSimplifyMotion()) {
           clearInlineRevealStyles(nowVisible);
+        } else {
+          try {
+            gsap.to(nowVisible, {
+              opacity: 1,
+              y: 0,
+              duration: 0.48,
+              stagger: 0.06,
+              ease: 'power2.out',
+              clearProps: 'transform,opacity',
+              overwrite: 'auto',
+            });
+          } catch {
+            clearInlineRevealStyles(nowVisible);
+          }
         }
       }
     }
@@ -240,6 +274,18 @@ export function initChoreography(): void {
   };
   window.addEventListener('resize', resizeRefreshHandler, { passive: true });
 
+  hashChangeHandler = () => {
+    revealPendingInFoldAndRefresh(true);
+  };
+  window.addEventListener('hashchange', hashChangeHandler);
+
+  popStateHandler = () => {
+    queueMicrotask(() => {
+      revealPendingInFoldAndRefresh(true);
+    });
+  };
+  window.addEventListener('popstate', popStateHandler);
+
   if (document.fonts && typeof document.fonts.ready?.then === 'function') {
     document.fonts.ready
       .then(() => {
@@ -253,7 +299,7 @@ export function initChoreography(): void {
   const targets = getRevealTargets();
   if (!targets.length) return;
 
-  if (shouldSimplifyMotion()) {
+  if (simplifyMotion) {
     clearInlineRevealStyles(targets);
     return;
   }
@@ -261,13 +307,14 @@ export function initChoreography(): void {
   // Clear prior inline styles before measuring viewport positions so repeated calls stay accurate
   clearInlineRevealStyles(targets);
 
+  const hashTarget = getHashTargetElement();
   const foldThreshold = window.innerHeight * 0.92;
   const aboveOrInFold: HTMLElement[] = [];
   const belowFold: HTMLElement[] = [];
 
   for (const el of targets) {
     const rect = el.getBoundingClientRect();
-    if (rect.top > foldThreshold) {
+    if (rect.top > foldThreshold && !isHashRelatedElement(el, hashTarget)) {
       belowFold.push(el);
     } else {
       aboveOrInFold.push(el);

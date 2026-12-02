@@ -1,0 +1,144 @@
+@layer components {
+  /* ==========================================================================
+     Subpage Hero, Pipeline Grid, Manual Control Table & Glossary Search
+     ========================================================================== */
+  .sub-hero {
+    padding-block: 44px 36px;
+  }
+
+  .sub-hero-title {
+    font-size: clamp(2.05rem, 4vw, 3.15rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-bottom: 16px;
+  }
+
+  .pipeline-grid {
+    display: grid;
+    gap: 20px;
+    counter-reset: pipeline-step;
+  }
+
+  @media (min-width: 720px) {
+    .pipeline-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1020px) {
+    .pipeline-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Control table (Manual v1.0) */
+  .control-table-wrap {
+    background-color: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-ui);
+    border-radius: var(--shape-xl);
+    overflow: hidden;
+    box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--md-shadow-tint) 30%, transparent);
+  }
+
+  .control-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .control-table th,
+  .control-table td {
+    padding: 16px 22px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 78%, transparent);
+  }
+
+  .control-table tbody tr {
+    transition: background-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .control-table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--md-surface-container) 55%, transparent);
+  }
+
+  .control-table tr:last-child th,
+  .control-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .control-table th {
+    width: 240px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--md-primary);
+    background-color: color-mix(in srgb, var(--md-surface-container) 78%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--md-outline-variant) 60%, transparent);
+  }
+
+  .control-table td {
+    color: var(--md-on-surface);
+  }
+
+  @media (max-width: 600px) {
+    .control-table,
+    .control-table tbody,
+    .control-table tr,
+    .control-table th,
+    .control-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .control-table th {
+      border-bottom: none;
+      border-right: none;
+      padding: 14px 18px 4px;
+    }
+
+    .control-table td {
+      padding: 4px 18px 14px;
+    }
+  }
+
+  /* Search & filter bar (Manual Glossary) */
+  .search-pill {
+    width: 100%;
+    max-width: 440px;
+    padding: 13px 20px;
+    border-radius: var(--shape-pill);
+    border: 1.5px solid var(--md-outline-ui);
+    background-color: var(--md-surface-container-lowest);
+    color: var(--md-on-surface);
+    font-size: 0.95rem;
+    transition: border-color var(--dur-fast) ease;
+  }
+
+  .search-pill:focus {
+    border-color: var(--md-primary);
+  }
+
+  .glossary-status {
+    margin: 0 0 16px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--md-on-surface-variant);
+  }
+
+  .glossary-empty {
+    padding: 24px;
+    border-radius: var(--shape-xl);
+    border: 1px dashed var(--md-outline-variant);
+    background-color: var(--md-surface-container-low);
+    color: var(--md-on-surface-variant);
+    font-weight: 600;
+  }
+
+  .glossary-empty[hidden] {
+    display: none;
+  }
+}

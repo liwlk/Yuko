@@ -39,13 +39,6 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.astro/*.ts', '*.astro/*.ts', '**/*.astro/*.js', '*.astro/*.js'],
-    rules: {
-      // TODO(M2): set to error after BaseLayout.astro <script is:inline> refactor (const/let)
-      'no-var': 'warn',
-    },
-  },
-  {
     files: ['**/*.astro', '*.astro'],
     rules: {
       // TODO(M4): set to error after M2-M4 refactor (manual.astro:52-60 CONTROL_TABLE <dl> migration)
