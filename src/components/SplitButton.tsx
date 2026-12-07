@@ -4,6 +4,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type FocusEvent,
   type KeyboardEvent,
 } from 'react';
@@ -23,33 +24,37 @@ export interface SplitButtonProps {
   items: SplitButtonItem[];
 }
 
+function readCalmMotionSnapshot(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.documentElement.getAttribute('data-motion') === 'calm';
+}
+
+function subscribeCalmMotion(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return () => {};
+  }
+  window.addEventListener('yuko:motion-change', onStoreChange);
+  document.addEventListener('astro:after-swap', onStoreChange);
+  return () => {
+    window.removeEventListener('yuko:motion-change', onStoreChange);
+    document.removeEventListener('astro:after-swap', onStoreChange);
+  };
+}
+
 export default function SplitButton({ mainLabel, mainHref, items }: SplitButtonProps) {
   const uid = useId();
   const btnId = `splitMenuBtn-${uid}`;
   const menuId = `splitMenu-${uid}`;
 
   const [isOpen, setIsOpen] = useState(false);
-  const [isCalm, setIsCalm] = useState(false);
+  const [menuAlign, setMenuAlign] = useState<'left' | 'right'>('left');
+  const isCalm = useSyncExternalStore(subscribeCalmMotion, readCalmMotionSnapshot, () => false);
   const prefersReducedMotion = useReducedMotion();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const pendingFocusIdxRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const syncMotion = () => {
-      setIsCalm(document.documentElement.getAttribute('data-motion') === 'calm');
-    };
-    syncMotion();
-    window.addEventListener('yuko:motion-change', syncMotion);
-    document.addEventListener('astro:after-swap', syncMotion);
-    return () => {
-      window.removeEventListener('yuko:motion-change', syncMotion);
-      document.removeEventListener('astro:after-swap', syncMotion);
-    };
-  }, []);
 
   const closeMenu = useCallback((returnFocus = false) => {
     setIsOpen(false);
@@ -60,6 +65,15 @@ export default function SplitButton({ mainLabel, mainHref, items }: SplitButtonP
   }, []);
 
   const openMenu = useCallback((focusIndex: number | null = null) => {
+    const container = containerRef.current;
+    if (container && typeof window !== 'undefined') {
+      const rect = container.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const estimatedMenuWidth = Math.min(264, vw - 32);
+      const fitsLeft = rect.left + estimatedMenuWidth <= vw - 16;
+      const fitsRight = rect.right - estimatedMenuWidth >= 16;
+      setMenuAlign(!fitsLeft && fitsRight ? 'right' : 'left');
+    }
     pendingFocusIdxRef.current = focusIndex;
     setIsOpen(true);
   }, []);
@@ -110,6 +124,12 @@ export default function SplitButton({ mainLabel, mainHref, items }: SplitButtonP
       } else {
         openMenu(items.length - 1);
       }
+    } else if (e.key === 'Home' && isOpen) {
+      e.preventDefault();
+      itemRefs.current[0]?.focus();
+    } else if (e.key === 'End' && isOpen) {
+      e.preventDefault();
+      itemRefs.current[items.length - 1]?.focus();
     } else if (e.key === 'Escape' && isOpen) {
       e.preventDefault();
       closeMenu(true);
@@ -205,7 +225,13 @@ export default function SplitButton({ mainLabel, mainHref, items }: SplitButtonP
           <motion.div
             id={menuId}
             className="split-menu open"
-            style={{ display: 'grid', animation: 'none', transformOrigin: 'top right' }}
+            style={{
+              display: 'grid',
+              animation: 'none',
+              left: menuAlign === 'left' ? 0 : 'auto',
+              right: menuAlign === 'right' ? 0 : 'auto',
+              transformOrigin: menuAlign === 'left' ? 'top left' : 'top right',
+            }}
             initial={disableSpring ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.94 }}
             animate={disableSpring ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={disableSpring ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.96 }}
