@@ -1,6 +1,6 @@
-export type SimulatorPerspective = 'empresa' | 'cliente' | 'desenvolvedor';
+export type SimulatorPerspective = 'empresa' | 'desenvolvedor';
 export type SimulatorScopeSize = 'essencial' | 'completo';
-export type SimulatorSituation = 'zero' | 'existente' | 'resgate';
+export type SimulatorSituation = 'novo' | 'existente' | 'resgate';
 export type SimulatorDevRole = 'executor' | 'revisor' | 'suporte';
 export type SimulatorSolutionId =
   | 'site-presenca'
@@ -9,6 +9,10 @@ export type SimulatorSolutionId =
   | 'automacao-ferramentas'
   | 'casa-em-ordem'
   | 'resgate-sistema';
+export type SimulatorCommercialTrack =
+  | 'assinatura-base'
+  | 'assinatura-ou-aditivo'
+  | 'aditivo-provavel';
 
 export interface SimulatorSolutionCard {
   id: SimulatorSolutionId;
@@ -17,15 +21,18 @@ export interface SimulatorSolutionCard {
   profileTitle: string;
   profileBadge: string;
   shortSummary: string;
-  clientShortSummary: string;
   humanSummary: string;
   clientProfileHook: string;
   extensions: string[];
-  discordChannel: string;
+  intakeChannel: string;
   baseDaysMin: number;
   baseDaysMax: number;
-  basePriceMin: number;
-  basePriceMax: number;
+  complexityFloor: 1 | 2 | 3 | 4;
+  complexityCeiling: 1 | 2 | 3 | 4;
+  effortMin: number;
+  effortMax: number;
+  commercialTrack: SimulatorCommercialTrack;
+  commercialTrackNote: string;
 }
 
 export interface SimulatorDevProfileMeta {
@@ -40,10 +47,12 @@ export const SIMULATOR_PERSPECTIVE_OPTIONS: {
   id: SimulatorPerspective;
   label: string;
 }[] = [
-  { id: 'empresa', label: 'Empresa' },
-  { id: 'cliente', label: 'Cliente' },
-  { id: 'desenvolvedor', label: 'Dev' },
+  { id: 'empresa', label: 'Microempresa' },
+  { id: 'desenvolvedor', label: 'Desenvolvedor' },
 ];
+
+const CANONICAL_INTAKE_CHANNEL =
+  'Canais Institucionais e Gerais (Recepção → canal dedicado ao projeto após triagem)';
 
 export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
   {
@@ -53,17 +62,21 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     profileTitle: 'Presença com Respaldo',
     profileBadge: 'Acolhimento Digital',
     shortSummary: 'Negócio no ar, leve, rápido e acessível.',
-    clientShortSummary: 'Horários, serviços e contato oficial em poucos toques.',
     humanSummary:
       'Seu negócio no ar com contato direto, leitura clara e acesso rápido no celular.',
     clientProfileHook:
-      'Horários, serviços e WhatsApp oficial com acesso rápido e seguro no celular.',
+      'Horários, serviços e contato oficial com acesso rápido e seguro no celular.',
     extensions: ['Yuko Field', 'Yuko Make', 'Yuko Dev', 'Yuko Work'],
-    discordChannel: '#projetos-ativos',
+    intakeChannel: CANONICAL_INTAKE_CHANNEL,
     baseDaysMin: 5,
     baseDaysMax: 10,
-    basePriceMin: 1200,
-    basePriceMax: 2600,
+    complexityFloor: 1,
+    complexityCeiling: 2,
+    effortMin: 2,
+    effortMax: 4,
+    commercialTrack: 'assinatura-base',
+    commercialTrackNote:
+      'Enquadramento típico em Assinatura Mensal (Mensalidade-Base, Termo §2.2), cobrindo implantação, manutenção e atualizações leves combinadas.',
   },
   {
     id: 'agenda-pedidos',
@@ -72,17 +85,21 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     profileTitle: 'Atendimento sem Atrito',
     profileBadge: 'Ritmo de Balcão',
     shortSummary: 'Horários e pedidos organizados sem perder mensagens.',
-    clientShortSummary: 'Agendamento ou pedido em poucos toques, sem cadastro.',
     humanSummary:
       'Horários e pedidos organizados sem perder mensagens ou pedir cadastros extras.',
     clientProfileHook:
       'Agendamento ou pedido direto em poucos toques, sem preencher formulários longos.',
     extensions: ['Yuko Field', 'Yuko Make', 'Yuko Dev', 'Yuko Work'],
-    discordChannel: '#projetos-ativos',
+    intakeChannel: CANONICAL_INTAKE_CHANNEL,
     baseDaysMin: 10,
     baseDaysMax: 20,
-    basePriceMin: 2800,
-    basePriceMax: 5400,
+    complexityFloor: 2,
+    complexityCeiling: 3,
+    effortMin: 4,
+    effortMax: 7,
+    commercialTrack: 'assinatura-ou-aditivo',
+    commercialTrackNote:
+      'Parte da Assinatura Mensal (§2.2) em fluxos enxutos; integrações de pagamento ou módulos sob medida seguem via Termo Aditivo (§2.3).',
   },
   {
     id: 'cadastro-rotina',
@@ -91,17 +108,21 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     profileTitle: 'Rotina Leve & Segura',
     profileBadge: 'Gestão Central',
     shortSummary: 'Clientes, ordens e estoque em um só lugar.',
-    clientShortSummary: 'Atendimento ágil com histórico organizado à mão.',
     humanSummary:
       'Clientes, ordens ou estoque em um só lugar, substituindo planilhas soltas.',
     clientProfileHook:
       'Atendimento mais ágil porque a equipe encontra seu histórico sem demora.',
     extensions: ['Yuko Field', 'Yuko Make', 'Yuko Dev', 'Yuko Work', 'Yuko Place'],
-    discordChannel: '#projetos-ativos',
+    intakeChannel: CANONICAL_INTAKE_CHANNEL,
     baseDaysMin: 15,
     baseDaysMax: 28,
-    basePriceMin: 3800,
-    basePriceMax: 7800,
+    complexityFloor: 3,
+    complexityCeiling: 4,
+    effortMin: 6,
+    effortMax: 9,
+    commercialTrack: 'aditivo-provavel',
+    commercialTrackNote:
+      'Painéis administrativos e fluxos internos sob medida normalmente combinam Assinatura Mensal (§2.2) com Termo Aditivo (§2.3).',
   },
   {
     id: 'automacao-ferramentas',
@@ -111,17 +132,21 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     profileTitle: 'Operação Conectada',
     profileBadge: 'Ponte Enxuta',
     shortSummary: 'Liga ferramentas com arquitetura leve, sem nuvem cara nem retrabalho.',
-    clientShortSummary: 'Confirmação rápida e respostas consistentes a cada pedido.',
     humanSummary:
       'Conecta formulários, planilhas e avisos da equipe com tecnologia simples, sem lock-in nem retrabalho manual.',
     clientProfileHook:
       'Confirmação rápida e respostas consistentes após o envio do seu pedido.',
     extensions: ['Yuko Field', 'Yuko Inline', 'Yuko Dev', 'Yuko Work'],
-    discordChannel: '#conhecimento-tecnico',
+    intakeChannel: CANONICAL_INTAKE_CHANNEL,
     baseDaysMin: 5,
     baseDaysMax: 14,
-    basePriceMin: 1500,
-    basePriceMax: 3600,
+    complexityFloor: 2,
+    complexityCeiling: 3,
+    effortMin: 3,
+    effortMax: 6,
+    commercialTrack: 'assinatura-ou-aditivo',
+    commercialTrackNote:
+      'Automações simples cabem na Assinatura Mensal (§2.2); conectores avançados com APIs ou ERPs externos seguem por Termo Aditivo (§2.3).',
   },
   {
     id: 'casa-em-ordem',
@@ -131,17 +156,21 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     profileTitle: 'Base Organizada (LGPD)',
     profileBadge: 'Cuidado & Sigilo',
     shortSummary: 'Coleta mínima, proteção contra falhas e dados reais proibidos em testes.',
-    clientShortSummary: 'Coleta mínima, acesso restrito e direitos dos titulares.',
     humanSummary:
-      'Privacy by Design com empresa Controladora, dev Operador e Regra de Ouro (zero dados reais em dev/staging).',
+      'Privacy by Design com empresa Controladora, dev Operador e Regra de Ouro (apenas dados sintéticos em dev e staging).',
     clientProfileHook:
       'Acesso restrito, coleta mínima, dados sintéticos em testes e respeito aos seus direitos.',
     extensions: ['Yuko Field', 'Yuko Dev', 'Yuko Work', 'Yuko Place'],
-    discordChannel: '#conhecimento-tecnico',
+    intakeChannel: CANONICAL_INTAKE_CHANNEL,
     baseDaysMin: 5,
     baseDaysMax: 10,
-    basePriceMin: 1200,
-    basePriceMax: 3000,
+    complexityFloor: 1,
+    complexityCeiling: 3,
+    effortMin: 2,
+    effortMax: 5,
+    commercialTrack: 'assinatura-ou-aditivo',
+    commercialTrackNote:
+      'Higienização e adequação inicial entram na Assinatura Mensal (§2.2); refatorações estruturais profundas usam Termo Aditivo (§2.3).',
   },
   {
     id: 'resgate-sistema',
@@ -151,17 +180,21 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     profileTitle: 'Retomada Assistida',
     profileBadge: 'Continuidade Ativa',
     shortSummary: 'Resgata o código para o repositório central com suporte nomeado.',
-    clientShortSummary: 'Serviço estável de volta com acompanhamento técnico.',
     humanSummary:
       'Traz o código para o repositório central, documenta, revisa por 2+ pares e nomeia suporte.',
     clientProfileHook:
       'O serviço volta a funcionar de forma estável, com suporte nomeado e troca segura.',
     extensions: ['Yuko Field', 'Yuko Dev', 'Yuko Work', 'Yuko Inline'],
-    discordChannel: '#projetos-ativos',
+    intakeChannel: CANONICAL_INTAKE_CHANNEL,
     baseDaysMin: 7,
     baseDaysMax: 18,
-    basePriceMin: 1800,
-    basePriceMax: 4800,
+    complexityFloor: 2,
+    complexityCeiling: 4,
+    effortMin: 4,
+    effortMax: 8,
+    commercialTrack: 'assinatura-ou-aditivo',
+    commercialTrackNote:
+      'Sistemas legados estáveis entram na Assinatura Mensal (§2.2); reconstruções estruturais ou migrações complexas usam Termo Aditivo (§2.3).',
   },
 ];
 
@@ -172,7 +205,7 @@ export const SIMULATOR_DEV_PROFILES: Record<SimulatorDevRole, SimulatorDevProfil
     profileBadge: 'Autonomia & Ficha',
     shortSummary: 'Fecha escopo enxuto e constrói no repositório central, sem código local.',
     humanSummary:
-      'Constrói com tecnologias maduras, commits semânticos ligados à issue e zero código ou senhas locais.',
+      'Constrói com tecnologias maduras, commits semânticos ligados à issue e sem código ou senhas locais.',
   },
   revisor: {
     label: 'Revisar 2+',
@@ -186,8 +219,8 @@ export const SIMULATOR_DEV_PROFILES: Record<SimulatorDevRole, SimulatorDevProfil
     label: 'Apoiar',
     profileTitle: 'Referência de Continuidade',
     profileBadge: 'Pós-Entrega Ativo',
-    shortSummary: 'Assume o pós-entrega após homologação e garante passagem de bastão.',
+    shortSummary: 'Assume o pós-entrega após homologação e coordena passagem de bastão.',
     humanSummary:
-      'Acompanha em produção após homologação e coordena transições via aviso na issue ou regra dos 5 dias.',
+      'Acompanha em produção após homologação e coordena transições via aviso na issue ou regra dos 5 dias úteis.',
   },
 };

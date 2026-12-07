@@ -17,20 +17,22 @@ export interface YukoOrderSimulatorProps {
   headingId?: string;
 }
 
-type CostLevelNumber = 1 | 2 | 3 | 4;
+type ComplexityLevelNumber = 1 | 2 | 3 | 4;
 
 interface EstimateResult {
   daysMin: number;
   daysMax: number;
   deadlineShort: string;
   deadlineFull: string;
-  costLevel: CostLevelNumber;
-  costLevelTitle: string;
-  costTierShort: string;
-  costFloorLabel: string;
-  costCeilingLabel: string;
+  complexityLevel: ComplexityLevelNumber;
+  complexityLabel: string;
+  complexityTierShort: string;
+  effortFloorLabel: string;
+  effortCeilingLabel: string;
   floorPct: number;
   ceilingPct: number;
+  commercialBadge: string;
+  commercialNote: string;
 }
 
 interface HumanProfile {
@@ -45,7 +47,7 @@ const SCOPE_OPTIONS: ReadonlyArray<{ id: SimulatorScopeSize; label: string }> = 
 ];
 
 const SITUATION_OPTIONS: ReadonlyArray<{ id: SimulatorSituation; label: string }> = [
-  { id: 'zero', label: 'Do zero' },
+  { id: 'novo', label: 'Projeto novo' },
   { id: 'existente', label: 'Evoluir' },
   { id: 'resgate', label: 'Resgatar' },
 ];
@@ -61,34 +63,8 @@ const SOLUTION_ORDER_CODES: Record<SimulatorSolutionId, string> = {
   'resgate-sistema': 'RG',
 };
 
-const CLIENT_PROFILE_TITLES: Record<SimulatorSolutionId, string> = {
-  'site-presenca': 'Visita Clara & Segura',
-  'agenda-pedidos': 'Pedido Rápido no Balcão',
-  'cadastro-rotina': 'Atendimento Ágil & Seguro',
-  'automacao-ferramentas': 'Retorno Automático Fiel',
-  'casa-em-ordem': 'Confiança nos Seus Dados',
-  'resgate-sistema': 'Serviço Estável de Volta',
-};
-
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
-}
-
-function buildLinearWavyPath(
-  startX: number,
-  endX: number,
-  cy: number,
-  amplitude: number,
-  wavelength: number
-): string {
-  const parts: string[] = [];
-  for (let x = startX; x < endX; x += 2) {
-    const y = cy + Math.sin(((x - startX) / wavelength) * Math.PI * 2) * amplitude;
-    parts.push(`${parts.length === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(2)}`);
-  }
-  const endY = cy + Math.sin(((endX - startX) / wavelength) * Math.PI * 2) * amplitude;
-  parts.push(`L${endX.toFixed(1)} ${endY.toFixed(2)}`);
-  return parts.join(' ');
 }
 
 function formatDeadlineRange(minDays: number, maxDays: number): { short: string; full: string } {
@@ -116,63 +92,87 @@ function calculateEstimate(
   situation: SimulatorSituation,
   involvesClientData: boolean
 ): EstimateResult {
-  const scopePriceMult = scopeSize === 'essencial' ? 1.0 : 1.55;
   const scopeDaysMult = scopeSize === 'essencial' ? 1.0 : 1.5;
 
-  let situationMult = 1.0;
+  let situationDaysMult = 1.0;
+  let situationEffortDelta = 0;
   if (situation === 'existente') {
-    situationMult = 1.15;
-  } else if (situation === 'resgate' && solution.id !== 'resgate-sistema') {
-    situationMult = 1.25;
+    situationDaysMult = 1.15;
+    situationEffortDelta = 0.6;
+  } else if (situation === 'resgate') {
+    situationDaysMult = solution.id === 'resgate-sistema' ? 1.0 : 1.25;
+    situationEffortDelta = solution.id === 'resgate-sistema' ? 0.4 : 1.1;
   }
 
-  let lgpdPriceMult = 1.0;
   let lgpdExtraDays = 0;
+  let lgpdEffortDelta = 0;
   if (involvesClientData) {
     if (solution.id === 'resgate-sistema') {
-      lgpdPriceMult = 1.05;
       lgpdExtraDays = 3;
+      lgpdEffortDelta = 0.4;
     } else if (solution.id !== 'casa-em-ordem') {
-      lgpdPriceMult = 1.1;
       lgpdExtraDays = 5;
+      lgpdEffortDelta = 0.7;
     }
   }
 
-  const daysMin = Math.max(3, Math.round(solution.baseDaysMin * scopeDaysMult * situationMult));
+  const daysMin = Math.max(3, Math.round(solution.baseDaysMin * scopeDaysMult * situationDaysMult));
   const daysMax = Math.max(
     daysMin + 2,
-    Math.round(solution.baseDaysMax * scopeDaysMult * situationMult) + lgpdExtraDays
+    Math.round(solution.baseDaysMax * scopeDaysMult * situationDaysMult) + lgpdExtraDays
   );
 
-  // Peso interno relativo para posicionar Piso e Teto na barra (sem expor valores diretos)
-  const rawMin = solution.basePriceMin * scopePriceMult * situationMult * lgpdPriceMult;
-  const rawMax = solution.basePriceMax * scopePriceMult * situationMult * lgpdPriceMult;
+  const scopeEffortDelta = scopeSize === 'essencial' ? 0 : 1.5;
+  const scaledMin = clamp(
+    solution.effortMin + scopeEffortDelta * 0.7 + situationEffortDelta * 0.7 + lgpdEffortDelta * 0.6,
+    1,
+    9.5
+  );
+  const scaledMax = clamp(
+    solution.effortMax + scopeEffortDelta * 1.1 + situationEffortDelta * 1.0 + lgpdEffortDelta * 0.9,
+    scaledMin + 1.2,
+    10
+  );
 
-  const floorPct = clamp(Math.round(((rawMin - 1000) / 11500) * 78 + 8), 8, 62);
-  const ceilingPct = clamp(Math.round(((rawMax - 1200) / 13500) * 82 + 14), floorPct + 20, 94);
-  const midPct = (floorPct + ceilingPct) / 2;
+  const floorPct = clamp(Math.round((scaledMin / 10) * 84 + 4), 6, 70);
+  const ceilingPct = clamp(Math.round((scaledMax / 10) * 88 + 6), floorPct + 16, 96);
 
-  let costLevel: CostLevelNumber = 1;
-  let costTierShort = 'Base';
-  let costFloorLabel = 'Enxuto';
-  let costCeilingLabel = 'Essencial';
+  const baseAvg = (solution.complexityFloor + solution.complexityCeiling) / 2;
+  const complexityBump =
+    (scopeSize === 'completo' ? 0.75 : 0) +
+    (situation === 'existente'
+      ? 0.25
+      : situation === 'resgate' && solution.id !== 'resgate-sistema'
+        ? 0.5
+        : 0) +
+    (involvesClientData && solution.id !== 'casa-em-ordem' ? 0.35 : 0);
 
-  if (midPct > 68) {
-    costLevel = 4;
-    costTierShort = 'Completo';
-    costFloorLabel = 'Estruturado';
-    costCeilingLabel = 'Sob medida';
-  } else if (midPct > 48) {
-    costLevel = 3;
-    costTierShort = 'Estruturado';
-    costFloorLabel = 'Moderado';
-    costCeilingLabel = 'Amplo';
-  } else if (midPct > 30) {
-    costLevel = 2;
-    costTierShort = 'Moderado';
-    costFloorLabel = 'Base simples';
-    costCeilingLabel = 'Equilibrado';
-  }
+  const complexityLevel = clamp(
+    Math.round(baseAvg + complexityBump - 0.15),
+    solution.complexityFloor,
+    4
+  ) as ComplexityLevelNumber;
+
+  const tierMap: Record<
+    ComplexityLevelNumber,
+    { short: string; floor: string; ceiling: string }
+  > = {
+    1: { short: 'Base enxuta', floor: 'Enxuto', ceiling: 'Essencial' },
+    2: { short: 'Moderado', floor: 'Base simples', ceiling: 'Equilibrado' },
+    3: { short: 'Estruturado', floor: 'Moderado', ceiling: 'Amplo' },
+    4: { short: 'Sob medida', floor: 'Estruturado', ceiling: 'Sob medida' },
+  };
+
+  const tier = tierMap[complexityLevel];
+
+  const needsAdditive =
+    solution.commercialTrack === 'aditivo-provavel' ||
+    (scopeSize === 'completo' && solution.commercialTrack !== 'assinatura-base') ||
+    (situation === 'resgate' && scopeSize === 'completo');
+
+  const commercialBadge = needsAdditive
+    ? 'Assinatura Mensal + Termo Aditivo (§2.3)'
+    : 'Assinatura Mensal (§2.2)';
 
   const deadline = formatDeadlineRange(daysMin, daysMax);
 
@@ -181,24 +181,26 @@ function calculateEstimate(
     daysMax,
     deadlineShort: deadline.short,
     deadlineFull: deadline.full,
-    costLevel,
-    costLevelTitle: `Nível ${costLevel} · ${costTierShort}`,
-    costTierShort,
-    costFloorLabel,
-    costCeilingLabel,
+    complexityLevel,
+    complexityLabel: `Nível ${complexityLevel} · ${tier.short}`,
+    complexityTierShort: tier.short,
+    effortFloorLabel: tier.floor,
+    effortCeilingLabel: tier.ceiling,
     floorPct,
     ceilingPct,
+    commercialBadge,
+    commercialNote: solution.commercialTrackNote,
   };
 }
 
 function buildOrderCode(
   solutionId: SimulatorSolutionId,
   scopeSize: SimulatorScopeSize,
-  costLevel: CostLevelNumber
+  complexityLevel: ComplexityLevelNumber
 ): string {
   const solCode = SOLUTION_ORDER_CODES[solutionId];
   const scopeCode = scopeSize === 'essencial' ? 'E' : 'C';
-  return `YK-${solCode}-${scopeCode}${costLevel}`;
+  return `YK-${solCode}-${scopeCode}${complexityLevel}`;
 }
 
 function resolveHumanProfile(
@@ -222,20 +224,6 @@ function resolveHumanProfile(
     };
   }
 
-  if (perspective === 'cliente') {
-    const baseClientTitle = CLIENT_PROFILE_TITLES[solution.id];
-    const clientTitle =
-      situation === 'resgate' && solution.id !== 'resgate-sistema'
-        ? `${baseClientTitle} · Retomada`
-        : baseClientTitle;
-
-    return {
-      badge: solution.profileBadge,
-      title: clientTitle,
-      summary: solution.clientShortSummary,
-    };
-  }
-
   const companyTitle =
     situation === 'resgate' && solution.id !== 'resgate-sistema'
       ? `${solution.profileTitle} · Retomada`
@@ -250,7 +238,7 @@ function resolveHumanProfile(
   };
 }
 
-function buildHiddenOrderRecord(params: {
+function buildOrderSummaryText(params: {
   orderCode: string;
   perspective: SimulatorPerspective;
   profile: HumanProfile;
@@ -260,6 +248,9 @@ function buildHiddenOrderRecord(params: {
   involvesClientData: boolean;
   devRole: SimulatorDevRole;
   estimate: EstimateResult;
+  contactName: string;
+  contextMeta: string;
+  briefNote: string;
 }): string {
   const {
     orderCode,
@@ -271,82 +262,122 @@ function buildHiddenOrderRecord(params: {
     involvesClientData,
     devRole,
     estimate,
+    contactName,
+    contextMeta,
+    briefNote,
   } = params;
+
+  const trimmedName = contactName.trim();
+  const trimmedMeta = contextMeta.trim();
+  const trimmedNote = briefNote.trim();
 
   const scopeLabel = scopeSize === 'essencial' ? 'Essencial' : 'Completo';
   const situationLabel =
-    situation === 'zero' ? 'Do zero' : situation === 'existente' ? 'Evoluir' : 'Resgatar';
+    situation === 'novo' ? 'Projeto novo' : situation === 'existente' ? 'Evoluir' : 'Resgatar';
 
   const sixStagesLine =
-    'Ciclo (6 etapas engrenadas): 1) Demanda e Triagem (viabilidade, proporcionalidade e impacto) -> 2) Escopo sintético -> 3) Construção no repositório central -> 4) Peer Review (2+ pares) -> 5) Staging (se falhar, volta ao executor) -> 6) Homologação e Responsável de Suporte.';
+    'Ciclo (6 etapas): 1) Demanda e Triagem (viabilidade, criticidade operacional, proporcionalidade e impacto) -> 2) Escopo sintético e critérios do pronto -> 3) Construção no repositório central -> 4) Revisão por 2+ pares -> 5) Staging com dados sintéticos (se falhar, volta ao executor) -> 6) Homologação e Responsável de Suporte.';
 
   const architectureAndDodLine =
-    'Arquitetura & DoD: tecnologias maduras, sem nuvem cara nem lock-in; linter na raiz, commits semânticos ligados à issue, prevenção a SQLi/XSS, HTTPS/TLS, Argon2/bcrypt e zero segredos no código.';
+    'Arquitetura & DoD (§10.3–10.5): tecnologias maduras, sem nuvem cara nem lock-in; linter na raiz, commits semânticos (feat, fix, refactor, chore, docs) ligados à issue, prevenção a SQLi/XSS, HTTPS/TLS, Argon2/bcrypt, .env.example e auditoria automatizada de dependências — sem segredos no código.';
+
+  const originLine = involvesClientData
+    ? 'Origem: Microempresa (Controladora de dados pessoais)'
+    : 'Origem: Microempresa (escopo sem coleta sensível prevista)';
 
   const lgpdLine = involvesClientData
-    ? 'LGPD (com dados de pessoas): microempresa = Controladora, dev = Operador técnico; Privacy by Design, coleta mínima e Regra de Ouro — proibido usar dados reais em dev/staging (apenas dados sintéticos/anonimizados). Nota: caráter orientativo, não substitui assessoria jurídica.'
-    : 'LGPD (escopo sem coleta sensível prevista): microempresa = Controladora, dev = Operador técnico; Privacy by Design, coleta mínima e Regra de Ouro — proibido usar dados reais em dev/staging (apenas dados sintéticos/anonimizados). Nota: caráter orientativo, não substitui assessoria jurídica.';
+    ? 'LGPD (§13.3): microempresa como Controladora e dev como Operador técnico; Privacy by Design, coleta mínima e Regra de Ouro — proibido usar dados reais em dev/staging (apenas dados sintéticos/anonimizados). Nota orientativa, sem caráter jurídico.'
+    : 'LGPD (§13.3): escopo sem coleta pessoal sensível prevista; aplicam-se coleta mínima, Privacy by Design e Regra de Ouro (apenas dados sintéticos em dev/staging). Nota orientativa, sem caráter jurídico.';
 
   const continuityLine =
-    'Continuidade dupla: (1) Afastamento programado com aviso prévio na issue e push compulsório de branches, tarefas e decisões (proibido manter código, credenciais ou dados locais); (2) Inércia > 5 dias úteis sem justificativa gera vacância, revogação de acessos e reatribuição transitória.';
+    'Continuidade dupla (§7.4): (1) Afastamento programado com aviso prévio na issue e push compulsório de branches, tarefas e decisões (proibido manter código, credenciais ou dados locais); (2) Inércia por mais de 5 dias úteis sem justificativa gera vacância, revogação de acessos e reatribuição transitória.';
+
+  const commercialOwnershipLine =
+    'Modelo comercial & titularidade (Termo v1.0): contrato bilateral entre Prestador Executor e Microempresa; domínios, servidores, dados e código sob medida pertencem à microempresa; correção de defeitos durante assinatura ativa (§6.1) e Desligamento Assistido sem vendor lock-in (§8.3).';
+
+  const triageLine =
+    'Triagem (§8.1): analisamos aderência, criticidade operacional, capacidade e risco técnico. Pedidos fora de capacidade podem ser recusados ou repriorizados com orientação. Sem prazo fixo publicado para resposta inicial.';
+
+  const intakeDiscordLine = `Entrada no Discord: ${solution.intakeChannel}`;
+  const intakeFieldLine =
+    'Sem Discord (§8.1): também acolhemos demandas via Yuko Field ou indicação de participante da rede (copie este texto ou baixe o .txt).';
 
   const governanceLine =
-    'Enquadramento (Manual v1.0): registro orientativo para triagem no Discord; participação voluntária e autônoma, sem vínculo empregatício ou societário nem responsabilidade solidária (condições e valores são definidos em combinado bilateral direto).';
-
-  if (perspective === 'cliente') {
-    const rescueTag =
-      situation === 'resgate' && solution.id !== 'resgate-sistema' ? ' · Retomada' : '';
-
-    return [
-      `INDICAÇÃO DE EXPERIÊNCIA · ${orderCode}`,
-      `Experiência sugerida: ${profile.title} (${profile.badge})`,
-      `Benefício para quem usa: ${solution.clientProfileHook}`,
-      `Categoria: ${solution.shortTitle} · Alcance ${scopeLabel}${rescueTag}`,
-      `Ritmo estimado: ${estimate.deadlineFull}`,
-      sixStagesLine,
-      architectureAndDodLine,
-      lgpdLine,
-      continuityLine,
-      `Onde conversar: Discord Yuko (${solution.discordChannel})`,
-      governanceLine,
-    ].join('\n');
-  }
+    'Enquadramento institucional (§1.2–1.3): comunidade técnica em implantação gradual; participação voluntária e autônoma, sem vínculo empregatício ou societário nem responsabilidade solidária (valores em R$ são combinados diretamente entre as partes).';
 
   if (perspective === 'desenvolvedor') {
     const devMeta = SIMULATOR_DEV_PROFILES[devRole];
-    return [
+    const lines = [
       `FICHA DE ATUAÇÃO NA REDE · ${orderCode}`,
+      'Composição da célula: 1 dev + 2+ pares (Executor + 2+ Revisores + Suporte após 5 dias úteis)',
+    ];
+    if (trimmedName) lines.push(`Participante: ${trimmedName}`);
+    if (trimmedMeta) lines.push(`Stack principal: ${trimmedMeta}`);
+    if (trimmedNote) lines.push(`Disponibilidade / Interesse: ${trimmedNote}`);
+    lines.push(
       `Papel escolhido: ${devMeta.label} — ${profile.title} (${profile.badge})`,
       `Atuação: ${devMeta.humanSummary}`,
       `Categoria: ${solution.shortTitle} · Alcance ${scopeLabel} · Momento ${situationLabel}`,
-      `Complexidade indicativa: ${estimate.costLevelTitle} (Piso: ${estimate.costFloorLabel} -> Teto: ${estimate.costCeilingLabel}; sem valores em R$, combinado bilateral)`,
+      `Complexidade indicativa: ${estimate.complexityLabel} (Piso: ${estimate.effortFloorLabel} -> Teto: ${estimate.effortCeilingLabel}; sem valores em R$)`,
+      `Enquadramento comercial (Termo v1.0): ${estimate.commercialBadge} — ${estimate.commercialNote}`,
       `Ritmo estimado: ${estimate.deadlineFull}`,
       `Extensões Yuko: ${solution.extensions.join(' · ')}`,
-      `Canal Discord: ${solution.discordChannel}`,
+      intakeDiscordLine,
+      intakeFieldLine,
       sixStagesLine,
       architectureAndDodLine,
       lgpdLine,
       continuityLine,
-      governanceLine,
-    ].join('\n');
+      governanceLine
+    );
+    return lines.join('\n');
   }
 
-  return [
-    `SOLICITAÇÃO YUKO · ${orderCode}`,
-    'Origem: Microempresa (Controladora)',
+  const lines = [`SOLICITAÇÃO YUKO · ${orderCode}`, originLine];
+  if (trimmedName) lines.push(`Contato / Empresa: ${trimmedName}`);
+  if (trimmedMeta) lines.push(`Cidade / Ramo: ${trimmedMeta}`);
+  if (trimmedNote) lines.push(`Contexto informado: ${trimmedNote}`);
+  lines.push(
     `Perfil associado: ${profile.title} (${profile.badge})`,
+    `Na ponta (cliente final): ${solution.clientProfileHook}`,
     `Resumo: ${solution.humanSummary}`,
     `Categoria: ${solution.shortTitle} · Alcance ${scopeLabel} · Momento ${situationLabel}`,
-    `Complexidade indicativa: ${estimate.costLevelTitle} (Piso: ${estimate.costFloorLabel} -> Teto: ${estimate.costCeilingLabel}; sem valores em R$, combinado bilateral)`,
+    `Complexidade indicativa: ${estimate.complexityLabel} (Piso: ${estimate.effortFloorLabel} -> Teto: ${estimate.effortCeilingLabel}; sem valores em R$)`,
+    `Enquadramento comercial (Termo v1.0): ${estimate.commercialBadge} — ${estimate.commercialNote}`,
     `Ritmo estimado: ${estimate.deadlineFull}`,
     `Extensões Yuko: ${solution.extensions.join(' · ')}`,
-    `Canal Discord: ${solution.discordChannel}`,
+    commercialOwnershipLine,
+    triageLine,
+    intakeDiscordLine,
+    intakeFieldLine,
     sixStagesLine,
     architectureAndDodLine,
     lgpdLine,
     continuityLine,
-    `Triagem & ${governanceLine}`,
-  ].join('\n');
+    governanceLine
+  );
+  return lines.join('\n');
+}
+
+function fallbackCopyToClipboard(text: string): boolean {
+  if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', 'true');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  textarea.style.pointerEvents = 'none';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    const legacyCopy = (document as unknown as { execCommand?: (cmd: string) => boolean })
+      .execCommand;
+    return typeof legacyCopy === 'function' ? legacyCopy.call(document, 'copy') : false;
+  } catch {
+    return false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
 }
 
 function PerspectiveIcon({ id }: { id: SimulatorPerspective }) {
@@ -369,13 +400,6 @@ function PerspectiveIcon({ id }: { id: SimulatorPerspective }) {
           <path d="M4 10h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z" />
           <path d="M3 10l2-5h14l2 5" />
           <path d="M9.5 21v-6h5v6" />
-        </svg>
-      );
-    case 'cliente':
-      return (
-        <svg {...shared}>
-          <circle cx="12" cy="8.5" r="3.5" />
-          <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
         </svg>
       );
     case 'desenvolvedor':
@@ -485,16 +509,17 @@ export default function YukoOrderSimulator({
     SIMULATOR_SOLUTIONS[0]?.id ?? 'site-presenca'
   );
   const [scopeSize, setScopeSize] = useState<SimulatorScopeSize>('essencial');
-  const [situation, setSituation] = useState<SimulatorSituation>('zero');
+  const [situation, setSituation] = useState<SimulatorSituation>('novo');
   const [involvesClientData, setInvolvesClientData] = useState<boolean>(false);
   const [devRole, setDevRole] = useState<SimulatorDevRole>('executor');
+  const [contactName, setContactName] = useState<string>('');
+  const [contextMeta, setContextMeta] = useState<string>('');
+  const [briefNote, setBriefNote] = useState<string>('');
   const [orderGenerated, setOrderGenerated] = useState<boolean>(false);
-  const [copyNonce, setCopyNonce] = useState<number>(0);
   const [copiedRecently, setCopiedRecently] = useState<boolean>(false);
 
   const perspectiveRefs = useRef<Record<SimulatorPerspective, HTMLButtonElement | null>>({
     empresa: null,
-    cliente: null,
     desenvolvedor: null,
   });
   const solutionsGridRef = useRef<HTMLDivElement | null>(null);
@@ -507,8 +532,6 @@ export default function YukoOrderSimulator({
     'resgate-sistema': null,
   });
   const copyTimerRef = useRef<number | null>(null);
-  const wavyTrackRef = useRef<HTMLDivElement | null>(null);
-  const [wavyWidth, setWavyWidth] = useState<number>(420);
 
   useEffect(() => {
     return () => {
@@ -526,102 +549,16 @@ export default function YukoOrderSimulator({
     return calculateEstimate(selectedSolution, scopeSize, situation, involvesClientData);
   }, [selectedSolution, scopeSize, situation, involvesClientData]);
 
-  const targetWavePct = clamp(Math.round((estimate.floorPct + estimate.ceilingPct) / 2), 22, 82);
-  const [animatedWavePct, setAnimatedWavePct] = useState<number>(targetWavePct);
-  const wavePctRef = useRef<number>(targetWavePct);
-
-  useEffect(() => {
-    const el = wavyTrackRef.current;
-    if (!el || typeof window === 'undefined') {
-      return;
-    }
-    const updateWidth = () => {
-      if (el.clientWidth > 0) {
-        setWavyWidth(el.clientWidth);
-      }
-    };
-    updateWidth();
-    if (typeof ResizeObserver === 'undefined') {
-      return;
-    }
-    const ro = new ResizeObserver(updateWidth);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [perspective]);
-
-  useEffect(() => {
-    const startPct = wavePctRef.current;
-    if (startPct === targetWavePct) {
-      return;
-    }
-    if (typeof window === 'undefined') {
-      wavePctRef.current = targetWavePct;
-      setAnimatedWavePct(targetWavePct);
-      return;
-    }
-    const calmMode =
-      document.documentElement.dataset.motion === 'calm' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calmMode) {
-      wavePctRef.current = targetWavePct;
-      setAnimatedWavePct(targetWavePct);
-      return;
-    }
-
-    let rafId = 0;
-    const duration = 260;
-    const startTime = performance.now();
-
-    const step = (now: number) => {
-      const t = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const next = startPct + (targetWavePct - startPct) * eased;
-      wavePctRef.current = next;
-      setAnimatedWavePct(next);
-      if (t < 1) {
-        rafId = window.requestAnimationFrame(step);
-      }
-    };
-
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [targetWavePct]);
-
-  const wavyGeometry = useMemo(() => {
-    const stroke = 4.6;
-    const height = 18;
-    const cy = height / 2;
-    const startX = stroke / 2;
-    const endCapX = Math.max(startX + 60, wavyWidth - stroke / 2);
-    const gap = 12;
-    const waveEndX = clamp(
-      startX + ((endCapX - startX) * animatedWavePct) / 100,
-      startX + 40,
-      endCapX - gap - 22
-    );
-    const trackStartX = waveEndX + gap;
-    const wavePath = buildLinearWavyPath(startX, waveEndX, cy, 3.8, 48);
-    return {
-      width: Math.max(120, wavyWidth),
-      height,
-      cy,
-      stroke,
-      wavePath,
-      trackStartX,
-      endCapX,
-    };
-  }, [wavyWidth, animatedWavePct]);
-
   const orderCode = useMemo(() => {
-    return buildOrderCode(selectedSolution.id, scopeSize, estimate.costLevel);
-  }, [selectedSolution.id, scopeSize, estimate.costLevel]);
+    return buildOrderCode(selectedSolution.id, scopeSize, estimate.complexityLevel);
+  }, [selectedSolution.id, scopeSize, estimate.complexityLevel]);
 
   const profile = useMemo(() => {
     return resolveHumanProfile(perspective, selectedSolution, situation, devRole);
   }, [perspective, selectedSolution, situation, devRole]);
 
-  const hiddenOrderRecord = useMemo(() => {
-    return buildHiddenOrderRecord({
+  const orderSummaryText = useMemo(() => {
+    return buildOrderSummaryText({
       orderCode,
       perspective,
       profile,
@@ -631,6 +568,9 @@ export default function YukoOrderSimulator({
       involvesClientData,
       devRole,
       estimate,
+      contactName,
+      contextMeta,
+      briefNote,
     });
   }, [
     orderCode,
@@ -642,6 +582,9 @@ export default function YukoOrderSimulator({
     involvesClientData,
     devRole,
     estimate,
+    contactName,
+    contextMeta,
+    briefNote,
   ]);
 
   const handleSelectSolution = (nextId: SimulatorSolutionId) => {
@@ -725,44 +668,26 @@ export default function YukoOrderSimulator({
     let copied = false;
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       try {
-        await navigator.clipboard.writeText(hiddenOrderRecord);
+        await navigator.clipboard.writeText(orderSummaryText);
         copied = true;
       } catch {
         copied = false;
       }
     }
 
-    if (!copied && typeof document !== 'undefined') {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = hiddenOrderRecord;
-        textarea.setAttribute('readonly', 'true');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        textarea.style.pointerEvents = 'none';
-        document.body.appendChild(textarea);
-        textarea.select();
-        copied = document.execCommand('copy');
-        document.body.removeChild(textarea);
-      } catch {
-        copied = false;
-      }
+    if (!copied) {
+      copied = fallbackCopyToClipboard(orderSummaryText);
     }
 
     if (typeof window !== 'undefined') {
-      const recordNoun =
-        perspective === 'cliente'
-          ? 'Indicação'
-          : perspective === 'desenvolvedor'
-            ? 'Ficha'
-            : 'Solicitação';
+      const recordNoun = perspective === 'desenvolvedor' ? 'Ficha' : 'Solicitação';
 
       window.dispatchEvent(
         new CustomEvent('yuko:toast', {
           detail: {
             message: copied
-              ? `${recordNoun} ${orderCode} copiada! Cole no Discord para começarmos a triagem.`
-              : `${recordNoun} ${orderCode} pronta! Abra o Discord e envie para iniciarmos a triagem.`,
+              ? `${recordNoun} ${orderCode} copiada! Cole no Discord ou compartilhe via Yuko Field.`
+              : `${recordNoun} ${orderCode} pronta! Baixe o .txt ou copie o resumo abaixo.`,
           },
         })
       );
@@ -779,15 +704,38 @@ export default function YukoOrderSimulator({
     }
   };
 
-  useEffect(() => {
-    if (copyNonce > 0) {
-      void copyOrderToClipboard();
-    }
-  }, [copyNonce]);
+  const handleDownloadTxt = () => {
+    if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+    const blob = new Blob([orderSummaryText], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${orderCode.toLowerCase()}-resumo-yuko.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    window.dispatchEvent(
+      new CustomEvent('yuko:toast', {
+        detail: {
+          message: `Arquivo ${orderCode.toLowerCase()}-resumo-yuko.txt baixado no dispositivo.`,
+        },
+      })
+    );
+  };
 
   const handleGenerateOrder = () => {
     setOrderGenerated(true);
-    setCopyNonce((prev) => prev + 1);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('yuko:toast', {
+          detail: {
+            message: 'Resumo pronto para conferência! Copie, baixe o .txt ou ajuste os campos.',
+          },
+        })
+      );
+    }
   };
 
   const networkSignalValue =
@@ -796,21 +744,19 @@ export default function YukoOrderSimulator({
         ? '1 dev + 2+ pares'
         : devRole === 'revisor'
           ? '2+ revisores'
-          : 'Suporte · regra 5d'
-      : '1 + 2+ pares';
-
-  const primaryCtaLabel =
-    perspective === 'empresa'
-      ? 'Gerar solicitação'
-      : perspective === 'cliente'
-        ? 'Gerar indicação'
-        : 'Gerar ficha';
+          : 'Suporte · 5 dias úteis'
+      : '1 dev + 2+ pares';
 
   const panelId = `sim-workspace-${uid}`;
+  const nameInputId = `sim-name-${uid}`;
+  const metaInputId = `sim-meta-${uid}`;
+  const noteInputId = `sim-note-${uid}`;
+
+  const isDevPerspective = perspective === 'desenvolvedor';
 
   return (
     <div className="sim-shell" aria-labelledby={headingId}>
-      {/* Barra superior: seletor de perfil */}
+      {/* Barra superior: seletor de perfil (2 perspectivas oficiais) */}
       <div className="sim-top-bar">
         <div
           className="sim-perspective-switch"
@@ -851,7 +797,7 @@ export default function YukoOrderSimulator({
         role="tabpanel"
         aria-labelledby={`sim-tab-${perspective}-${uid}`}
       >
-        {/* Esquerda: Cards horizontais compactos + faixa única de ajuste */}
+        {/* Esquerda: Categorias, grupos de ajuste e campos locais opcionais */}
         <div className="sim-controls">
           <div
             ref={solutionsGridRef}
@@ -861,8 +807,6 @@ export default function YukoOrderSimulator({
           >
             {SIMULATOR_SOLUTIONS.map((item, idx) => {
               const isSelected = item.id === solutionId;
-              const titleId = `sim-sol-title-${item.id}-${uid}`;
-              const descId = `sim-sol-desc-${item.id}-${uid}`;
               return (
                 <button
                   key={item.id}
@@ -871,8 +815,6 @@ export default function YukoOrderSimulator({
                   }}
                   type="button"
                   aria-pressed={isSelected}
-                  aria-labelledby={titleId}
-                  aria-describedby={descId}
                   className={`sim-solution-card${isSelected ? ' is-selected' : ''}`}
                   onClick={() => handleSelectSolution(item.id)}
                   onKeyDown={(e) => handleSolutionKeyDown(e, idx)}
@@ -881,101 +823,212 @@ export default function YukoOrderSimulator({
                     <span className="sim-solution-icon" aria-hidden="true">
                       <SolutionIcon id={item.id} size={18} />
                     </span>
-                    <strong id={titleId} className="sim-solution-title">
-                      {item.shortTitle}
-                    </strong>
+                    <strong className="sim-solution-title">{item.shortTitle}</strong>
                   </span>
-                  <span id={descId} className="sim-solution-desc">
-                    {item.categoryDescription}
-                  </span>
+                  <span className="sim-solution-desc">{item.categoryDescription}</span>
                 </button>
               );
             })}
           </div>
 
           <div className="sim-tuning-strip">
-            {perspective === 'desenvolvedor' && (
-              <div className="sim-chip-row" role="group" aria-label="Papel na rede">
-                {DEV_ROLE_ORDER.map((roleId) => {
-                  const isActive = devRole === roleId;
-                  const roleMeta = SIMULATOR_DEV_PROFILES[roleId];
-                  return (
-                    <button
-                      key={roleId}
-                      type="button"
-                      aria-pressed={isActive}
-                      className={`sim-chip${isActive ? ' is-active' : ''}`}
-                      onClick={() => setDevRole(roleId)}
-                    >
-                      {roleMeta.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            <div className="sim-tuning-groups">
+              {isDevPerspective && (
+                <div className="sim-tuning-group">
+                  <span id={`sim-grp-role-${uid}`} className="sim-group-label">
+                    Papel na rede
+                  </span>
+                  <div
+                    className="sim-chip-row"
+                    role="group"
+                    aria-labelledby={`sim-grp-role-${uid}`}
+                  >
+                    {DEV_ROLE_ORDER.map((roleId) => {
+                      const isActive = devRole === roleId;
+                      const roleMeta = SIMULATOR_DEV_PROFILES[roleId];
+                      return (
+                        <button
+                          key={roleId}
+                          type="button"
+                          aria-pressed={isActive}
+                          className={`sim-chip${isActive ? ' is-active' : ''}`}
+                          onClick={() => setDevRole(roleId)}
+                        >
+                          {roleMeta.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-            <div className="sim-chip-row">
-              <div className="sim-chip-row" role="group" aria-label="Alcance">
-                {SCOPE_OPTIONS.map((opt) => {
-                  const isActive = scopeSize === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      className={`sim-chip${isActive ? ' is-active' : ''}`}
-                      onClick={() => setScopeSize(opt.id)}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <span className="sim-tuning-sep" aria-hidden="true" />
-
-              <div className="sim-chip-row" role="group" aria-label="Momento">
-                {SITUATION_OPTIONS.map((opt) => {
-                  const isActive = situation === opt.id;
-                  const isDisabled = solutionId === 'resgate-sistema' && opt.id !== 'resgate';
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={isDisabled}
-                      aria-pressed={isActive}
-                      className={`sim-chip${isActive ? ' is-active' : ''}`}
-                      title={
-                        isDisabled
-                          ? 'Na categoria Resgate, o projeto já segue o modo Resgatar para retomada segura no repositório central.'
-                          : undefined
-                      }
-                      onClick={() => setSituation(opt.id)}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
+              <div className="sim-tuning-group">
+                <span id={`sim-grp-scope-${uid}`} className="sim-group-label">
+                  Alcance
+                </span>
+                <div
+                  className="sim-chip-row"
+                  role="group"
+                  aria-labelledby={`sim-grp-scope-${uid}`}
+                >
+                  {SCOPE_OPTIONS.map((opt) => {
+                    const isActive = scopeSize === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={isActive}
+                        className={`sim-chip${isActive ? ' is-active' : ''}`}
+                        onClick={() => setScopeSize(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              <span className="sim-tuning-sep" aria-hidden="true" />
+              <div className="sim-tuning-group">
+                <span id={`sim-grp-sit-${uid}`} className="sim-group-label">
+                  Momento
+                </span>
+                <div
+                  className="sim-chip-row"
+                  role="group"
+                  aria-labelledby={`sim-grp-sit-${uid}`}
+                >
+                  {SITUATION_OPTIONS.map((opt) => {
+                    const isActive = situation === opt.id;
+                    const isDisabled = solutionId === 'resgate-sistema' && opt.id !== 'resgate';
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={isDisabled}
+                        aria-pressed={isActive}
+                        className={`sim-chip${isActive ? ' is-active' : ''}`}
+                        title={
+                          isDisabled
+                            ? 'Na categoria Resgate, o projeto já segue o modo Resgatar para retomada segura no repositório central.'
+                            : undefined
+                        }
+                        onClick={() => setSituation(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-              <button
-                type="button"
-                aria-pressed={involvesClientData}
-                aria-label="Envolve dados de pessoas: ativar Privacy by Design e cuidados LGPD"
-                title="Ativar Privacy by Design e cuidados LGPD"
-                className={`sim-chip sim-chip-data${involvesClientData ? ' is-active' : ''}`}
-                onClick={() => setInvolvesClientData((prev) => !prev)}
-              >
-                <ShieldIcon size={14} />
-                <span>{involvesClientData ? '✓ LGPD' : '+ LGPD'}</span>
-              </button>
+              <div className="sim-tuning-group">
+                <span id={`sim-grp-lgpd-${uid}`} className="sim-group-label">
+                  Dados &amp; LGPD
+                </span>
+                <div
+                  className="sim-chip-row"
+                  role="group"
+                  aria-labelledby={`sim-grp-lgpd-${uid}`}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!involvesClientData}
+                    className={`sim-chip${!involvesClientData ? ' is-active' : ''}`}
+                    onClick={() => setInvolvesClientData(false)}
+                  >
+                    Sem coleta pessoal
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={involvesClientData}
+                    className={`sim-chip sim-chip-data${involvesClientData ? ' is-active' : ''}`}
+                    onClick={() => setInvolvesClientData(true)}
+                  >
+                    <ShieldIcon size={14} />
+                    <span>Trata dados pessoais</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="sim-local-inputs">
+              <div className="sim-inputs-grid">
+                <div className="sim-field">
+                  <label htmlFor={nameInputId} className="sim-field-label">
+                    {isDevPerspective
+                      ? 'Seu nome ou usuário Discord (opcional)'
+                      : 'Seu nome ou empresa (opcional)'}
+                  </label>
+                  <input
+                    id={nameInputId}
+                    type="text"
+                    className="sim-input"
+                    value={contactName}
+                    onChange={(e) => setContactName(e.target.value)}
+                    placeholder={
+                      isDevPerspective ? 'Ex.: @dev_exemplo' : 'Ex.: Ana · Padaria Central'
+                    }
+                    maxLength={80}
+                  />
+                </div>
+
+                <div className="sim-field">
+                  <label htmlFor={metaInputId} className="sim-field-label">
+                    {isDevPerspective
+                      ? 'Stack principal (opcional)'
+                      : 'Cidade ou ramo (opcional)'}
+                  </label>
+                  <input
+                    id={metaInputId}
+                    type="text"
+                    className="sim-input"
+                    value={contextMeta}
+                    onChange={(e) => setContextMeta(e.target.value)}
+                    placeholder={
+                      isDevPerspective
+                        ? 'Ex.: TypeScript, Node.js, PostgreSQL'
+                        : 'Ex.: Campinas/SP · Alimentação'
+                    }
+                    maxLength={80}
+                  />
+                </div>
+              </div>
+
+              <div className="sim-field">
+                <div className="sim-field-head">
+                  <label htmlFor={noteInputId} className="sim-field-label">
+                    {isDevPerspective
+                      ? 'Interesse ou disponibilidade (opcional)'
+                      : 'Resumo do que precisa (opcional)'}
+                  </label>
+                  <span className="sim-field-count" aria-live="polite">
+                    {briefNote.length}/280
+                  </span>
+                </div>
+                <textarea
+                  id={noteInputId}
+                  className="sim-textarea"
+                  rows={2}
+                  maxLength={280}
+                  value={briefNote}
+                  onChange={(e) => setBriefNote(e.target.value)}
+                  placeholder={
+                    isDevPerspective
+                      ? 'Ex.: Disponível para executar ou revisar entregas semanais.'
+                      : 'Ex.: Catálogo de produtos, agenda simples ou automação interna.'
+                  }
+                />
+              </div>
+
+              <p className="sim-privacy-guard">
+                Preenchimento 100% local (nada é enviado a servidor). Não inclua CPF, senhas, chaves
+                ou dados pessoais de clientes.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Direita: Síntese imediata do perfil */}
+        {/* Direita: Síntese, medidor Piso <-> Teto, Termo v1.0 e recepção */}
         <div className="sim-results">
           <section className="sim-profile-card" aria-label="Perfil recomendado">
             <div className="sim-profile-head" aria-live="polite">
@@ -1008,139 +1061,154 @@ export default function YukoOrderSimulator({
               </div>
             </div>
 
-            {perspective !== 'cliente' && (
-              <div
-                className="sim-cost-meter"
-                aria-label={`Faixa indicativa de complexidade: ${estimate.costLevelTitle}, Piso ${estimate.costFloorLabel} até Teto ${estimate.costCeilingLabel} (sem valores em R$)`}
-              >
-                <div className="sim-cost-meter-head">
-                  <span className="sim-cost-end">Piso · {estimate.costFloorLabel}</span>
-                  <span className="sim-cost-mid">{estimate.costLevelTitle}</span>
-                  <span className="sim-cost-end">Teto · {estimate.costCeilingLabel}</span>
-                </div>
-                <div
-                  ref={wavyTrackRef}
-                  className="sim-cost-wavy"
-                  role="img"
-                  aria-label={`Faixa indicativa de complexidade: de ${estimate.costFloorLabel} até ${estimate.costCeilingLabel}`}
-                >
-                  <svg
-                    className="sim-wavy-svg"
-                    viewBox={`0 0 ${wavyGeometry.width} ${wavyGeometry.height}`}
-                    aria-hidden="true"
-                  >
-                    <line
-                      className="sim-wavy-track"
-                      x1={wavyGeometry.trackStartX}
-                      y1={wavyGeometry.cy}
-                      x2={wavyGeometry.endCapX}
-                      y2={wavyGeometry.cy}
-                      strokeWidth={wavyGeometry.stroke}
-                      strokeLinecap="round"
-                    />
-                    <path
-                      className="sim-wavy-active"
-                      d={wavyGeometry.wavePath}
-                      fill="none"
-                      strokeWidth={wavyGeometry.stroke}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <circle
-                      className="sim-wavy-stop"
-                      cx={wavyGeometry.endCapX}
-                      cy={wavyGeometry.cy}
-                      r={wavyGeometry.stroke / 2}
-                    />
-                  </svg>
-                </div>
+            {perspective === 'empresa' && (
+              <div className="sim-client-hook">
+                <span className="sim-client-hook-label">
+                  Na ponta (para o seu cliente final)
+                </span>
+                <p className="sim-client-hook-text">{selectedSolution.clientProfileHook}</p>
               </div>
             )}
 
-            {!orderGenerated ? (
-              <div className="sim-actions-row">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={handleGenerateOrder}
-                  aria-expanded={orderGenerated}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 3h10a2 2 0 0 1 2 2v14l-3.5-2-3.5 2-3.5-2L5 19V5a2 2 0 0 1 2-2z" />
-                    <path d="M9 8h6M9 12h4" />
-                  </svg>
-                  <span>{primaryCtaLabel}</span>
-                </button>
-
-                <a
-                  href={DISCORD_INVITE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-tonal"
-                >
-                  Abrir Discord ↗
-                </a>
+            <div className="sim-complexity-meter">
+              <div className="sim-cost-meter-head">
+                <span className="sim-cost-end">Piso · {estimate.effortFloorLabel}</span>
+                <span className="sim-cost-mid">{estimate.complexityLabel}</span>
+                <span className="sim-cost-end">Teto · {estimate.effortCeilingLabel}</span>
               </div>
-            ) : (
               <div
-                className="sim-order-bar"
+                className="sim-meter-rail"
+                role="meter"
+                aria-valuemin={1}
+                aria-valuemax={4}
+                aria-valuenow={estimate.complexityLevel}
+                aria-valuetext={`${estimate.complexityLabel} — Piso: ${estimate.effortFloorLabel}, Teto: ${estimate.effortCeilingLabel}`}
+                aria-label={`Faixa indicativa de complexidade: ${estimate.complexityLabel}, Piso ${estimate.effortFloorLabel} até Teto ${estimate.effortCeilingLabel} (sem valores em R$)`}
+              >
+                <div
+                  className="sim-meter-interval"
+                  style={{
+                    left: `${estimate.floorPct}%`,
+                    width: `${estimate.ceilingPct - estimate.floorPct}%`,
+                  }}
+                >
+                  <span className="sim-meter-endpoint sim-meter-endpoint-floor" aria-hidden="true" />
+                  <span
+                    className="sim-meter-endpoint sim-meter-endpoint-ceiling"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="sim-commercial-box">
+              <span className="sim-commercial-badge">{estimate.commercialBadge}</span>
+              <p className="sim-commercial-text">{estimate.commercialNote}</p>
+              <p className="sim-commercial-text">
+                Titularidade &amp; saída: domínios, dados e código sob medida pertencem à
+                microempresa; correção de defeitos durante assinatura ativa (§6.1) e Desligamento
+                Assistido sem vendor lock-in (§8.3).
+              </p>
+            </div>
+
+            <div className="sim-actions-row">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleGenerateOrder}
+                aria-expanded={orderGenerated}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 3h10a2 2 0 0 1 2 2v14l-3.5-2-3.5 2-3.5-2L5 19V5a2 2 0 0 1 2-2z" />
+                  <path d="M9 8h6M9 12h4" />
+                </svg>
+                <span>Gerar resumo para triagem</span>
+              </button>
+
+              <a
+                href={DISCORD_INVITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-tonal"
+              >
+                Abrir Discord ↗
+              </a>
+            </div>
+
+            {orderGenerated && (
+              <div
+                className="sim-order-panel"
                 role="region"
                 aria-label={
-                  perspective === 'cliente'
-                    ? 'Indicação gerada'
-                    : perspective === 'desenvolvedor'
-                      ? 'Ficha de atuação gerada'
-                      : 'Solicitação gerada'
+                  isDevPerspective ? 'Ficha de atuação gerada' : 'Resumo de solicitação gerado'
                 }
               >
-                <div className="sim-order-bar-left">
-                  <span className="sim-order-code">{orderCode}</span>
-                  {perspective !== 'cliente' && (
-                    <span className="sim-order-level">{estimate.costLevelTitle}</span>
-                  )}
+                <div className="sim-order-bar">
+                  <div className="sim-order-bar-left">
+                    <span className="sim-order-code">{orderCode}</span>
+                    <span className="sim-order-level">{estimate.complexityLabel}</span>
+                  </div>
+
+                  <div className="sim-order-bar-actions">
+                    <button
+                      type="button"
+                      className="btn btn-tonal"
+                      onClick={() => void copyOrderToClipboard()}
+                    >
+                      {copiedRecently ? 'Copiado ✓' : 'Copiar resumo'}
+                    </button>
+                    <button type="button" className="btn btn-primary" onClick={handleDownloadTxt}>
+                      Baixar resumo (.txt)
+                    </button>
+                    <button
+                      type="button"
+                      className="sim-order-close"
+                      onClick={() => setOrderGenerated(false)}
+                      aria-label="Fechar resumo gerado"
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
 
-                <div className="sim-order-bar-actions">
-                  <button
-                    type="button"
-                    className="btn btn-tonal"
-                    onClick={() => void copyOrderToClipboard()}
-                  >
-                    {copiedRecently ? 'Copiado ✓' : 'Copiar'}
-                  </button>
-                  <a
-                    href={DISCORD_INVITE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-primary"
-                  >
-                    Discord ↗
-                  </a>
-                  <button
-                    type="button"
-                    className="sim-order-close"
-                    onClick={() => setOrderGenerated(false)}
-                    aria-label="Fechar solicitação"
-                  >
-                    ×
-                  </button>
-                </div>
+                <pre className="sim-preview-pre">{orderSummaryText}</pre>
               </div>
             )}
 
+            <div className="sim-intake-guide">
+              <p>
+                <strong>Via Discord (3 passos):</strong> 1. Gere e confira o resumo → 2. Copie ou
+                baixe o .txt → 3. Entre no Discord (funciona no navegador) e apresente-se em{' '}
+                <strong>Canais Institucionais e Gerais</strong> (Recepção → canal dedicado após
+                triagem).
+              </p>
+              <p>
+                <strong>Sem conta no Discord (§8.1):</strong> demandas também chegam via{' '}
+                <strong>Yuko Field</strong> ou indicação de participante da rede — baixe o .txt ou
+                copie o resumo para compartilhar. Canais diretos extras seguem em implantação gradual
+                (§1.3).
+              </p>
+              <p className="sim-triage-note">
+                <strong>Triagem (§8.1 · P5):</strong> analisamos aderência, criticidade operacional,
+                capacidade e risco técnico. Pedidos fora de capacidade podem ser recusados ou
+                repriorizados com orientação técnica; não há prazo fixo (SLA) publicado para resposta
+                inicial.
+              </p>
+            </div>
+
             <p className="sim-footer-note">
-              Faixa indicativa de complexidade (sem valores em R$; combinado bilateral e autônomo) ·{' '}
-              <a href="/manual/">Manual v1.0 ↗</a>
+              Estimativa orientativa sem valores em R$ (combinado bilateral direto entre Prestador
+              Executor e Microempresa) · <a href="/manual/">Manual v1.0 ↗</a>
             </p>
           </section>
         </div>

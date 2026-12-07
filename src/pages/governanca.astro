@@ -1,20 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
-  DOD_ITEMS,
-  STACK_ITEMS,
-  SECURITY_CARDS,
-  LGPD_ITEMS,
-  CONFLICT_STEPS,
   CONFLICT_PRINCIPLE,
-} from '../data/yuko';
+  DOD_ITEMS,
+  LGPD_RIGHTS,
+  MEDIATION_STEPS,
+  SECURITY_CARDS,
+  STACK_ITEMS,
+} from '../data/pages';
 ---
 
 <BaseLayout
-  title="Qualidade, Segurança, Arquitetura & LGPD — Yuko"
-  description="Critério de pronto (DoD), tecnologias maduras sem dependência de nuvem (lock-in), proteção contra SQL Injection e XSS, Privacy by Design na LGPD e mediação."
-  ogImageAlt="Padrões de qualidade, segurança, arquitetura simples e LGPD da Yuko"
-  currentPath="/governanca/"
+  title="Qualidade, Segurança, LGPD & Ética — Yuko"
+  description="Critério de pronto (DoD) com commits semânticos, tecnologias maduras sem lock-in, auditoria de dependências, LGPD (Privacy by Design) e mediação em 3 passos."
+  ogImageAlt="Padrões de qualidade, segurança, LGPD e mediação ética da Yuko"
+  activePath="/governanca/"
   footerVariant="compact"
   nextHref="/manual/"
   nextLabel="Ler Manual Completo v1.0 →"
@@ -26,62 +26,72 @@ import {
         Qualidade, <span class="accent-word">Segurança</span> &amp; Proteção de Dados
       </h1>
       <p class="hero-lead">
-        Sistemas enxutos sem dependência de nuvem (lock-in), conferência rigorosa de pronto (DoD), proteção de código contra SQL Injection e XSS, e LGPD com Privacy by Design.
+        Sistemas enxutos sem dependência de nuvem (lock-in), conferência rigorosa de pronto (DoD), auditoria automatizada de dependências, proteção contra SQLi e XSS, LGPD com Privacy by Design e mediação ética.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
-        <a href="#engenharia" class="btn btn-primary">Qualidade &amp; Arquitetura</a>
+        <a href="#arquitetura" class="btn btn-primary">Qualidade &amp; Arquitetura</a>
         <a href="#seguranca" class="btn btn-tonal">Segurança</a>
-        <a href="#privacidade" class="btn btn-outline">LGPD &amp; Mediação</a>
+        <a href="#privacidade" class="btn btn-tonal">LGPD</a>
+        <a href="#etica" class="btn btn-outline">Mediação &amp; Autonomia</a>
       </div>
     </div>
   </section>
 
-  <!-- Bloco 01: Padrões de Qualidade & Segurança -->
-  <section id="engenharia" class="section" style="padding-top:24px">
+  <!-- Bloco 01: Qualidade, DoD & Arquitetura -->
+  <section id="arquitetura" class="section" style="padding-top:24px">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Base Técnica &amp; Escolhas</div>
-        <h2 class="section-title">Padrões de Qualidade, Arquitetura &amp; Segurança</h2>
+        <div class="section-kicker">Base Técnica &amp; Escolhas · Manual §10</div>
+        <h2 class="section-title">Critério de Pronto (DoD) &amp; Arquitetura Simples</h2>
         <p class="section-desc">
-          Sistemas do tamanho certo para a microempresa: arquitetura simples com tecnologias maduras para evitar custos excessivos e dependência de nuvem (lock-in), com proteção desde o início.
+          Sistemas do tamanho certo para a microempresa: arquitetura simples com tecnologias maduras para evitar custos excessivos e dependência de nuvem (vendor lock-in), com rastreabilidade desde o primeiro commit.
         </p>
       </div>
 
-      <div class="grid-2">
-        <article class="m3-card tonal-primary">
-          <div>
-            <h3>Lista de Conferência Final (Definition of Done)</h3>
-            <ul class="clean-list" style="margin-top:14px">
-              {DOD_ITEMS.map((item) => (
-                <li>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <span class="card-code">definition of done</span>
-        </article>
+      <article class="m3-card tonal-primary">
+        <div>
+          <h3>Lista de Conferência Final (Definition of Done)</h3>
+          <ul class="clean-list" style="margin-top:14px">
+            {DOD_ITEMS.map((item) => (
+              <li>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <span class="card-code">definition of done · §10.3–10.5</span>
+      </article>
 
-        <article class="m3-card">
-          <div>
-            <h3>Arquitetura Simples &amp; Sem Lock-in</h3>
-            <ul class="clean-list" style="margin-top:14px">
-              {STACK_ITEMS.map((item) => (
-                <li>
-                  <span>
-                    <strong>{item.title}:</strong> {item.description}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <span class="card-code">tecnologias maduras</span>
-        </article>
+      <div class="stack-section">
+        <h3 class="subsection-title">
+          Arquitetura Simples, Tecnologias Maduras &amp; Sem Lock-in
+        </h3>
+        <div class="grid-2 stack-grid">
+          {STACK_ITEMS.map((item) => (
+            <article class="m3-card stack-card">
+              <h4>{item.title}</h4>
+              <p>{item.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bloco 02: Segurança Técnica -->
+  <section id="seguranca" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Segurança Técnica · Manual §10.5</div>
+        <h2 class="section-title">Segurança de Código, Segredos &amp; Dependências</h2>
+        <p class="section-desc">
+          Padrões obrigatórios conferidos por 2+ pares antes da liberação, incluindo arquivo modelo .env.example e auditoria automatizada de dependências antes de encerrar os testes.
+        </p>
       </div>
 
-      <div id="seguranca" class="grid-3" style="margin-top:24px">
-        {SECURITY_CARDS.map((card, idx) => (
-          <article class={idx === 1 ? 'm3-card tonal-secondary' : 'm3-card'}>
+      <div class="grid-3">
+        {SECURITY_CARDS.map((card) => (
+          <article class="m3-card">
             <div>
               <h3 style="margin-bottom:8px">{card.title}</h3>
               <p>{card.description}</p>
@@ -93,36 +103,47 @@ import {
     </div>
   </section>
 
-  <!-- Bloco 02: Privacidade (LGPD) & Mediação -->
+  <!-- Bloco 03: Privacidade & LGPD -->
   <section id="privacidade" class="section">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Lei nº 13.709/2018 &amp; Boa Convivência</div>
+        <div class="section-kicker">Lei nº 13.709/2018 · Manual §13.3</div>
         <h2 class="section-title">LGPD, Privacy by Design &amp; Regra de Ouro</h2>
+        <p class="section-desc">
+          Divisão transparente entre a microempresa Controladora e os desenvolvedores Operadores, coleta mínima e proibição de dados reais em desenvolvimento e testes.
+        </p>
       </div>
 
       <div class="grid-2">
-        <article class="m3-card tonal-tertiary">
-          <div>
-            <h3>Privacidade desde o Desenho (Privacy by Design)</h3>
-            <ul class="clean-list" style="margin-top:14px">
-              {LGPD_ITEMS.map((item) => (
-                <li>
-                  <span>
-                    <strong>{item.title}:</strong> {item.description}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <span class="card-code">lgpd · privacy by design</span>
-        </article>
+        {LGPD_RIGHTS.map((item, idx) => (
+          <article class={idx === 0 ? 'm3-card tonal-tertiary' : 'm3-card'}>
+            <div>
+              <h3 style="margin-bottom:8px">{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 
+  <!-- Bloco 04: Ética, Mediação & Autonomia -->
+  <section id="etica" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Boa Convivência &amp; Responsabilidade · Manual §1.2 &amp; §13.4</div>
+        <h2 class="section-title">Mediação Ética &amp; Autonomia sem Vínculo</h2>
+        <p class="section-desc">
+          Resolução técnica e proporcional de impasses sem hierarquia corporativa, preservando a autonomia e a responsabilidade individual de cada participante.
+        </p>
+      </div>
+
+      <div class="grid-2">
         <article class="m3-card">
           <div>
             <h3>Mediação de Conflitos em 3 Passos</h3>
             <ul class="clean-list" style="margin-top:14px">
-              {CONFLICT_STEPS.map((step) => (
+              {MEDIATION_STEPS.map((step) => (
                 <li>
                   <span>
                     <strong>{step.title}:</strong> {step.description}
@@ -130,11 +151,16 @@ import {
                 </li>
               ))}
             </ul>
-            <p style="margin-top:14px">
-              <strong>{CONFLICT_PRINCIPLE.title}:</strong> {CONFLICT_PRINCIPLE.description}
-            </p>
           </div>
-          <span class="card-code">ética · resolução</span>
+          <span class="card-code">ética · resolução por pares</span>
+        </article>
+
+        <article class="m3-card tonal-secondary">
+          <div>
+            <h3 style="margin-bottom:8px">{CONFLICT_PRINCIPLE.title}</h3>
+            <p>{CONFLICT_PRINCIPLE.description}</p>
+          </div>
+          <span class="card-code">autonomia · §1.2 &amp; §13.4</span>
         </article>
       </div>
     </div>

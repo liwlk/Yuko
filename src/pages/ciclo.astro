@@ -1,23 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { DISCORD_INVITE_URL } from '../data/core';
 import {
-  CYCLE_STAGES,
-  DISCORD_INVITE_URL,
-  TRIAGE_CRITERIA,
-  ROLES,
+  COMMERCIAL_TERM_HIGHLIGHTS,
   CONTINUITY_RULES,
+  CYCLE_ROLES,
+  CYCLE_STAGES,
   REGISTRY_COL_A,
   REGISTRY_COL_B,
-} from '../data/yuko';
-const triageColA = TRIAGE_CRITERIA.slice(0, 2);
-const triageColB = TRIAGE_CRITERIA.slice(2);
+  TRIAGE_PRIORITIZATION,
+  TRIAGE_VIABILITY,
+} from '../data/pages';
 ---
 
 <BaseLayout
-  title="Ciclo de Entrega Assistida em 6 Etapas & Papéis — Yuko"
-  description="Esteira engrenada e sem caixa-preta em 6 etapas: do pedido à entrega com revisão por 2+ pares, afastamento programado e regra de vacância em 5 dias úteis."
-  ogImageAlt="As 6 etapas do Ciclo de Entrega Assistida, papéis e continuidade na Yuko"
-  currentPath="/ciclo/"
+  title="Ciclo de Entrega Assistida em 6 Etapas, Papéis & Termo v1.0 — Yuko"
+  description="Esteira em 6 etapas sem caixa-preta: triagem por criticidade, revisão por 2+ pares, regra de 5 dias úteis e modelo comercial do Termo v1.0."
+  ogImageAlt="As 6 etapas do Ciclo de Entrega Assistida, papéis, continuidade e modelo comercial da Yuko"
+  activePath="/ciclo/"
   footerVariant="compact"
   nextHref="/governanca/"
   nextLabel="Avançar para Qualidade & LGPD →"
@@ -29,12 +29,13 @@ const triageColB = TRIAGE_CRITERIA.slice(2);
         O <span class="accent-word">Ciclo</span> de Entrega Assistida
       </h1>
       <p class="hero-lead">
-        Uma esteira engrenada e transparente ("sem caixa-preta"): combinado claro, revisão por 2+ pares, testes antes do ar e suporte nomeado pelo período acordado.
+        Uma esteira engrenada e sem caixa-preta: triagem objetiva, combinado por escrito, revisão por 2+ pares, testes antes do ar, suporte nomeado e modelo bilateral transparente.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
         <a href="#etapas" class="btn btn-primary">As 6 Etapas</a>
+        <a href="#triagem" class="btn btn-tonal">Triagem &amp; Criticidade</a>
         <a href="#papeis" class="btn btn-tonal">Papéis &amp; Continuidade</a>
-        <a href="#registro" class="btn btn-outline">Ficha do Projeto</a>
+        <a href="#modelo-comercial" class="btn btn-outline">Termo v1.0</a>
       </div>
     </div>
   </section>
@@ -61,72 +62,56 @@ const triageColB = TRIAGE_CRITERIA.slice(2);
           </article>
         ))}
       </div>
-
-      <div class="lab-panel" style="margin-top:24px">
-        <h3 style="margin-bottom:14px">Como avaliamos e priorizamos cada pedido na triagem</h3>
-        <div class="grid-2">
-          <ul class="clean-list">
-            {triageColA.map((criterion) => (
-              <li>
-                <span>
-                  <strong>{criterion.title}:</strong> {criterion.description}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <ul class="clean-list">
-            {triageColB.map((criterion) => (
-              <li>
-                <span>
-                  <strong>{criterion.title}:</strong> {criterion.description}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
     </div>
   </section>
 
-  <!-- Papéis & Continuidade -->
-  <section id="papeis" class="section">
+  <!-- Critérios de Triagem & Priorização (§8.1) -->
+  <section id="triagem" class="section">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Quem Faz o Quê</div>
-        <h2 class="section-title">Papéis Operacionais, Governança e Prevenção ao Abandono</h2>
+        <div class="section-kicker">Admissibilidade &amp; Prioridade · Manual §8.1</div>
+        <h2 class="section-title">Como avaliamos e priorizamos cada pedido na triagem</h2>
         <p class="section-desc">
-          Cada projeto divide responsabilidades de forma clara para dar respaldo técnico à microempresa, evitar gargalos e garantir passagem segura se alguém precisar pausar.
+          Cada solicitação passa primeiro pelos filtros de viabilidade e, quando a procura supera a capacidade disponível, pelos critérios objetivos de priorização.
         </p>
       </div>
 
-      <div class="grid-3">
-        {ROLES.map((role) => (
-          <article class={role.tone === 'default' ? 'm3-card' : `m3-card ${role.tone}`}>
-            <h3>{role.title}</h3>
-            <p>{role.description}</p>
-          </article>
-        ))}
-      </div>
+      <div class="lab-panel">
+        <div class="grid-2">
+          <div>
+            <h3 class="subsection-title" style="margin-bottom:14px">
+              Filtros de Viabilidade (§8.1)
+            </h3>
+            <ul class="clean-list">
+              {TRIAGE_VIABILITY.map((criterion) => (
+                <li>
+                  <span>
+                    <strong>{criterion.title}:</strong> {criterion.description}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-      <div class="grid-2" style="margin-top:20px">
-        {CONTINUITY_RULES.map((rule) => (
-          <article class={rule.tone === 'default' ? 'm3-card' : `m3-card ${rule.tone}`}>
-            <h3>{rule.title}</h3>
-            <p>{rule.description}</p>
-          </article>
-        ))}
-      </div>
+          <div>
+            <h3 class="subsection-title" style="margin-bottom:14px">
+              Critérios de Priorização (§8.1)
+            </h3>
+            <ul class="clean-list">
+              {TRIAGE_PRIORITIZATION.map((criterion) => (
+                <li>
+                  <span>
+                    <strong>{criterion.title}:</strong> {criterion.description}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
-      <div class="hero-actions" style="margin-top:24px;margin-bottom:0">
-        <a
-          href={DISCORD_INVITE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn-primary"
-        >
-          Acompanhar projetos no Discord ↗
-        </a>
-        <a href="/governanca/" class="btn btn-tonal">Ver qualidade &amp; segurança</a>
+        <p class="triage-disclaimer">
+          <strong>Transparência na recusa e prazos (§8.1):</strong> pedidos fora da capacidade ou do escopo enxuto da comunidade podem ser formalmente recusados ou repriorizados com orientação técnica. Não há prazo fixo publicado para resposta inicial.
+        </p>
       </div>
     </div>
   </section>
@@ -135,10 +120,10 @@ const triageColB = TRIAGE_CRITERIA.slice(2);
   <section id="registro" class="section">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Tudo Documentado</div>
+        <div class="section-kicker">Tudo Documentado · Manual §9</div>
         <h2 class="section-title">Nada fica só no combinado de boca</h2>
         <p class="section-desc">
-          Não assumimos projetos com o nome da Yuko apenas por conversa informal: toda iniciativa nasce com uma ficha oficial de acompanhamento (issue de registro) aberta para quem participa.
+          Não assumimos projetos com o nome da Yuko apenas por combinado verbal ou conversa informal: toda iniciativa nasce com uma ficha oficial de acompanhamento (issue de registro) aberta para quem participa.
         </p>
       </div>
 
@@ -161,6 +146,84 @@ const triageColB = TRIAGE_CRITERIA.slice(2);
           </ul>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Papéis & Continuidade -->
+  <section id="papeis" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Quem Faz o Quê · Manual §7.4</div>
+        <h2 class="section-title">Papéis Operacionais, Governança e Prevenção ao Abandono</h2>
+        <p class="section-desc">
+          Cada projeto divide responsabilidades de forma clara para dar respaldo técnico à microempresa, evitar gargalos e garantir passagem segura se alguém precisar pausar.
+        </p>
+      </div>
+
+      <div class="papeis-subsection">
+        <h3 class="subsection-title">Papéis na Entrega (1 dev + 2+ pares + Suporte)</h3>
+        <div class="grid-3">
+          {CYCLE_ROLES.map((role) => (
+            <article class={role.tone === 'default' ? 'm3-card papeis-card' : `m3-card papeis-card ${role.tone}`}>
+              <h4>{role.title}</h4>
+              <p>{role.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="papeis-subsection">
+        <h3 class="subsection-title">Protocolos de Continuidade &amp; Passagem de Bastão</h3>
+        <div class="grid-2">
+          {CONTINUITY_RULES.map((rule) => (
+            <article class={rule.tone === 'default' ? 'm3-card papeis-card' : `m3-card papeis-card ${rule.tone}`}>
+              <h4>{rule.title}</h4>
+              <p>{rule.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="hero-actions" style="margin-top:24px;margin-bottom:0">
+        <a
+          href={DISCORD_INVITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          Acompanhar projetos no Discord ↗
+        </a>
+        <a href="/governanca/" class="btn btn-tonal">Ver qualidade &amp; segurança</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modelo Comercial (Termo v1.0) -->
+  <section id="modelo-comercial" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Termo v1.0 · Modelo Bilateral &amp; Titularidade</div>
+        <h2 class="section-title">Assinatura mensal, aditivos e titularidade da microempresa</h2>
+        <p class="section-desc">
+          O Termo de Prestação de Serviços e Política Comercial da Yuko (Termo v1.0) formaliza a contratação bilateral direta entre Prestador Executor e Microempresa, sem valores fixos publicados no portal e sem lock-in.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {COMMERCIAL_TERM_HIGHLIGHTS.map((item) => (
+          <article class={item.tone === 'default' ? 'm3-card' : `m3-card ${item.tone}`}>
+            <div>
+              <h3 style="margin-bottom:8px">{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+            <span class="card-code">{item.code}</span>
+          </article>
+        ))}
+      </div>
+
+      <p class="commercial-note">
+        <strong>Nota de transparência comercial:</strong> valores numéricos em reais, janelas específicas de resposta pós-entrega e eventuais prazos complementares são ajustados diretamente entre as partes no contrato bilateral do projeto, preservando sempre o Desligamento Assistido sem multa punitiva e sem vendor lock-in.
+      </p>
     </div>
   </section>
 </BaseLayout>

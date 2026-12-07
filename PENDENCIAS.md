@@ -1,18 +1,18 @@
 # Pendências de definição institucional (P1–P12)
 
-Itens que o Manual Institucional v1.0 não define, ou define de forma insuficiente para uma promessa pública. Enquanto não houver decisão, o site usa o **texto neutro** indicado. Nenhum placeholder aparece no HTML.
+Consolidado a partir do **Manual Institucional da Yuko — v1.0**, do **Termo de Prestação de Serviços e Política Comercial da Yuko — v1.0** e da reformulação publicada na branch `feat/impeccable-conformity`. Nenhum placeholder não preenchido ou contato inventado aparece no HTML.
 
-| ID | Tema | Por que é pendência | Texto neutro usado no site | Prioridade |
+| ID | Tema | Status Pós-Manual v1.0 & Termo v1.0 | Como é tratado no site | Prioridade |
 |---|---|---|---|---|
-| P1 | Quem assina e responde pelo projeto perante a microempresa | Manual: sem vínculo; responsabilidade individual (§1.2, §13.4) | "cada participante responde pelos próprios atos profissionais" · "chancela coletiva" | Alta |
-| P2 | Cobrança: faixa de valores, forma de pagamento e quem recebe (medidor Piso · Teto) | O Manual não descreve preços nem cobrança | Medidor mantido como "estimativa indicativa"; valores e forma de pagamento "definidos no combinado"; removido "Sem taxas ocultas" | **Máxima** |
-| P3 | Duração e escopo do suporte pós-entrega | O Manual prevê responsável de suporte, sem fixar prazo | "responsável de suporte nomeado, pelo período combinado" | Alta |
-| P4 | Titularidade do código, do domínio e dos acessos; hospedagem e custos recorrentes | Não definido | Sem promessa de titularidade; nenhuma menção a custos de hospedagem | Alta |
-| P5 | Prazo de resposta a pedidos e critérios de recusa | §8.1 prevê triagem/recusa, sem prazo | "o pedido pode ser recusado ou repriorizado, com orientação" | Média |
-| P6 | Remuneração dos desenvolvedores | Não definido | Sem menção | Média |
-| P7 | Critérios de entrada e de habilitação de revisores | Não detalhado | "revisores que dominem a tecnologia" (texto já existente) | Média |
-| P8 | Autoria e licença do código e dos materiais compartilhados | Não definido | "reaproveitamento de guias e boas práticas" sem falar em licença | Baixa |
-| P9 | Canal de contato além do Discord | Fora do escopo textual (exigiria novo elemento) | Mantido apenas Discord | Média |
-| P10 | Cor-tema `#a93714` × identidade monocromática do Manual (§4.2) | Fora do escopo (CSS/meta) | Sem alteração | Baixa |
-| P11 | Linhagem NYX/Expliance | Não citar fora de `/manual/` | Sem menção nas páginas revisadas | Baixa |
-| P12 | Métrica "Rede 4+ pessoas" × regra "2+ revisores" | O Manual exige 2+ revisores; "4+" não tem base | Substituído por "1 + 2 pares" / "2+ revisores" | Alta |
+| P1 | Quem assina e responde pelo projeto perante a microempresa | **Resolvida estruturalmente pelo `Termo v1.0`** (`CONTRATADO Prestador Executor` × `CONTRATANTE Microempresa` bilateral; Yuko limitada à chancela metodológica, revisão `2+`, auditoria e mediação, sem solidariedade) | Explicita contrato bilateral direto, responsabilidade profissional individual e ausência de vínculo ou solidariedade | Resolvida |
+| P2 | Cobrança: faixa de valores, forma de pagamento e quem recebe (medidor Piso · Teto) | **Modelo resolvido pelo `Termo v1.0`; valores numéricos em R$ permanecem bilaterais** | Removidos `basePriceMin`/`basePriceMax` (`1200–7800`); simulador exibe complexidade adimensional (`Piso ↔ Teto`, `Nível 1–4`) e enquadramento `Assinatura Mensal` (`Mensalidade-Base`) ou `Assinatura Mensal + Termo Aditivo` | Parcial (valores bilaterais) |
+| P3 | Duração e escopo do suporte pós-entrega | **Escopo resolvido pelo `Termo v1.0 §6.1`; prazos/SLAs permanecem bilaterais** | Informa correção de defeitos técnicos durante assinatura mensal ativa e Responsável de Suporte nomeado pelo período combinado | Parcial (prazos bilaterais) |
+| P4 | Titularidade do código, domínio, hospedagem e saída | **Resolvida pelo `Termo v1.0 §5.2, §8.1, §8.3, §9.1–9.2`** | Declara titularidade da microempresa sobre domínios, servidores, dados e código sob medida quitado, licença gratuita permanente de libs comunitárias e `Desligamento Assistido` sem multa nem *vendor lock-in* | Resolvida |
+| P5 | Prazo de resposta a pedidos novos e critérios de recusa | **Aberta no `Manual §8.1`** (sem SLA fixo de resposta inicial) | Publica os filtros de viabilidade, priorização por `Nível de Criticidade Operacional` e nota explícita de que não há prazo fixo (SLA) publicado para resposta inicial | **Aberta (`§8.1`)** |
+| P6 | Remuneração dos desenvolvedores | **Resolvida estruturalmente (`Termo §10.1–10.3`); cota comunitária opcional em aberto** | Informa pagamento direto ao Contratado na `Mensalidade-Base` sem vínculo societário | Parcial |
+| P7 | Critérios de entrada e de habilitação de revisores | **Aberta no `Manual v1.0`** | Mantém regra objetiva de `2+` participantes independentes habilitados que dominem a tecnologia | **Aberta** |
+| P8 | Autoria e licença de materiais e repositórios comunitários | **Resolvida para entregas (`Termo §9.1–9.3`); licença OSS pública em aberto (`Manual §3.2, §12.2`)** | Código sob medida pertence à empresa mediante quitação; bibliotecas comunitárias têm licença gratuita permanente e irrevogável | Parcial |
+| P9 | Canal de recepção além do Discord | **Mitigada em arquitetura estática sem inventar contatos externos** | Simulador gera resumo local (`<pre>` + `.txt` + cópia) para `Canais Institucionais e Gerais` no Discord e orienta fluxo via `Yuko Field` / indicação (`§8.1`); canais diretos extras seguem em implantação gradual (`§1.3`) | Mitigada |
+| P10 | Cor-tema × identidade monocromática do Manual (`§4.2`) | **Resolvida** | Adota `Monocromático Oslo` (`oslo`, `#fafafa` / `#0e1012`) como padrão do portal, com 4 sementes adaptativas opcionais em `Aparência` | Resolvida |
+| P11 | Linhagem NYX / Expliance | **Resolvida e escopada** | Restrita a `/manual/#origem` e ao subbloco histórico de `/extensoes/#fundamentos` (ausente de `/`, `/ciclo/`, `/governanca/`, `404` e `<title>`/`<meta>`/Hero de `/extensoes/`) | Resolvida |
+| P12 | Métrica de composição × regra `2+ revisores` | **Resolvida** | Padronizado em `1 dev + 2+ pares` (`Executor + 2+ Revisores + Responsável de Suporte`) em todo o site | Resolvida |

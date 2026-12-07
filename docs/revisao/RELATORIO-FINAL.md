@@ -4,7 +4,7 @@
 
 A revisão textual das páginas públicas do site da Yuko (`/`, `/extensoes/`, `/ciclo/`, `/governanca/`) e do simulador (`YukoOrderSimulator`) foi executada em quatro fases com subagentes paralelos (`SA-1` a `SA-4`) e dois revisores independentes (`REV-1` e `REV-2`), sem alterar estrutura HTML, CSS, JavaScript, rotas, rótulos de navegação ou a página `/manual/`. Foram removidas afirmações absolutas sem lastro no Manual Institucional v1.0 (como *"Zero abandono"*, *"Suporte garantido"*, *"Proteção contra invasões"*, *"sem perda"*, *"Blindagem"*, *"Sem taxas ocultas"* e *"4+ pessoas"*), incorporando o estágio de implantação gradual (§1.3), a regra dos 5 dias úteis com revogação de acessos (§7.4), a triagem e possibilidade de recusa com orientação (§8.1/§10.1), a responsabilidade profissional individual sem vínculo (§1.2/§13.4) e o enquadramento de LGPD com ressalva de não substituição de assessoria jurídica (§13.3). Itens dependentes de decisão institucional (`P1–P12`) receberam redação neutra e estão registrados em [`PENDENCIAS.md`](../../PENDENCIAS.md). Melhorias que exigiriam mudança de layout, atributos de acessibilidade ou novas seções foram apenas reportadas em [`FORA-DE-ESCOPO.md`](./FORA-DE-ESCOPO.md).
 
-> **Nota de fonte:** O PDF original no Google Drive não estava acessível no ambiente por ausência do plugin de Drive conectado; utilizaram-se as referências normativas do briefing da revisão (§1.2, §1.3, §7.3, §7.4, §8.1, §8.4, §8.6, §9, §10.1, §10.3, §10.5, §13.3, §13.4) em conjunto com o conteúdo derivado do Manual v1.0 já publicado no repositório em `/manual/` (`CONTROL_TABLE`, `MANUAL_ORIGINS`, `GLOSSARY_TERMS`). Recomenda-se conferência final contra o PDF antes de revisões subsequentes.
+> **Nota de fonte (rodada inicial):** O PDF original no Google Drive não estava acessível no ambiente da rodada inicial; utilizaram-se as referências normativas do briefing da revisão (§1.2, §1.3, §7.3, §7.4, §8.1, §8.4, §8.6, §9, §10.1, §10.3, §10.5, §13.3, §13.4) em conjunto com o conteúdo derivado do Manual v1.0 já publicado no repositório. Ver o **Adendo de Consolidação** na Seção 9 para a conciliação definitiva com ambos os PDFs oficiais no Google Drive.
 
 ---
 
@@ -58,7 +58,7 @@ A revisão textual das páginas públicas do site da Yuko (`/`, `/extensoes/`, `
 
 ---
 
-## 4. Arquivos alterados por subagente e evidência da guarda de escopo
+## 4. Arquivos alterados por subagente e evidência da guarda de escopo (rodada inicial)
 
 ### 4.1 Propriedade e execução
 - **Fase 0 (Orquestrador):** inventário inicial ([`00-inventario-textual.md`](./00-inventario-textual.md)), guia de termos ([`guia-de-termos.md`](./guia-de-termos.md)), [`PENDENCIAS.md`](../../PENDENCIAS.md), [`FORA-DE-ESCOPO.md`](./FORA-DE-ESCOPO.md), linha de base (`main`).
@@ -78,40 +78,37 @@ A revisão textual das páginas públicas do site da Yuko (`/`, `/extensoes/`, `
 
 ---
 
-## 5. Pareceres independentes (`REV-1` e `REV-2`) e correções posteriores
+## 5. Pareceres independentes (`REV-1` e `REV-2`) e correções posteriores (rodada inicial)
 
 - **`REV-1` ([`rev1.md`](./rev1.md)):** **Aprovado com ajustes (0 Bloqueantes, 7 Ajustes, 7 Sugestões)**.
-  - **Aplicados na Fase 4:** `A2` (`"5 dias"` → `"5 dias úteis"`), `A3` (`"troca de acessos"` → `"revogação de acessos"`), `A4` (explicações inline em `AUDIENCE_CARDS[1].bullets` dentro do limite de +15%: `'Linter (padrão automático) e commits semânticos (histórico)'` e `'Registro em ficha (issue), envio (push) e transferência de contexto'`), `A5` (`"assessoria legal"` → `"assessoria jurídica"`), `A6` (correção gramatical e eliminação de dois-pontos encadeados/repetição de `LGPD:` em `buildHiddenOrderRecord`, com inclusão da ressalva no ramo cliente), `S1` (remoção de `"sempre"` no `title` desabilitado do modo Resgate), `S2`, `S3`, `S4`, `S5`, `S6` (`"Diferentemente"`), `S7` (capitalização uniforme em `LGPD_ITEMS`).
-  - **Não aplicados intencionalmente:**
-    - `A1` (`<h1>` `"Software com exatidão coletiva para projetos."`): preservada a palavra `"exatidão"` por decisão explícita anterior do responsável pelo projeto nesta conversa; registra-se aqui a recomendação de `REV-1` para eventual troca por `"clareza"` ou `"método"` caso se opte por evitar conotação de precisão absoluta.
-    - `A7` (`aria-label` em `YukoOrderSimulator.tsx:846` e `title` na linha 949): mantidos intocados na revisão atual para cumprir a proibição da Seção 2.2 (`aria-*`); já registrados em `FORA-DE-ESCOPO.md` (`F11`).
-    - `S6` (`Valores` → `Fundamentos` no botão de `extensoes.astro:37`): mantido `"Valores"` porque `"Fundamentos"` (+57%) excederia o teto de +15%.
-- **`REV-2` ([`rev2.md`](./rev2.md)):** **Aprovado (0 Bloqueantes, 0 Ajustes, 2 Sugestões)**. As duas sugestões (`buildHiddenOrderRecord` extenso na área de transferência e `F11` `aria-label` fora de escopo) ficam registradas para ciclos futuros. Após as correções da Fase 4, os limites de caracteres, o esqueleto HTML e o build foram revalidados sem regressões.
+- **`REV-2` ([`rev2.md`](./rev2.md)):** **Aprovado (0 Bloqueantes, 0 Ajustes, 2 Sugestões)**.
 
 ---
 
 ## 6. Pendências abertas (`P1–P12`) e impacto no texto do site
 
-Detalhamento completo em [`PENDENCIAS.md`](../../PENDENCIAS.md). Principais impactos atuais no site:
-- **`P2` (Prioridade Máxima — Cobrança / Piso · Nível · Teto):** o medidor visual e rótulos `Piso · Nível N · Teto` permanecem como estimativa indicativa sem valores em reais, e `"Sem taxas ocultas"` foi removido.
-- **`P1`, `P3`, `P4`, `P5`, `P6`, `P7`, `P8`:** o site explicita ausência de vínculo, responsabilidade individual e chancela coletiva (`P1`); refere suporte apenas pelo `"período combinado"` (`P3`); evita prometer titularidade de domínio/hospedagem (`P4`); informa triagem com possibilidade de recusa sem fixar prazo (`P5`); omite remuneração (`P6`), critérios de habilitação (`P7`) e licença formal (`P8`).
-- **`P9`, `P10`, `P11`, `P12`:** apenas Discord exibido (`P9`, fora de escopo); `theme-color` `#a93714` mantido (`P10`, fora de escopo); zero menções a NYX/Expliance fora de `/manual/` (`P11`); `"4+ pessoas"` removido em favor de `"1 + 2 pares"` / `"2+ revisores"` (`P12`).
+Detalhamento atualizado em [`PENDENCIAS.md`](../../PENDENCIAS.md).
 
 ---
 
-## 7. Recomendações estruturais não implementadas (fora de escopo)
+## 7. Recomendações estruturais da rodada inicial
 
-Registradas integralmente em [`FORA-DE-ESCOPO.md`](./FORA-DE-ESCOPO.md):
-1. **Novos blocos na Home (`F7`, `F8`):** seção de FAQ, glossário resumido na Home, bloco dedicado *"Para desenvolvedores: como entrar e obrigações"* e banner visível de fase de implantação, reduzindo redundância de `"2+ revisores"` distribuída em 7 blocos.
-2. **Canal de contato alternativo (`F9` / `P9`):** e-mail ou formulário de envio direto de solicitação para microempresas que não usam Discord.
-3. **Acessibilidade e atributos internos (`F10`, `F11`, `F13`):** alinhar `aria-label` do simulador (`"categoria de serviço"` → `"categoria de pedido"`), revisar foco visível no `SplitButton` e tabs do palco, conferir contraste WCAG 2.2 AA nas 4 sementes × 2 modos e oferecer fallback estático sem JS para o palco.
-4. **Rótulo `"Mola"` (`F1`):** substituir ou contextualizar o rótulo do botão de física de movimento na `TopBar` (`ThemeControls.tsx:193`).
-5. **Âncoras `#topo` vs `#topo-pagina` (`F2`):** renomear para `#conteudo` e `#inicio-pagina`.
-6. **Menu `"Extensões"` (`F4`):** renomear item de navegação para `"Extensões & Frentes"` ou `"Como nos organizamos"`.
-7. **Cor-tema `#a93714` × Manual §4.2 (`F3` / `P10`)** e **atualização futura da página `/manual/` (`F5`, `F6`)** para alinhar `"garantia de continuidade"`, `"proteção contra abandono"` e `"zero falhas graves"` na v1.1.
+Registradas em [`FORA-DE-ESCOPO.md`](./FORA-DE-ESCOPO.md) junto ao respectivo status após a consolidação na branch `feat/impeccable-conformity`.
 
 ---
 
 ## 8. Recomendação de revisão jurídica
 
 Recomenda-se que todos os textos que tratam de **LGPD** (enquadramento como Controladora e Operadores, coleta mínima, incidentes e direitos dos titulares), **ausência de vínculo empregatício ou societário e responsabilidade profissional individual** (`§1.2`, `§13.4`) e **modelo de contratação, cobrança e faixas indicativas** (`P1`, `P2`, `P3`, `P4`) passem por **revisão jurídica especializada** antes da adoção comercial definitiva ou da abertura de novos canais de atendimento.
+
+---
+
+## 9. Adendo de Consolidação (`feat/impeccable-conformity`)
+
+Após o acesso direto aos dois documentos canônicos no Google Drive (**`Manual Institucional da Yuko - v1.0.pdf`** e **`Termo de Prestação de Serviços e Política Comercial da Yuko - v1.0.pdf`**), executou-se uma reformulação estrutural completa (UX/UI `/impeccable`, acessibilidade WCAG 2.2 AA, arquitetura informacional, recepção de clientes e infraestrutura) resolvendo integralmente `F1–F13` e atualizando `P1–P12`:
+
+1. **Identidade Visual & Tipografia (`P10`):** adoção da semente padrão **Monocromático Oslo** (`oslo`, `#fafafa` / `#0e1012`), emblema inline `<YukoMark />`, tipografia self-hosted (`Fraunces`, `DM Sans`, `JetBrains Mono`), token `--md-outline-ui` (`>= 3.0:1`), contraste reforçado no medidor do simulador (`>= 3.5:1`), e remoção da tela de bloqueio `SiteIntro` e de `yuko-logo.jpg` / `og-preview.png`.
+2. **Hero, Home & Continuidade:** substituição de `"exatidão"` → `"respaldo"`, inclusão de `em implantação gradual` (`§1.3`), remoção de `[data-stage-lens]` e renomeação de `"Por que nenhum projeto fica na mão"` → `"Como protegemos a continuidade de cada projeto"` em palco contido em `<= 100vh`, além da inclusão da seção `#duvidas` (`7` `<details>`) e paridade em `#atuacao`.
+3. **Simulador (`Termo v1.0`) & Recepção:** eliminação de `basePriceMin`/`basePriceMax` (`1200–7800`) e da aba `Cliente`; manutenção exclusiva de `Microempresa` e `Desenvolvedor`; medidor adimensional `Piso ↔ Teto` (`Nível 1–4`); enquadramento `Assinatura Mensal (§2.2)` / `Termo Aditivo (§2.3)` com titularidade da microempresa e `Desligamento Assistido sem vendor lock-in`; 3 campos locais opcionais com guarda anti-PII (`§13.2–13.3`), prévia `<pre>`, download `.txt` via `Blob`, cópia e guia dual (`Canais Institucionais e Gerais` no Discord + `Yuko Field` / indicação, sem SLA fixo publicado conforme `§8.1`).
+4. **Subpáginas & Glossário:** `/extensoes/` (`Extensões & Rede`) com `P11` estrito (`NYX`/`Expliance` isolados na subseção histórica de `#fundamentos`), `/ciclo/` com `#triagem` (`Criticidade Operacional`), `#papeis` dividido (`5 dias úteis` / `mais de 5 dias úteis`) e `#modelo-comercial` (`Termo v1.0`), `/governanca/` com `chore`, `.env.example`, auditoria automatizada de dependências pré-encerramento (`§10.5`) e separação `#privacidade` vs `#etica`, e `/manual/` com `<dl class="control-dl">` em `#quadro`, resumo do `Termo v1.0` em `#origem` e `GlossaryExplorer` com categorias e limpeza em `#glossario`.
+5. **Conformidade Estática (`CONF-01..08`):** eliminação integral de termos proibidos (`\bzero\b`, `garantid*`, `exatidão`, `blindagem`, `Do zero`, `regra 5d`, `1 + 2+ pares`, `#projetos-ativos`, `#conhecimento-tecnico`, `Mola`, placeholders `[...]` e contatos inventados).
