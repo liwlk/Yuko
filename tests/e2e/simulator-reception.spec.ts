@@ -260,7 +260,7 @@ test.describe('Tier 1–3 Order Simulator & Client Reception (Termo v1.0)', () =
     expect(offOrigemLine, 'When LGPD is OFF, Origem must not state Controladora').not.toMatch(
       /Controladora/i,
     );
-    expect(offOrigemLine).toMatch(/sem coleta sens[íi]vel/i);
+    expect(offOrigemLine).toMatch(/sem coleta de dados pessoais/i);
 
     await setLgpdEnabled(sim, true);
     await generateBtn.click();

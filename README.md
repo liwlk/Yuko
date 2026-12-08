@@ -20,7 +20,7 @@ Site institucional da **Yuko**, estruturado a partir do **Manual Institucional d
 ## Rotas e Estrutura do Projeto
 
 ```text
-yuko-app/
+Yuko/
 ├── .github/workflows/
 │   └── ci.yml                       # Pipeline de verificação (typecheck, lint, build, E2E)
 ├── public/
@@ -67,7 +67,7 @@ yuko-app/
 │       ├── sections-home.css        # Estilos da página inicial e base do simulador
 │       └── sections-subpages.css    # Estilos das subpáginas, glossário e overrides do simulador
 ├── tests/
-│   └── e2e/                         # Suíte E2E Playwright (Tiers 1–4) e auditoria CONF-01..08
+│   └── e2e/                         # Suíte E2E Playwright (Tiers 1–5 (60 testes)) e auditoria CONF-01..08
 ├── astro.config.mjs
 ├── eslint.config.mjs
 ├── playwright.config.ts

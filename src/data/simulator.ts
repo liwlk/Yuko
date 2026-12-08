@@ -128,12 +128,12 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     id: 'automacao-ferramentas',
     shortTitle: 'Automações',
     categoryDescription:
-      'Conecte formulários e rotinas com arquitetura leve, sem nuvem cara nem lock-in.',
+      'Conecte formulários e rotinas com arquitetura leve, sem nuvem cara nem lock-in (dependência de fornecedor).',
     profileTitle: 'Operação Conectada',
     profileBadge: 'Ponte Enxuta',
     shortSummary: 'Liga ferramentas com arquitetura leve, sem nuvem cara nem retrabalho.',
     humanSummary:
-      'Conecta formulários, planilhas e avisos da equipe com tecnologia simples, sem lock-in nem retrabalho manual.',
+      'Conecta formulários, planilhas e avisos da equipe com tecnologia simples, sem lock-in (dependência de fornecedor) nem retrabalho manual.',
     clientProfileHook:
       'Confirmação rápida e respostas consistentes após o envio do seu pedido.',
     extensions: ['Yuko Field', 'Yuko Inline', 'Yuko Dev', 'Yuko Work'],
@@ -152,12 +152,12 @@ export const SIMULATOR_SOLUTIONS: SimulatorSolutionCard[] = [
     id: 'casa-em-ordem',
     shortTitle: 'Segurança & LGPD',
     categoryDescription:
-      'Privacy by Design, coleta mínima, HTTPS/Argon2 e papéis claros na LGPD (Controladora e Operador).',
+      'Privacy by Design (privacidade desde a origem), coleta mínima, HTTPS/Argon2 (conexão e senha protegidas) e papéis claros na LGPD (Controladora e Operador).',
     profileTitle: 'Base Organizada (LGPD)',
     profileBadge: 'Cuidado & Sigilo',
     shortSummary: 'Coleta mínima, proteção contra falhas e dados reais proibidos em testes.',
     humanSummary:
-      'Privacy by Design com empresa Controladora, dev Operador e Regra de Ouro (apenas dados sintéticos em dev e staging).',
+      'Privacy by Design (privacidade desde a origem) com empresa Controladora, dev Operador e Regra de Ouro (apenas dados sintéticos em dev e staging).',
     clientProfileHook:
       'Acesso restrito, coleta mínima, dados sintéticos em testes e respeito aos seus direitos.',
     extensions: ['Yuko Field', 'Yuko Dev', 'Yuko Work', 'Yuko Place'],

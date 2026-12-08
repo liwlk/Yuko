@@ -95,7 +95,7 @@ export const HOME_PILLARS: HomePillar[] = [
     href: '/extensoes/',
     title: 'Extensões & Rede Discord',
     description:
-      'Seis portas públicas — Field (campo), Make (criação), Dev (engenharia), Work (entrega), Place (implantação) e Inline (suporte) — integradas às frentes internas e à convivência voluntária e autônoma no Discord.',
+      'Seis portas públicas — Field (campo), Make (criação), Dev (engenharia), Work (entrega), Place (espaço comunitário) e Inline (automações) — integradas às frentes internas e à convivência voluntária e autônoma no Discord.',
     tag: 'Ver 6 extensões e Discord →',
   },
   {

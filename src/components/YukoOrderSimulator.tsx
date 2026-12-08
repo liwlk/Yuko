@@ -77,7 +77,7 @@ function formatDeadlineRange(minDays: number, maxDays: number): { short: string;
   }
   const minWeeks = Math.max(1, Math.ceil(minDays / 5));
   const maxWeeks = Math.max(minWeeks, Math.ceil(maxDays / 5));
-  const shortWeeks = minWeeks === maxWeeks ? `~${minWeeks} sem` : `${minWeeks}–${maxWeeks} sem`;
+  const shortWeeks = minWeeks === maxWeeks ? `~${minWeeks} sem.` : `${minWeeks}–${maxWeeks} sem.`;
   const fullWeeks =
     minWeeks === maxWeeks ? `~${minWeeks} semanas` : `${minWeeks}–${maxWeeks} semanas`;
   return {
@@ -276,18 +276,18 @@ function buildOrderSummaryText(params: {
     situation === 'novo' ? 'Projeto novo' : situation === 'existente' ? 'Evoluir' : 'Resgatar';
 
   const sixStagesLine =
-    'Ciclo (6 etapas): 1) Demanda e Triagem (viabilidade, criticidade operacional, proporcionalidade e impacto) -> 2) Escopo sintético e critérios do pronto -> 3) Construção no repositório central -> 4) Revisão por 2+ pares -> 5) Staging com dados sintéticos (se falhar, volta ao executor) -> 6) Homologação e Responsável de Suporte.';
+    'Ciclo (6 etapas): 1) Demanda e Triagem (viabilidade, criticidade operacional, proporcionalidade e impacto) → 2) Escopo sintético e critérios do pronto → 3) Construção no repositório central → 4) Revisão por 2+ pares → 5) Staging com dados sintéticos (se falhar, volta ao executor) → 6) Homologação e Responsável de Suporte.';
 
   const architectureAndDodLine =
     'Arquitetura & DoD (§10.3–10.5): tecnologias maduras, sem nuvem cara nem lock-in; linter na raiz, commits semânticos (feat, fix, refactor, chore, docs) ligados à issue, prevenção a SQLi/XSS, HTTPS/TLS, Argon2/bcrypt, .env.example e auditoria automatizada de dependências — sem segredos no código.';
 
   const originLine = involvesClientData
     ? 'Origem: Microempresa (Controladora de dados pessoais)'
-    : 'Origem: Microempresa (escopo sem coleta sensível prevista)';
+    : 'Origem: Microempresa (escopo sem coleta de dados pessoais prevista)';
 
   const lgpdLine = involvesClientData
     ? 'LGPD (§13.3): microempresa como Controladora e dev como Operador técnico; Privacy by Design, coleta mínima e Regra de Ouro — proibido usar dados reais em dev/staging (apenas dados sintéticos/anonimizados). Nota orientativa, sem caráter jurídico.'
-    : 'LGPD (§13.3): escopo sem coleta pessoal sensível prevista; aplicam-se coleta mínima, Privacy by Design e Regra de Ouro (apenas dados sintéticos em dev/staging). Nota orientativa, sem caráter jurídico.';
+    : 'LGPD (§13.3): escopo sem coleta de dados pessoais prevista; aplicam-se coleta mínima, Privacy by Design e Regra de Ouro (apenas dados sintéticos em dev/staging). Nota orientativa, sem caráter jurídico.';
 
   const continuityLine =
     'Continuidade dupla (§7.4): (1) Afastamento programado com aviso prévio na issue e push compulsório de branches, tarefas e decisões (proibido manter código, credenciais ou dados locais); (2) Inércia por mais de 5 dias úteis sem justificativa gera vacância, revogação de acessos e reatribuição transitória.';
@@ -309,7 +309,7 @@ function buildOrderSummaryText(params: {
     const devMeta = SIMULATOR_DEV_PROFILES[devRole];
     const lines = [
       `FICHA DE ATUAÇÃO NA REDE · ${orderCode}`,
-      'Composição da célula: 1 dev + 2+ pares (Executor + 2+ Revisores + Suporte após 5 dias úteis)',
+      'Composição da célula: 1 dev + 2+ pares (Executor + 2+ Revisores + Suporte nomeado; troca por inércia de mais de 5 dias úteis)',
     ];
     if (trimmedName) lines.push(`Participante: ${trimmedName}`);
     if (trimmedMeta) lines.push(`Stack principal: ${trimmedMeta}`);
@@ -318,7 +318,7 @@ function buildOrderSummaryText(params: {
       `Papel escolhido: ${devMeta.label} — ${profile.title} (${profile.badge})`,
       `Atuação: ${devMeta.humanSummary}`,
       `Categoria: ${solution.shortTitle} · Alcance ${scopeLabel} · Momento ${situationLabel}`,
-      `Complexidade indicativa: ${estimate.complexityLabel} (Piso: ${estimate.effortFloorLabel} -> Teto: ${estimate.effortCeilingLabel}; sem valores em R$)`,
+      `Complexidade indicativa: ${estimate.complexityLabel} (Piso: ${estimate.effortFloorLabel} → Teto: ${estimate.effortCeilingLabel}; sem valores em R$)`,
       `Enquadramento comercial (Termo v1.0): ${estimate.commercialBadge} — ${estimate.commercialNote}`,
       `Ritmo estimado: ${estimate.deadlineFull}`,
       `Extensões Yuko: ${solution.extensions.join(' · ')}`,
@@ -342,7 +342,7 @@ function buildOrderSummaryText(params: {
     `Na ponta (cliente final): ${solution.clientProfileHook}`,
     `Resumo: ${solution.humanSummary}`,
     `Categoria: ${solution.shortTitle} · Alcance ${scopeLabel} · Momento ${situationLabel}`,
-    `Complexidade indicativa: ${estimate.complexityLabel} (Piso: ${estimate.effortFloorLabel} -> Teto: ${estimate.effortCeilingLabel}; sem valores em R$)`,
+    `Complexidade indicativa: ${estimate.complexityLabel} (Piso: ${estimate.effortFloorLabel} → Teto: ${estimate.effortCeilingLabel}; sem valores em R$)`,
     `Enquadramento comercial (Termo v1.0): ${estimate.commercialBadge} — ${estimate.commercialNote}`,
     `Ritmo estimado: ${estimate.deadlineFull}`,
     `Extensões Yuko: ${solution.extensions.join(' · ')}`,
@@ -745,7 +745,7 @@ export default function YukoOrderSimulator({
         ? '1 dev + 2+ pares'
         : devRole === 'revisor'
           ? '2+ revisores'
-          : 'Suporte · 5 dias úteis'
+          : '1 dev + 2+ pares · Suporte nomeado'
       : '1 dev + 2+ pares';
 
   const panelId = `sim-workspace-${uid}`;
@@ -1193,9 +1193,9 @@ export default function YukoOrderSimulator({
             <div className="sim-intake-guide">
               <p>
                 <strong>Via Discord (3 passos):</strong> 1. Gere e confira o resumo → 2. Copie ou
-                baixe o .txt → 3. Entre no Discord (funciona no navegador) e apresente-se em{' '}
-                <strong>Canais Institucionais e Gerais</strong> (Recepção → canal dedicado após
-                triagem).
+                baixe o .txt → 3. Entre no Discord (funciona no navegador), apresente-se de forma
+                breve em <strong>Canais Institucionais e Gerais</strong> (Recepção) e envie o resumo
+                detalhado (.txt) apenas no canal dedicado ao projeto após a triagem.
               </p>
               <p>
                 <strong>Sem conta no Discord (§8.1):</strong> demandas também chegam via{' '}
@@ -1204,7 +1204,7 @@ export default function YukoOrderSimulator({
                 (§1.3).
               </p>
               <p className="sim-triage-note">
-                <strong>Triagem (§8.1 · P5):</strong> analisamos aderência, criticidade operacional,
+                <strong>Triagem (§8.1):</strong> analisamos aderência, criticidade operacional,
                 capacidade e risco técnico. Pedidos fora de capacidade podem ser recusados ou
                 repriorizados com orientação técnica; não há prazo fixo (SLA) publicado para resposta
                 inicial.

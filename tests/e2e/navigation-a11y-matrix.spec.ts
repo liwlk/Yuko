@@ -305,12 +305,24 @@ test.describe('Tier 2–3 Navigation, ClientRouter, Matrix A11y, Viewports, Moti
     // (a) Aparência popover open
     const apTrigger = page.getByRole('button', { name: /apar[êe]ncia/i });
     await openExpandedTrigger(apTrigger);
+    await expect(page.locator('.appearance-popover')).toHaveCSS('opacity', '1');
+    await page.evaluate(async () => {
+      await Promise.all(
+        document.getAnimations().map((anim) => anim.finished.catch(() => undefined)),
+      );
+    });
     await assertZeroAxeViolations(page, 'Aparência popover open');
     await page.keyboard.press('Escape');
 
     // (b) Hero SplitButton menu open
     const splitToggle = page.locator('main#conteudo section').first().locator('button[aria-expanded]').first();
     await openExpandedTrigger(splitToggle);
+    await expect(page.locator('.split-menu.open')).toHaveCSS('opacity', '1');
+    await page.evaluate(async () => {
+      await Promise.all(
+        document.getAnimations().map((anim) => anim.finished.catch(() => undefined)),
+      );
+    });
     await assertZeroAxeViolations(page, 'Hero SplitButton menu open');
     await page.keyboard.press('Escape');
 

@@ -84,7 +84,7 @@ test.describe('Tier 4 Real-World User Journeys & Strict dist/ Policy Conformity 
 
       const pre = sim.locator('pre').first();
       const offPreText = (await pre.textContent()) ?? '';
-      expect(offPreText).toMatch(/sem coleta sens[íi]vel/i);
+      expect(offPreText).toMatch(/sem coleta de dados pessoais/i);
       expect(offPreText).not.toMatch(/Controladora/i);
       expect(offPreText).toMatch(/Canais Institucionais e Gerais/i);
       expect(await sim.innerText()).toMatch(/Yuko Field/i);
