@@ -1,24 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GlossaryExplorer from '../components/GlossaryExplorer';
-import {
-  CONTROL_TABLE,
-  MANUAL_ORIGINS,
-  GLOSSARY_TERMS,
-} from '../data/yuko';
+import { CONTROL_TABLE, GLOSSARY_TERMS, MANUAL_ORIGINS } from '../data/pages';
 
 const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
   term: item.term,
   definition: item.definition,
+  category: item.category,
   tone: item.tone ?? 'default',
 }));
 ---
 
 <BaseLayout
-  title="Manual Institucional v1.0 & Glossário — Yuko"
-  description="Regras públicas do Manual Institucional v1.0, ressalvas jurídicas, linhagem NYX → Expliance → Yuko, gestão enxuta e glossário pesquisável."
-  ogImageAlt="Manual Institucional v1.0 da Yuko e glossário pesquisável"
-  currentPath="/manual/"
+  title="Manual Institucional v1.0, Termo v1.0 & Glossário — Yuko"
+  description="Quadro de controle do Manual Institucional v1.0, ressalvas jurídicas, linhagem NYX → Expliance → Yuko, resumo do Termo v1.0 e glossário filtrável."
+  ogImageAlt="Manual Institucional v1.0 da Yuko, resumo do Termo v1.0 e glossário pesquisável"
+  activePath="/manual/"
   footerVariant="compact"
   nextHref="/"
   nextLabel="Voltar ao Início →"
@@ -30,18 +27,18 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
         Manual Institucional da <span class="accent-word">Yuko</span> — v1.0
       </h1>
       <p class="hero-lead">
-        Boas-vindas à documentação de referência da Yuko: confira as regras públicas da comunidade, avisos legais, a trajetória NYX → Expliance → Yuko e um glossário expandido e pesquisável para traduzir cada termo para o dia a dia.
+        Boas-vindas à documentação de referência da Yuko: confira o quadro de controle, avisos legais, a trajetória NYX → Expliance → Yuko, a síntese do Termo v1.0 e o glossário filtrável para o dia a dia.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
-        <a href="#controle" class="btn btn-primary">Quadro de Controle</a>
-        <a href="#origem" class="btn btn-tonal">Ressalvas &amp; Linhagem</a>
+        <a href="#quadro" class="btn btn-primary">Quadro de Controle</a>
+        <a href="#origem" class="btn btn-tonal">Ressalvas, Linhagem &amp; Termo</a>
         <a href="#glossario" class="btn btn-outline">Glossário</a>
       </div>
     </div>
   </section>
 
   <!-- Quadro de Controle -->
-  <section id="controle" class="section" style="padding-top:24px">
+  <section id="quadro" class="section" style="padding-top:24px">
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">Ficha do Documento</div>
@@ -49,63 +46,41 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
       </div>
 
       <div class="control-table-wrap">
-        <table class="control-table" role="table">
-          <caption class="sr-only">
-            Metadados normativos e de versão do Manual Institucional da Yuko v1.0
-          </caption>
-          <tbody role="rowgroup">
-            {CONTROL_TABLE.map((row) => (
-              <tr role="row">
-                <th scope="row" role="rowheader">{row.label}</th>
-                <td role="cell">{row.value}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <dl class="control-dl">
+          {CONTROL_TABLE.map((row) => (
+            <div class="control-dl-row">
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </div>
   </section>
 
-  <!-- Ressalvas, Linhagem & Guia -->
+  <!-- Ressalvas, Linhagem & Termo v1.0 -->
   <section id="origem" class="section">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">História &amp; Regras Gerais</div>
-        <h2 class="section-title">Ressalvas Jurídicas, Linhagem &amp; Gestão Enxuta</h2>
+        <div class="section-kicker">História, Regras Gerais &amp; Termo v1.0</div>
+        <h2 class="section-title">Ressalvas Jurídicas, Linhagem &amp; Modelo Bilateral</h2>
       </div>
 
       <div class="grid-2">
         {MANUAL_ORIGINS.map((card) => (
           <article class={card.tone === 'default' ? 'm3-card' : `m3-card ${card.tone}`}>
-            {card.links ? (
-              <div>
-                <h3>{card.title}</h3>
-                <ul class="clean-list" style="margin-top:12px">
-                  {card.links.map((link) => (
-                    <li>
-                      <span>
-                        <a href={link.href}>
-                          <strong>{link.label}</strong>
-                        </a>{' '}
-                        — {link.description}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <>
-                <h3>{card.title}</h3>
-                {card.paragraphs?.map((paragraph) => (
-                  <p>{paragraph}</p>
-                ))}
-                {card.lineage?.map((entry) => (
-                  <p>
-                    <strong>{entry.label}:</strong> {entry.text}
-                  </p>
-                ))}
-              </>
-            )}
+            <div>
+              <h3 style="margin-bottom:8px">{card.title}</h3>
+              {card.paragraphs?.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+              {card.lineage?.map((entry) => (
+                <p>
+                  <strong>{entry.label}:</strong> {entry.text}
+                </p>
+              ))}
+            </div>
+            {card.code && <span class="card-code">{card.code}</span>}
           </article>
         ))}
       </div>
@@ -117,13 +92,13 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">Dicionário da Yuko</div>
-        <h2 class="section-title">Termos oficiais do Manual v1.0</h2>
+        <h2 class="section-title">Termos oficiais do Manual v1.0 &amp; Termo v1.0</h2>
         <p class="section-desc">
-          Pesquise qualquer termo técnico ou oficial do Manual v1.0 — da chancela coletiva à Regra de Ouro da LGPD — para ver o que ele significa na prática.
+          Pesquise ou filtre por categoria qualquer termo técnico ou institucional — da chancela coletiva e Termo v1.0 à Regra de Ouro da LGPD.
         </p>
       </div>
 
-      <GlossaryExplorer client:load terms={glossaryTerms} />
+      <GlossaryExplorer client:visible terms={glossaryTerms} />
     </div>
   </section>
 </BaseLayout>

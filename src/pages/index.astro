@@ -9,39 +9,44 @@ import {
   CONTINUITY_STAGES,
   DISCORD_INVITE_URL,
   HERO_METRICS,
+  HOME_FAQ_ITEMS,
   HOME_PILLARS,
   SPLIT_SHORTCUTS,
 } from '../data/yuko';
 ---
 
 <BaseLayout
-  title="Yuko — Parceria Assistida entre Devs Independentes e Microempresas"
-  description="Comunidade técnica que tira devs do isolamento e livra microempresas da caixa-preta: trabalho individual validado por 2+ pares, repositório central, LGPD e continuidade assistida."
-  ogImageAlt="Yuko — Parceria Assistida entre Devs Independentes e Microempresas"
-  currentPath="/"
+  title="Yuko — Parceria Assistida entre Desenvolvedores Independentes e Microempresas"
+  description="Comunidade técnica em implantação gradual que une desenvolvedores e microempresas com revisão por 2+ pares, repositório central, LGPD e continuidade assistida."
+  ogImageAlt="Símbolo e marca Yuko — Parceria assistida entre desenvolvedores independentes e microempresas"
+  activePath="/"
   footerVariant="monument"
 >
-  <!-- Hero Section -->
+  <!-- 1. Hero Section -->
   <section class="hero" aria-labelledby="heroHeading">
     <div class="container hero-grid">
       <div>
+        <div class="studio-badge hero-kicker">
+          Comunidade técnica brasileira · Em implantação gradual
+        </div>
+
         <h1 id="heroHeading" class="hero-title">
-          Software com <span class="accent-word">exatidão</span> coletiva para projetos.
+          Software com <span class="accent-word">respaldo</span> coletivo, sem caixa-preta.
         </h1>
 
         <p class="hero-lead">
-          No isolamento, uma emergência do dev trava o projeto e deixa a empresa sem suporte. Na parceria assistida da Yuko, há trabalho individual validado coletivamente: repositório central, 2+ revisores e continuidade sem caixa-preta.
+          Quando um desenvolvedor atua isolado, uma emergência trava o projeto e deixa a microempresa sem suporte. Na parceria assistida da Yuko, desenvolvedores independentes e microempresas trabalham com revisão por 2+ pares em repositório central, titularidade do código e continuidade sem caixa-preta.
         </p>
 
         <div class="hero-actions">
           <SplitButton
             client:load
-            mainLabel="Conhecer o Ciclo Assistido"
-            mainHref="/ciclo/"
+            mainLabel="Simular pedido"
+            mainHref="#simulador"
             items={SPLIT_SHORTCUTS}
           />
 
-          <a href="/manual/" class="btn btn-tonal">Consultar Manual v1.0</a>
+          <a href="/ciclo/" class="btn btn-tonal">Entender o Ciclo e Modelo</a>
         </div>
 
         <div class="hero-metrics" aria-label="Indicadores estruturais da Yuko">
@@ -58,74 +63,7 @@ import {
     </div>
   </section>
 
-  <!-- Por que nenhum projeto fica na mão -->
-  <section id="continuidade" class="stage-section" aria-labelledby="continuidadeHeading">
-    <div class="container">
-      <YukoContinuityStage
-        client:load
-        stages={CONTINUITY_STAGES}
-        headingId="continuidadeHeading"
-      />
-    </div>
-  </section>
-
-  <!-- 3 Pilares Estruturais -->
-  <section id="pilares" class="section" aria-labelledby="pilaresHeading">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">Como a rede funciona</div>
-        <h2 id="pilaresHeading" class="section-title">Engrenagens claras, do pedido ao suporte</h2>
-        <p class="section-desc">
-          Seis extensões integradas, um ciclo de seis etapas sem caixa-preta e simplicidade técnica com foco em LGPD.
-        </p>
-      </div>
-
-      <div class="features-grid">
-        {HOME_PILLARS.map((pillar) => (
-          <a href={pillar.href} class={`feature-card feature-${pillar.variant}`}>
-            <div>
-              <div class="feature-shape-icon" aria-hidden="true">
-                {pillar.variant === 'arch' && (
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 3v18M3 12h18" />
-                  </svg>
-                )}
-                {pillar.variant === 'xl' && (
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M4 12h4l3-7 4 14 3-7h2" />
-                  </svg>
-                )}
-                {pillar.variant === 'soft' && (
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <rect x="4" y="10" width="16" height="10" rx="4" />
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                  </svg>
-                )}
-              </div>
-              <h3>{pillar.title}</h3>
-              <p class={pillar.topics?.length ? 'feature-intro' : undefined}>{pillar.description}</p>
-              {pillar.topics && pillar.topics.length > 0 && (
-                <ul class="feature-topics">
-                  {pillar.topics.map((topic) => (
-                    <li>
-                      <span class="feature-topic-dot" aria-hidden="true" />
-                      <span>
-                        <strong>{topic.title}</strong> — {topic.detail}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            <span class="feature-tag">{pillar.tag}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 2 Públicos (Microempresas vs Desenvolvedores) -->
+  <!-- 2. 2 Públicos (Microempresas e Desenvolvedores com paridade visual) -->
   <section id="atuacao" class="section" aria-labelledby="atuacaoHeading">
     <div class="container">
       <div class="plans-header">
@@ -141,7 +79,7 @@ import {
         {AUDIENCE_CARDS.map((card) => (
           <article
             id={card.id}
-            class={card.featured ? 'plan-card featured' : 'plan-card'}
+            class={card.featured ? 'audience-card plan-card featured' : 'audience-card plan-card'}
           >
             <div>
               <span class="studio-badge">{card.badge}</span>
@@ -156,6 +94,8 @@ import {
             <div class="hero-actions" style="margin-bottom:0">
               <a
                 href={card.ctaHref}
+                target={card.ctaExternal ? '_blank' : undefined}
+                rel={card.ctaExternal ? 'noopener noreferrer' : undefined}
                 class={card.ctaVariant === 'primary' ? 'btn btn-primary' : 'btn btn-outline'}
               >
                 {card.ctaLabel}
@@ -177,7 +117,62 @@ import {
     </div>
   </section>
 
-  <!-- Simulador Prático de Pedido & Atuação na Comunidade -->
+  <!-- 3. Como protegemos a continuidade de cada projeto -->
+  <section id="continuidade" class="stage-section" aria-labelledby="continuidadeHeading">
+    <div class="container">
+      <YukoContinuityStage
+        client:visible={{ rootMargin: '250px' }}
+        stages={CONTINUITY_STAGES}
+        headingId="continuidadeHeading"
+      />
+    </div>
+  </section>
+
+  <!-- 4. 3 Pilares Estruturais -->
+  <section id="pilares" class="section" aria-labelledby="pilaresHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Como a rede funciona</div>
+        <h2 id="pilaresHeading" class="section-title">Engrenagens claras, do pedido ao suporte</h2>
+        <p class="section-desc">
+          Seis extensões integradas, um ciclo de seis etapas sem caixa-preta e simplicidade técnica com foco em LGPD.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        {HOME_PILLARS.map((pillar) => (
+          <article class={`feature-card feature-${pillar.variant}`}>
+            <div class="feature-card-body">
+              <div class="feature-shape-icon" aria-hidden="true">
+                {pillar.variant === 'arch' && (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 3v18M3 12h18" />
+                  </svg>
+                )}
+                {pillar.variant === 'xl' && (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M4 12h4l3-7 4 14 3-7h2" />
+                  </svg>
+                )}
+                {pillar.variant === 'soft' && (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="4" y="10" width="16" height="10" rx="4" />
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  </svg>
+                )}
+              </div>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.description}</p>
+            </div>
+            <a href={pillar.href} class="feature-tag feature-link">{pillar.tag}</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Simulador Prático de Pedido & Atuação na Comunidade -->
   <section id="simulador" class="section" aria-labelledby="simuladorHeading">
     <div class="container">
       <div class="section-head">
@@ -186,22 +181,51 @@ import {
           Veja como seu projeto ou atuação entra na rede
         </h2>
         <p class="section-desc">
-          Alterne entre Empresa, Cliente ou Dev para explorar prazos indicativos, faixa de complexidade (sem R$ fechado), cuidados de LGPD e gerar a ficha pronta para triagem no Discord.
+          Alterne entre Microempresa e Desenvolvedor para explorar prazos indicativos, faixa de complexidade (sem valores fechados em reais), enquadramento no Termo v1.0, cuidados de LGPD e gerar um resumo local em texto (.txt) pronto para triagem.
         </p>
       </div>
 
-      <YukoOrderSimulator client:load />
+      <YukoOrderSimulator client:visible={{ rootMargin: '200px' }} />
     </div>
   </section>
 
-  <!-- CTA Manual Institucional v1.0 & Discord -->
+  <!-- 6. Dúvidas Frequentes (P1–P9) -->
+  <section id="duvidas" class="section" aria-labelledby="duvidasHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Dúvidas Frequentes</div>
+        <h2 id="duvidasHeading" class="section-title">
+          Perguntas diretas sobre contratação, código e entrada na rede
+        </h2>
+        <p class="section-desc">
+          Respostas objetivas baseadas no Manual Institucional v1.0 e no Termo Comercial v1.0, sem promessas fora do método.
+        </p>
+      </div>
+
+      <div class="faq-list">
+        {HOME_FAQ_ITEMS.map((item) => (
+          <details class="faq-item" id={item.id}>
+            <summary class="faq-summary">
+              <span class="faq-question">{item.question}</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. CTA Manual Institucional v1.0 & Discord -->
   <section id="manual" class="section" aria-labelledby="manualCtaHeading" style="padding-block:16px 24px">
     <div class="container">
       <div class="cta-banner">
         <div>
           <h2 id="manualCtaHeading">Leia o Manual v1.0 ou chegue junto no Discord</h2>
           <p>
-            Consulte as regras do Ciclo de 6 etapas, o DoD de segurança e a LGPD no Manual (guia orientativo, sem caráter contratual), ou participe da convivência diária no Discord — espaço voluntário e autônomo, sem vínculo empregatício ou societário.
+            Consulte as regras do Ciclo em 6 etapas, o Critério de Pronto (DoD), a LGPD e o resumo do Termo Comercial v1.0 no Manual (guia orientativo, sem caráter contratual), ou participe da convivência diária no Discord — espaço voluntário e autônomo, sem vínculo empregatício ou societário.
           </p>
         </div>
         <div class="hero-actions" style="margin-bottom:0">

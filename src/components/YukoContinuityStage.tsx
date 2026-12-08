@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
-import { scrollToTarget } from '../scripts/lenis-manager';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type PointerEvent,
+} from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'motion/react';
 import type { ContinuityStageItem } from '../data/yuko';
 
 export interface YukoContinuityStageProps {
@@ -27,22 +39,21 @@ function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
 }
 
-function getStickyTop(): number {
-  if (typeof window === 'undefined') return 82;
-  return window.innerWidth >= 920 ? 82 : 118;
+function getCalmMotionSnapshot(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.documentElement.getAttribute('data-motion') === 'calm';
 }
 
-function isReducedMotionPreferred(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
+function subscribeMotion(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return () => {};
   }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function isMotionPaused(): boolean {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
-  const calm = document.documentElement.getAttribute('data-motion') === 'calm';
-  return calm || isReducedMotionPreferred();
+  window.addEventListener('yuko:motion-change', onStoreChange);
+  document.addEventListener('astro:after-swap', onStoreChange);
+  return () => {
+    window.removeEventListener('yuko:motion-change', onStoreChange);
+    document.removeEventListener('astro:after-swap', onStoreChange);
+  };
 }
 
 export default function YukoContinuityStage({
@@ -51,14 +62,11 @@ export default function YukoContinuityStage({
 }: YukoContinuityStageProps) {
   const uid = useId().replace(/:/g, '');
   const [activeIdx, setActiveIdx] = useState(0);
-  const [motionPaused, setMotionPaused] = useState(false);
+  const isCalmMotion = useSyncExternalStore(subscribeMotion, getCalmMotionSnapshot, () => false);
+  const prefersReducedMotion = useReducedMotion();
+  const motionPaused = Boolean(prefersReducedMotion) || isCalmMotion;
 
-  const scrollyRef = useRef<HTMLDivElement>(null);
-  const shellRef = useRef<HTMLDivElement>(null);
   const panoramaRef = useRef<HTMLDivElement>(null);
-  const ringFillRef = useRef<SVGCircleElement>(null);
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const clickLockUntilRef = useRef(0);
 
   const rawMx = useMotionValue(0);
   const rawMy = useMotionValue(0);
@@ -77,17 +85,7 @@ export default function YukoContinuityStage({
       el.style.setProperty('--stage-my', '0');
     };
 
-    const syncMotionState = () => {
-      const paused = isMotionPaused();
-      setMotionPaused(paused);
-      if (paused) {
-        resetPointerVars();
-      }
-    };
-
-    syncMotionState();
-
-    if (isReducedMotionPreferred()) {
+    if (motionPaused) {
       resetPointerVars();
       return;
     }
@@ -95,214 +93,32 @@ export default function YukoContinuityStage({
     const syncPointerVars = () => {
       const el = panoramaRef.current;
       if (!el) return;
-      if (isMotionPaused()) {
-        el.style.setProperty('--stage-mx', '0');
-        el.style.setProperty('--stage-my', '0');
-        return;
-      }
       el.style.setProperty('--stage-mx', springMx.get().toFixed(4));
       el.style.setProperty('--stage-my', springMy.get().toFixed(4));
     };
 
-    const handleMotionChange = () => {
-      syncMotionState();
-    };
-
     const unsubX = springMx.on('change', syncPointerVars);
     const unsubY = springMy.on('change', syncPointerVars);
-    window.addEventListener('yuko:motion-change', handleMotionChange);
     window.addEventListener('blur', resetPointerVars);
-    document.addEventListener('astro:after-swap', handleMotionChange);
-
-    let mq: MediaQueryList | null = null;
-    if (typeof window.matchMedia === 'function') {
-      mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-      mq.addEventListener?.('change', handleMotionChange);
-    }
 
     return () => {
       unsubX();
       unsubY();
-      window.removeEventListener('yuko:motion-change', handleMotionChange);
       window.removeEventListener('blur', resetPointerVars);
-      document.removeEventListener('astro:after-swap', handleMotionChange);
-      mq?.removeEventListener?.('change', handleMotionChange);
     };
-  }, [rawMx, rawMy, springMx, springMy]);
+  }, [motionPaused, rawMx, rawMy, springMx, springMy]);
 
-  const applyProgress = useCallback((progress: number) => {
-    const p = clamp(progress, 0, 1);
-    const pStr = p.toFixed(4);
-    scrollyRef.current?.style.setProperty('--stage-progress', pStr);
-    panoramaRef.current?.style.setProperty('--stage-progress', pStr);
-
-    const ringEl = ringFillRef.current;
-    if (ringEl) {
-      ringEl.style.setProperty('--stage-progress', pStr);
-      ringEl.style.strokeDasharray = RING_CIRCUMFERENCE.toFixed(2);
-      ringEl.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - p)).toFixed(2);
-    }
-  }, []);
-
-  const activateChapter = useCallback(
+  const handleSelectChapter = useCallback(
     (idx: number) => {
       if (!stages.length) return;
-      const clamped = clamp(Math.trunc(idx), 0, stages.length - 1);
-      setActiveIdx(clamped);
+      setActiveIdx(clamp(Math.trunc(idx), 0, stages.length - 1));
     },
     [stages.length]
   );
 
-  const getScrollRange = useCallback(() => {
-    const scrollyEl = scrollyRef.current;
-    if (!scrollyEl || typeof window === 'undefined') {
-      return { startY: 0, travel: 1, progress: 0 };
-    }
-    const rect = scrollyEl.getBoundingClientRect();
-    const vh = window.innerHeight || 800;
-    const stickyTop = getStickyTop();
-    const scrollyAbsTop = window.scrollY + rect.top;
-    const startY = scrollyAbsTop - stickyTop;
-    const endY = scrollyAbsTop + rect.height - vh;
-    const travel = Math.max(120, endY - startY);
-    const progress = clamp((window.scrollY - startY) / travel, 0, 1);
-    return { startY, travel, progress };
-  }, []);
-
-  const updateActiveFromProgress = useCallback(
-    (progressVal?: number) => {
-      if (!stages.length || typeof window === 'undefined') return;
-      if (typeof performance !== 'undefined' && performance.now() < clickLockUntilRef.current) {
-        return;
-      }
-
-      const p =
-        typeof progressVal === 'number' ? clamp(progressVal, 0, 1) : getScrollRange().progress;
-      const idx = clamp(
-        Math.floor(clamp(p, 0, 0.9999) * stages.length),
-        0,
-        stages.length - 1
-      );
-      activateChapter(idx);
-    },
-    [activateChapter, getScrollRange, stages.length]
-  );
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-
-    const initialP = getScrollRange().progress;
-    applyProgress(initialP);
-    updateActiveFromProgress(initialP);
-
-    const scrollyEl = scrollyRef.current;
-    let gsapCtx: gsap.Context | null = null;
-    let fallbackCleanup: (() => void) | null = null;
-
-    const handleNativeSync = () => {
-      const p = getScrollRange().progress;
-      applyProgress(p);
-      updateActiveFromProgress(p);
-    };
-
-    const cleanupScrollSync = () => {
-      gsapCtx?.revert();
-      gsapCtx = null;
-      fallbackCleanup?.();
-      fallbackCleanup = null;
-    };
-
-    if (scrollyEl) {
-      try {
-        gsap.registerPlugin(ScrollTrigger);
-        gsapCtx = gsap.context(() => {
-          ScrollTrigger.create({
-            trigger: scrollyEl,
-            start: () => `top ${getStickyTop()}px`,
-            end: 'bottom bottom',
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              applyProgress(self.progress);
-              updateActiveFromProgress(self.progress);
-            },
-          });
-        }, scrollyRef);
-        ScrollTrigger.refresh();
-      } catch {
-        window.addEventListener('scroll', handleNativeSync, { passive: true });
-        window.addEventListener('resize', handleNativeSync, { passive: true });
-        fallbackCleanup = () => {
-          window.removeEventListener('scroll', handleNativeSync);
-          window.removeEventListener('resize', handleNativeSync);
-        };
-      }
-    }
-
-    document.addEventListener('astro:before-swap', cleanupScrollSync);
-
-    return () => {
-      document.removeEventListener('astro:before-swap', cleanupScrollSync);
-      cleanupScrollSync();
-    };
-  }, [applyProgress, getScrollRange, updateActiveFromProgress]);
-
-  const handleSelectChapter = (idx: number, shouldScroll = true) => {
-    if (!stages.length) return;
-    const clampedIdx = clamp(Math.trunc(idx), 0, stages.length - 1);
-
-    if (typeof performance !== 'undefined') {
-      clickLockUntilRef.current = performance.now() + 920;
-    }
-
-    activateChapter(clampedIdx);
-
-    const targetProgress =
-      stages.length <= 1
-        ? 0
-        : clampedIdx === 0
-          ? 0
-          : clampedIdx === stages.length - 1
-            ? 0.96
-            : (clampedIdx + 0.38) / stages.length;
-
-    applyProgress(targetProgress);
-
-    if (shouldScroll && typeof window !== 'undefined') {
-      const { startY, travel } = getScrollRange();
-      const paused = isMotionPaused();
-      const isDesktop = window.innerWidth >= 920;
-      const cardEl = cardRefs.current[clampedIdx];
-      const shellEl = shellRef.current;
-
-      if (!isDesktop && cardEl && shellEl) {
-        const cardRect = cardEl.getBoundingClientRect();
-        const shellRect = shellEl.getBoundingClientRect();
-        const stickyTop = getStickyTop();
-        const stickyBottom =
-          shellRect.top <= stickyTop + 1 && shellRect.top >= stickyTop - 1
-            ? shellRect.bottom
-            : stickyTop + shellRect.height;
-        const offsetBelowShell = stickyBottom + 12;
-        const rawTargetY = window.scrollY + cardRect.top - offsetBelowShell;
-        const maxY = Math.max(0, startY + travel);
-        const targetY = clamp(rawTargetY, Math.max(0, startY), maxY);
-        scrollToTarget(targetY, {
-          duration: paused ? 0 : 0.75,
-          immediate: paused,
-        });
-      } else if (travel > 120) {
-        const targetY = Math.max(0, startY + targetProgress * travel);
-        scrollToTarget(targetY, {
-          duration: paused ? 0 : 0.85,
-          immediate: paused,
-        });
-      }
-    }
-  };
-
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'touch') return;
-    if (isMotionPaused() || !panoramaRef.current) return;
+    if (motionPaused || !panoramaRef.current) return;
     const rect = panoramaRef.current.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = clamp((e.clientX - rect.left) / rect.width - 0.5, -0.5, 0.5) * 2;
@@ -317,25 +133,26 @@ export default function YukoContinuityStage({
   };
 
   const totalCount = Math.max(stages.length, 1);
-  const stepBadgeText = `${String(activeIdx + 1).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
-  const activeStage = stages[activeIdx] ?? stages[0];
-  const lens = activeStage?.defaultLens ?? 'fluxo';
-
-  const isNetworkLens = lens === 'rede';
-  const isShieldLens = lens === 'blindagem';
+  const clampedActiveIdx = clamp(activeIdx, 0, totalCount - 1);
+  const stepBadgeText = `${String(clampedActiveIdx + 1).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
+  const activeStage = stages[clampedActiveIdx] ?? stages[0];
+  const splineProgress = totalCount <= 1 ? 1 : clampedActiveIdx / (totalCount - 1);
+  const ringProgress = (clampedActiveIdx + 1) / totalCount;
+  const rolesHref = stages[stages.length - 1]?.ctaHref ?? '/ciclo/#papeis';
+  const rolesLabel = stages[stages.length - 1]?.ctaLabel ?? 'Ver papéis e continuidade →';
 
   return (
-    <div ref={scrollyRef} className="stage-scrolly">
+    <div className="stage-scrolly">
       <div
         className="stage-sticky-stage"
         aria-label="Demonstração interativa de continuidade na Yuko"
       >
-        <div ref={shellRef} className="stage-panorama-shell">
+        <div className="stage-panorama-shell">
           <div
             ref={panoramaRef}
             id="yukoStagePanorama"
             className="stage-panorama"
-            data-stage-lens={lens}
+            style={{ '--stage-progress': splineProgress.toFixed(4) } as CSSProperties}
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
             onPointerCancel={handlePointerLeave}
@@ -441,15 +258,15 @@ export default function YukoContinuityStage({
                   opacity="0.46"
                 />
                 <circle
-                  cx={STATION_COORDS[activeIdx]?.x ?? 250}
-                  cy={STATION_COORDS[activeIdx]?.y ?? 410}
+                  cx={STATION_COORDS[clampedActiveIdx]?.x ?? 250}
+                  cy={STATION_COORDS[clampedActiveIdx]?.y ?? 410}
                   r="235"
                   fill={`url(#gradFieldB-${uid})`}
                   opacity="0.52"
                 />
               </g>
 
-              {/* Malha arquitetônica discreta + linhas ortogonais de lente */}
+              {/* Malha arquitetônica discreta */}
               <g className="stage-topology-grid" opacity="0.42">
                 <line
                   x1="250"
@@ -491,7 +308,6 @@ export default function YukoContinuityStage({
 
               {/* Camada 2: Trilha curva fluida conectando as 4 estações */}
               <g className="stage-spline">
-                {/* Trilha base sutil */}
                 <path
                   className="stage-spline-base"
                   d={SPLINE_PATH}
@@ -503,64 +319,26 @@ export default function YukoContinuityStage({
                   opacity="0.82"
                 />
 
-                {/* Arcos de rede colaborativa (ganham destaque na lente 'rede') */}
-                <g
-                  className="stage-spline-network"
-                  opacity={isNetworkLens ? 0.88 : 0.22}
-                  filter={isNetworkLens ? `url(#glowSoft-${uid})` : undefined}
-                >
-                  <path
-                    d="M 250 410 C 420 250 710 250 880 415"
-                    fill="none"
-                    stroke="var(--md-secondary)"
-                    strokeWidth={isNetworkLens ? 2.6 : 1.5}
-                    strokeDasharray="5 7"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M 560 335 C 745 485 1015 485 1190 330"
-                    fill="none"
-                    stroke="var(--md-secondary)"
-                    strokeWidth={isNetworkLens ? 2.6 : 1.5}
-                    strokeDasharray="5 7"
-                    strokeLinecap="round"
-                  />
-                </g>
+                <path
+                  className="stage-spline-secondary"
+                  d="M 250 410 C 420 250 710 250 880 415 M 560 335 C 745 485 1015 485 1190 330"
+                  fill="none"
+                  stroke="var(--md-secondary)"
+                  strokeWidth="1.5"
+                  strokeDasharray="5 7"
+                  strokeLinecap="round"
+                  opacity="0.24"
+                />
 
-                {/* Arcos de blindagem e rota alternativa 5 dias úteis (ganham destaque na lente 'blindagem') */}
-                <g
-                  className="stage-spline-shield"
-                  opacity={isShieldLens ? 0.92 : 0.24}
-                  filter={isShieldLens ? `url(#glowSoft-${uid})` : undefined}
-                >
-                  <path
-                    d="M 880 415 C 975 245 1110 235 1190 330"
-                    fill="none"
-                    stroke="var(--md-tertiary)"
-                    strokeWidth={isShieldLens ? 3 : 1.5}
-                    strokeDasharray="8 6"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M 250 410 C 490 520 940 520 1190 330"
-                    fill="none"
-                    stroke="var(--md-tertiary)"
-                    strokeWidth={isShieldLens ? 2.4 : 1.25}
-                    strokeDasharray="4 8"
-                    strokeLinecap="round"
-                  />
-                </g>
-
-                {/* Feixe secundário luminoso que brilha em 'rede' / 'blindagem' */}
                 <path
                   className="stage-spline-beam"
                   d={SPLINE_PATH}
                   fill="none"
                   stroke={`url(#gradSpline-${uid})`}
-                  strokeWidth={lens === 'fluxo' ? 9 : 13}
+                  strokeWidth="10"
                   strokeLinecap="round"
                   pathLength={1}
-                  opacity={lens === 'fluxo' ? 0.24 : lens === 'rede' ? 0.56 : 0.66}
+                  opacity="0.34"
                   filter={`url(#glowSoft-${uid})`}
                   style={{
                     strokeDasharray: 1,
@@ -568,7 +346,6 @@ export default function YukoContinuityStage({
                   }}
                 />
 
-                {/* Trilha ativa principal em --md-primary */}
                 <path
                   className="stage-spline-active"
                   d={SPLINE_PATH}
@@ -584,25 +361,17 @@ export default function YukoContinuityStage({
                 />
               </g>
 
-              {/* Camada 3: 4 estações geométricas M3 Expressive clicáveis */}
+              {/* Camada 3: 4 estações geométricas decorativas */}
               <g className="stage-nodes">
-                {/* Estação 01: Escuta & Combinado (anéis concêntricos de alinhamento) */}
+                {/* Estação 01: Escuta & Combinado */}
                 {(() => {
-                  const stage0 = stages[0];
-                  const isActive = activeIdx === 0;
+                  const isActive = clampedActiveIdx === 0;
                   const { x, y } = STATION_COORDS[0];
                   return (
                     <g
                       className={`stage-node stage-node-1${isActive ? ' is-active-node' : ''}`}
                       transform={`translate(${x} ${y}) scale(${isActive ? 1.12 : 0.96})`}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleSelectChapter(0, true)}
                     >
-                      <title>
-                        {stage0
-                          ? `01 · ${stage0.stageLabel}: ${stage0.title}`
-                          : '01 · Escuta & Combinado'}
-                      </title>
                       <circle
                         className="stage-node-aura"
                         r={isActive ? 68 : 54}
@@ -613,8 +382,8 @@ export default function YukoContinuityStage({
                       <circle
                         r="48"
                         fill="none"
-                        stroke={isShieldLens ? 'var(--md-tertiary)' : 'var(--md-outline-variant)'}
-                        strokeWidth={isShieldLens ? 2.2 : 1.5}
+                        stroke={isActive ? 'var(--md-primary)' : 'var(--md-outline-variant)'}
+                        strokeWidth={isActive ? 2 : 1.5}
                         strokeDasharray="6 6"
                       />
                       <circle
@@ -642,42 +411,32 @@ export default function YukoContinuityStage({
                   );
                 })()}
 
-                {/* Estação 02: Código Centralizado (núcleo compartilhado com conexões ao Discord/repositório) */}
+                {/* Estação 02: Código Centralizado */}
                 {(() => {
-                  const stage1 = stages[1];
-                  const isActive = activeIdx === 1;
+                  const isActive = clampedActiveIdx === 1;
                   const { x, y } = STATION_COORDS[1];
                   return (
                     <g
                       className={`stage-node stage-node-2${isActive ? ' is-active-node' : ''}`}
                       transform={`translate(${x} ${y}) scale(${isActive ? 1.12 : 0.96})`}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleSelectChapter(1, true)}
                     >
-                      <title>
-                        {stage1
-                          ? `02 · ${stage1.stageLabel}: ${stage1.title}`
-                          : '02 · Código Centralizado'}
-                      </title>
                       <circle
                         className="stage-node-aura"
                         r={isActive ? 70 : 54}
                         fill="var(--md-secondary-container)"
-                        opacity={isActive || isNetworkLens ? 0.48 : 0.18}
+                        opacity={isActive ? 0.48 : 0.18}
                         filter={isActive ? `url(#glowSoft-${uid})` : undefined}
                       />
-                      {/* Conexões ao Discord / repositório central */}
                       <path
                         d="M-46 -32L-18 -14M46 -32L18 -14M-46 32L-18 14M46 32L18 14"
-                        stroke={isNetworkLens ? 'var(--md-secondary)' : 'var(--md-primary)'}
-                        strokeWidth={isNetworkLens || isActive ? 2.5 : 1.75}
+                        stroke={isActive ? 'var(--md-primary)' : 'var(--md-secondary)'}
+                        strokeWidth={isActive ? 2.5 : 1.75}
                         strokeLinecap="round"
                       />
                       <circle cx="-48" cy="-34" r="6" fill="var(--md-secondary)" />
                       <circle cx="48" cy="-34" r="6" fill="var(--md-primary)" />
                       <circle cx="-48" cy="34" r="5.5" fill="var(--md-tertiary)" />
                       <circle cx="48" cy="34" r="6" fill="var(--md-secondary)" />
-                      {/* Núcleo centralizado */}
                       <rect
                         x="-32"
                         y="-32"
@@ -708,38 +467,29 @@ export default function YukoContinuityStage({
                   );
                 })()}
 
-                {/* Estação 03: 2+ Pares & LGPD (portais duplos de conferência + escudo de dados sintéticos) */}
+                {/* Estação 03: 2+ Pares & LGPD */}
                 {(() => {
-                  const stage2 = stages[2];
-                  const isActive = activeIdx === 2;
+                  const isActive = clampedActiveIdx === 2;
                   const { x, y } = STATION_COORDS[2];
                   return (
                     <g
                       className={`stage-node stage-node-3${isActive ? ' is-active-node' : ''}`}
                       transform={`translate(${x} ${y}) scale(${isActive ? 1.12 : 0.96})`}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleSelectChapter(2, true)}
                     >
-                      <title>
-                        {stage2
-                          ? `03 · ${stage2.stageLabel}: ${stage2.title}`
-                          : '03 · 2+ Pares & LGPD'}
-                      </title>
                       <circle
                         className="stage-node-aura"
                         r={isActive ? 72 : 56}
                         fill="var(--md-tertiary-container)"
-                        opacity={isActive || isShieldLens ? 0.48 : 0.18}
+                        opacity={isActive ? 0.48 : 0.18}
                         filter={isActive ? `url(#glowSoft-${uid})` : undefined}
                       />
-                      {/* Portais duplos de conferência (2+ revisores independentes) */}
                       <circle
                         cx="-17"
                         cy="0"
                         r="30"
                         fill="var(--md-surface-container-lowest)"
                         fillOpacity="0.86"
-                        stroke={isNetworkLens ? 'var(--md-secondary)' : 'var(--md-primary)'}
+                        stroke={isActive ? 'var(--md-primary)' : 'var(--md-outline-variant)'}
                         strokeWidth={isActive ? 2.8 : 2}
                       />
                       <circle
@@ -748,10 +498,9 @@ export default function YukoContinuityStage({
                         r="30"
                         fill="var(--md-surface-container-lowest)"
                         fillOpacity="0.86"
-                        stroke={isShieldLens ? 'var(--md-tertiary)' : 'var(--md-secondary)'}
+                        stroke={isActive ? 'var(--md-tertiary)' : 'var(--md-secondary)'}
                         strokeWidth={isActive ? 2.8 : 2}
                       />
-                      {/* Escudo central de dados sintéticos / LGPD */}
                       <path
                         d="M0 -24L20 -15V2C20 15 11.5 25 0 30C-11.5 25 -20 15 -20 2V-15Z"
                         fill={isActive ? 'var(--md-tertiary)' : 'var(--md-tertiary-container)'}
@@ -774,23 +523,15 @@ export default function YukoContinuityStage({
                   );
                 })()}
 
-                {/* Estação 04: Suporte & Continuidade (halo de proteção completo + rota alternativa 5 dias úteis) */}
+                {/* Estação 04: Suporte & Continuidade */}
                 {(() => {
-                  const stage3 = stages[3];
-                  const isActive = activeIdx === 3;
+                  const isActive = clampedActiveIdx === 3;
                   const { x, y } = STATION_COORDS[3];
                   return (
                     <g
                       className={`stage-node stage-node-4${isActive ? ' is-active-node' : ''}`}
                       transform={`translate(${x} ${y}) scale(${isActive ? 1.12 : 0.96})`}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => handleSelectChapter(3, true)}
                     >
-                      <title>
-                        {stage3
-                          ? `04 · ${stage3.stageLabel}: ${stage3.title}`
-                          : '04 · Suporte & Continuidade'}
-                      </title>
                       <circle
                         className="stage-node-aura"
                         r={isActive ? 74 : 58}
@@ -798,15 +539,13 @@ export default function YukoContinuityStage({
                         opacity={isActive ? 0.54 : 0.22}
                         filter={isActive ? `url(#glowSoft-${uid})` : undefined}
                       />
-                      {/* Halo de proteção completo */}
                       <circle
                         r="54"
                         fill="none"
-                        stroke={isShieldLens ? 'var(--md-tertiary)' : 'var(--md-primary)'}
-                        strokeWidth={isActive || isShieldLens ? 2.6 : 1.75}
+                        stroke={isActive ? 'var(--md-primary)' : 'var(--md-outline-variant)'}
+                        strokeWidth={isActive ? 2.6 : 1.75}
                         opacity="0.88"
                       />
-                      {/* Rota alternativa de transição (5 dias úteis) */}
                       <path
                         d="M-48 22C-36 52 20 56 46 24"
                         fill="none"
@@ -816,7 +555,6 @@ export default function YukoContinuityStage({
                         strokeLinecap="round"
                       />
                       <circle cx="46" cy="24" r="5" fill="var(--md-tertiary)" />
-                      {/* Selo M3 Expressive */}
                       <path
                         d="M0 -36C7 -36 12 -28 19 -26C26 -24 33 -30 37 -24C41 -18 35 -11 37 -4C39 3 45 8 43 15C41 22 33 23 28 29C23 35 24 43 17 45C10 47 5 39 -2 39C-9 39 -14 47 -21 45C-28 43 -27 35 -32 29C-37 23 -45 22 -47 15C-49 8 -43 3 -41 -4C-39 -11 -45 -18 -41 -24C-37 -30 -30 -24 -23 -26C-16 -28 -11 -36 0 -36Z"
                         transform="scale(0.84)"
@@ -845,12 +583,12 @@ export default function YukoContinuityStage({
             <div className="stage-sky-scrim" aria-hidden="true" />
             <div className="stage-floor-scrim" aria-hidden="true" />
 
-            {/* HUD Superior do Palco */}
+            {/* HUD Superior do Fluxo */}
             <div className="stage-header-row">
               <div className="stage-intro">
                 <div className="stage-intro-head">
                   <h2 id={headingId} className="stage-kicker">
-                    Por que nenhum projeto fica na mão
+                    Como protegemos a continuidade de cada projeto
                   </h2>
 
                   <div className="stage-progress-hud">
@@ -870,14 +608,13 @@ export default function YukoContinuityStage({
                           fill="none"
                         />
                         <circle
-                          ref={ringFillRef}
                           className="stage-ring-fill"
                           cx="20"
                           cy="20"
                           r={RING_RADIUS}
                           fill="none"
                           strokeDasharray={RING_CIRCUMFERENCE.toFixed(2)}
-                          strokeDashoffset={RING_CIRCUMFERENCE.toFixed(2)}
+                          strokeDashoffset={(RING_CIRCUMFERENCE * (1 - ringProgress)).toFixed(2)}
                         />
                       </svg>
                       <span className="stage-step-badge">{stepBadgeText}</span>
@@ -885,25 +622,22 @@ export default function YukoContinuityStage({
                   </div>
                 </div>
 
-                {/* Textos que sobem conforme a rolagem utilizando a mesma animação */}
                 <div className="stage-rising-stage" aria-live="polite">
                   <AnimatePresence mode="wait" initial={false}>
                     {activeStage && (
                       <motion.div
-                        key={activeIdx}
+                        key={clampedActiveIdx}
                         className="stage-rising-title"
-                        initial={motionPaused ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+                        initial={motionPaused ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={motionPaused ? { opacity: 0, y: 0 } : { opacity: 0, y: -14 }}
+                        exit={motionPaused ? { opacity: 0, y: 0 } : { opacity: 0, y: -12 }}
                         transition={{
-                          duration: motionPaused ? 0 : 0.34,
+                          duration: motionPaused ? 0 : 0.28,
                           ease: [0.2, 0, 0, 1],
                         }}
                       >
                         <span className="stage-rising-name">{activeStage.stageLabel}</span>
-                        <span className="stage-rising-lens-chip">
-                          {activeStage.lensNotes[lens]}
-                        </span>
+                        <span className="stage-rising-summary">{activeStage.stageSummary}</span>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -918,7 +652,7 @@ export default function YukoContinuityStage({
             aria-label="Selecionar etapa de continuidade"
           >
             {stages.map((stage, idx) => {
-              const isActive = idx === activeIdx;
+              const isActive = idx === clampedActiveIdx;
               const stepLabel = String(idx + 1).padStart(2, '0');
               return (
                 <button
@@ -927,7 +661,7 @@ export default function YukoContinuityStage({
                   aria-pressed={isActive}
                   aria-label={`Etapa ${stepLabel}: ${stage.title}`}
                   className={`stage-mobile-tab${isActive ? ' is-active' : ''}`}
-                  onClick={() => handleSelectChapter(idx, true)}
+                  onClick={() => handleSelectChapter(idx)}
                 >
                   {stepLabel}
                 </button>
@@ -936,15 +670,14 @@ export default function YukoContinuityStage({
           </div>
         </div>
 
-        {/* 4 Cards Abaixo do Palco */}
+        {/* 4 Etapas Interativas */}
         <div className="stage-below-wrap">
           <div
             className="stage-chapters stage-below-cards"
             aria-label="Etapas do respaldo coletivo"
           >
             {stages.map((stage, idx) => {
-              const isActive = idx === activeIdx;
-              const isLast = idx === stages.length - 1;
+              const isActive = idx === clampedActiveIdx;
               const stepLabel = String(idx + 1).padStart(2, '0');
               const rawKicker = stage.kicker ?? '';
               const kickerParts = rawKicker.split('·').map((part) => part.trim());
@@ -956,50 +689,38 @@ export default function YukoContinuityStage({
                     : '';
 
               return (
-                <article
+                <button
                   key={`chapter-${idx}-${stage.title}`}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el;
-                  }}
-                  className={`stage-chapter${isActive ? ' is-active' : ''}`}
+                  type="button"
+                  className={`stage-chapter stage-chapter-trigger${isActive ? ' is-active' : ''}`}
                   data-stage-chapter={idx}
+                  aria-pressed={isActive}
                   aria-current={isActive ? 'step' : undefined}
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest('a, button')) return;
-                    handleSelectChapter(idx, true);
-                  }}
+                  onClick={() => handleSelectChapter(idx)}
                 >
-                  <div className="stage-chapter-top">
+                  <span className="stage-chapter-top">
                     <span className="stage-chapter-kicker">
                       <span className="stage-chapter-num">{stepLabel}</span>
                       {kickerSuffix && <span className="stage-chapter-tag">{kickerSuffix}</span>}
                     </span>
                     <span className="stage-chapter-pulse" aria-hidden="true" />
-                  </div>
+                  </span>
 
-                  <h3 className="stage-chapter-title">
-                    <button
-                      type="button"
-                      className="stage-chapter-trigger"
-                      aria-pressed={isActive}
-                      onClick={() => handleSelectChapter(idx, true)}
-                    >
-                      {stage.title}
-                    </button>
-                  </h3>
+                  <span className="stage-chapter-title">{stage.title}</span>
 
-                  <p className="stage-chapter-body">{stage.body}</p>
-
-                  {isLast && isActive && stage.ctaLabel && stage.ctaHref && (
-                    <div className="stage-chapter-actions">
-                      <a href={stage.ctaHref} className="stage-chapter-link">
-                        {stage.ctaLabel}
-                      </a>
-                    </div>
-                  )}
-                </article>
+                  <span className="stage-chapter-body">{stage.body}</span>
+                </button>
               );
             })}
+          </div>
+
+          <div className="stage-footer-row">
+            <p className="stage-footer-note">
+              Fluxo contínuo no repositório central com revisão por pares e troca assistida.
+            </p>
+            <a href={rolesHref} className="stage-chapter-link">
+              {rolesLabel}
+            </a>
           </div>
         </div>
       </div>

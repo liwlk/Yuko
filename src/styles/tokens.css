@@ -1,0 +1,312 @@
+@theme {
+  --color-primary: var(--md-primary);
+  --color-on-primary: var(--md-on-primary);
+  --color-primary-container: var(--md-primary-container);
+  --color-on-primary-container: var(--md-on-primary-container);
+  --color-secondary: var(--md-secondary);
+  --color-secondary-container: var(--md-secondary-container);
+  --color-on-secondary-container: var(--md-on-secondary-container);
+  --color-tertiary: var(--md-tertiary);
+  --color-tertiary-container: var(--md-tertiary-container);
+  --color-on-tertiary-container: var(--md-on-tertiary-container);
+  --color-surface: var(--md-surface);
+  --color-surface-low: var(--md-surface-container-low);
+  --color-surface-base: var(--md-surface-container);
+  --color-surface-high: var(--md-surface-container-high);
+  --color-surface-highest: var(--md-surface-container-highest);
+  --color-surface-lowest: var(--md-surface-container-lowest);
+  --color-on-surface: var(--md-on-surface);
+  --color-on-surface-variant: var(--md-on-surface-variant);
+  --color-outline: var(--md-outline);
+  --color-outline-variant: var(--md-outline-variant);
+  --color-outline-ui: var(--md-outline-ui);
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ==========================================================================
+   Yuko Institucional — Design Tokens & 5 Seeds x Light / Dark
+   Default Seed: Monocromático Oslo (Light) + Optional M3 Expressive Seeds
+   ========================================================================== */
+
+:root,
+[data-seed="oslo"][data-mode="light"] {
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 180ms;
+  --dur-med: 340ms;
+  --dur-slow: 560ms;
+
+  --shape-sm: 12px;
+  --shape-lg: 24px;
+  --shape-xl: 32px;
+  --shape-2xl: 40px;
+  --shape-pill: 9999px;
+
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "DM Sans Variable", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Default Seed: Monocromático Oslo (Light) */
+  --md-primary: #111315;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #e4e6ea;
+  --md-on-primary-container: #111315;
+
+  --md-secondary: #444952;
+  --md-secondary-container: #eceef2;
+  --md-on-secondary-container: #16181c;
+
+  --md-tertiary: #3b495e;
+  --md-tertiary-container: #dfe4ec;
+  --md-on-tertiary-container: #121b28;
+
+  --md-surface: #fafafa;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f3f4f6;
+  --md-surface-container: #eceef2;
+  --md-surface-container-high: #e4e6eb;
+  --md-surface-container-highest: #dde0e5;
+
+  --md-on-surface: #111315;
+  --md-on-surface-variant: #45484e;
+  --md-outline: #6c7078;
+  --md-outline-variant: #c8cbd2;
+  --md-outline-ui: color-mix(in srgb, var(--md-outline) 82%, var(--md-outline-variant));
+  --md-shadow-tint: rgba(17, 19, 21, 0.1);
+}
+
+/* Monocromático Oslo — Dark */
+[data-seed="oslo"][data-mode="dark"] {
+  --md-primary: #f4f5f7;
+  --md-on-primary: #111315;
+  --md-primary-container: #2b2e33;
+  --md-on-primary-container: #f2f3f5;
+
+  --md-secondary: #b7bcc6;
+  --md-secondary-container: #24272c;
+  --md-on-secondary-container: #eceef2;
+
+  --md-tertiary: #b9c5d8;
+  --md-tertiary-container: #273242;
+  --md-on-tertiary-container: #dfe4ec;
+
+  --md-surface: #0e1012;
+  --md-surface-container-lowest: #08090b;
+  --md-surface-container-low: #16181c;
+  --md-surface-container: #1c1f24;
+  --md-surface-container-high: #262930;
+  --md-surface-container-highest: #31343b;
+
+  --md-on-surface: #f2f3f5;
+  --md-on-surface-variant: #c4c7ce;
+  --md-outline: #8b8f98;
+  --md-outline-variant: #45484e;
+  --md-shadow-tint: rgba(0, 0, 0, 0.42);
+}
+
+/* Terracota Solar — Light */
+[data-seed="terracota"][data-mode="light"] {
+  --md-primary: #a93714;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ffdbd0;
+  --md-on-primary-container: #3a0b00;
+  --md-secondary: #5e6340;
+  --md-secondary-container: #e4e9bc;
+  --md-on-secondary-container: #1b1f05;
+  --md-tertiary: #845416;
+  --md-tertiary-container: #ffddb9;
+  --md-on-tertiary-container: #2b1700;
+  --md-surface: #fff8f6;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #fdf1ec;
+  --md-surface-container: #f7eae5;
+  --md-surface-container-high: #f1e4df;
+  --md-surface-container-highest: #ebded9;
+  --md-on-surface: #231916;
+  --md-on-surface-variant: #53433f;
+  --md-outline: #85736e;
+  --md-outline-variant: #d8c2bc;
+  --md-shadow-tint: rgba(169, 55, 20, 0.12);
+}
+
+/* Terracota Solar — Dark */
+[data-seed="terracota"][data-mode="dark"] {
+  --md-primary: #ffb59e;
+  --md-on-primary: #5e1700;
+  --md-primary-container: #862403;
+  --md-on-primary-container: #ffdbd0;
+  --md-secondary: #c7cda2;
+  --md-secondary-container: #464b2b;
+  --md-on-secondary-container: #e4e9bc;
+  --md-tertiary: #fbbc73;
+  --md-tertiary-container: #683d00;
+  --md-on-tertiary-container: #ffddb9;
+  --md-surface: #1a110f;
+  --md-surface-container-lowest: #140c0a;
+  --md-surface-container-low: #231916;
+  --md-surface-container: #271d1a;
+  --md-surface-container-high: #322724;
+  --md-surface-container-highest: #3d322f;
+  --md-on-surface: #f1dfd9;
+  --md-on-surface-variant: #d8c2bc;
+  --md-outline: #a08c87;
+  --md-outline-variant: #53433f;
+  --md-shadow-tint: rgba(0, 0, 0, 0.35);
+}
+
+/* Botânico Vivo — Light */
+[data-seed="botanico"][data-mode="light"] {
+  --md-primary: #276841;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #acf0be;
+  --md-on-primary-container: #00210f;
+  --md-secondary: #516354;
+  --md-secondary-container: #d3e8d5;
+  --md-on-secondary-container: #0e1f14;
+  --md-tertiary: #1f676c;
+  --md-tertiary-container: #b7ecef;
+  --md-on-tertiary-container: #002022;
+  --md-surface: #f5fbf4;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #eff5ee;
+  --md-surface-container: #e9efe8;
+  --md-surface-container-high: #e4eae3;
+  --md-surface-container-highest: #dee4dd;
+  --md-on-surface: #171d18;
+  --md-on-surface-variant: #404941;
+  --md-outline: #707970;
+  --md-outline-variant: #c0c9bf;
+  --md-shadow-tint: rgba(39, 104, 65, 0.12);
+}
+
+/* Botânico Vivo — Dark */
+[data-seed="botanico"][data-mode="dark"] {
+  --md-primary: #90d3a3;
+  --md-on-primary: #00391c;
+  --md-primary-container: #05502b;
+  --md-on-primary-container: #acf0be;
+  --md-secondary: #b8ccb9;
+  --md-secondary-container: #394b3d;
+  --md-on-secondary-container: #d3e8d5;
+  --md-tertiary: #8cd3d7;
+  --md-tertiary-container: #004f53;
+  --md-on-tertiary-container: #b7ecef;
+  --md-surface: #0f1510;
+  --md-surface-container-lowest: #0a0f0b;
+  --md-surface-container-low: #171d18;
+  --md-surface-container: #1b211c;
+  --md-surface-container-high: #262b26;
+  --md-surface-container-highest: #303631;
+  --md-on-surface: #dee4dd;
+  --md-on-surface-variant: #c0c9bf;
+  --md-outline: #8a938a;
+  --md-outline-variant: #404941;
+  --md-shadow-tint: rgba(0, 0, 0, 0.35);
+}
+
+/* Índigo Oceânico — Light */
+[data-seed="oceanico"][data-mode="light"] {
+  --md-primary: #1d5796;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d4e3ff;
+  --md-on-primary-container: #001c3a;
+  --md-secondary: #545f71;
+  --md-secondary-container: #d8e3f8;
+  --md-on-secondary-container: #111c2b;
+  --md-tertiary: #425a8f;
+  --md-tertiary-container: #dae2ff;
+  --md-on-tertiary-container: #051b47;
+  --md-surface: #f9f9ff;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #f2f3fc;
+  --md-surface-container: #ecedf6;
+  --md-surface-container-high: #e6e8f1;
+  --md-surface-container-highest: #e1e2eb;
+  --md-on-surface: #191c22;
+  --md-on-surface-variant: #434750;
+  --md-outline: #747781;
+  --md-outline-variant: #c4c6d1;
+  --md-shadow-tint: rgba(29, 87, 150, 0.12);
+}
+
+/* Índigo Oceânico — Dark */
+[data-seed="oceanico"][data-mode="dark"] {
+  --md-primary: #a5c8ff;
+  --md-on-primary: #00315f;
+  --md-primary-container: #004786;
+  --md-on-primary-container: #d4e3ff;
+  --md-secondary: #bcc7dc;
+  --md-secondary-container: #3d4758;
+  --md-on-secondary-container: #d8e3f8;
+  --md-tertiary: #b3c5ff;
+  --md-tertiary-container: #2a4276;
+  --md-on-tertiary-container: #dae2ff;
+  --md-surface: #111319;
+  --md-surface-container-lowest: #0c0e14;
+  --md-surface-container-low: #191c22;
+  --md-surface-container: #1d2026;
+  --md-surface-container-high: #272a31;
+  --md-surface-container-highest: #32353c;
+  --md-on-surface: #e1e2eb;
+  --md-on-surface-variant: #c4c6d1;
+  --md-outline: #8e909b;
+  --md-outline-variant: #434750;
+  --md-shadow-tint: rgba(0, 0, 0, 0.35);
+}
+
+/* Ameixa Editorial — Light */
+[data-seed="ameixa"][data-mode="light"] {
+  --md-primary: #7d3b66;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #ffd8ec;
+  --md-on-primary-container: #320424;
+  --md-secondary: #6c5864;
+  --md-secondary-container: #f5dbe9;
+  --md-on-secondary-container: #251620;
+  --md-tertiary: #654e7d;
+  --md-tertiary-container: #ecd8ff;
+  --md-on-tertiary-container: #210e36;
+  --md-surface: #fff8f9;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #fbf0f4;
+  --md-surface-container: #f5eaee;
+  --md-surface-container-high: #efe4e8;
+  --md-surface-container-highest: #e9dfe3;
+  --md-on-surface: #201a1d;
+  --md-on-surface-variant: #4f444a;
+  --md-outline: #81747a;
+  --md-outline-variant: #d3c2ca;
+  --md-shadow-tint: rgba(125, 59, 102, 0.12);
+}
+
+/* Ameixa Editorial — Dark */
+[data-seed="ameixa"][data-mode="dark"] {
+  --md-primary: #eeadd3;
+  --md-on-primary: #4b1239;
+  --md-primary-container: #63234e;
+  --md-on-primary-container: #ffd8ec;
+  --md-secondary: #d8c0cd;
+  --md-secondary-container: #53414c;
+  --md-on-secondary-container: #f5dbe9;
+  --md-tertiary: #d1b8eb;
+  --md-tertiary-container: #4d3764;
+  --md-on-tertiary-container: #ecd8ff;
+  --md-surface: #181115;
+  --md-surface-container-lowest: #120c10;
+  --md-surface-container-low: #201a1d;
+  --md-surface-container: #241e22;
+  --md-surface-container-high: #2f282c;
+  --md-surface-container-highest: #3a3337;
+  --md-on-surface: #e9dfe3;
+  --md-on-surface-variant: #d3c2ca;
+  --md-outline: #9b8d94;
+  --md-outline-variant: #4f444a;
+  --md-shadow-tint: rgba(0, 0, 0, 0.35);
+}
+
+[data-motion="calm"] {
+  --ease-spring: cubic-bezier(0.2, 0, 0, 1);
+  --dur-med: 240ms;
+}

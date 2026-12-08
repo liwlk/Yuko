@@ -1,85 +1,94 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { DISCORD_INVITE_URL } from '../data/core';
 import {
-  DISCORD_INVITE_URL,
-  LINEAGE_STAGES,
-  IDENTITY_PILLARS,
-  VISUAL_RULES,
-  EXTENSIONS,
-  FRONTS,
   DISCORD_CHANNELS,
-} from '../data/yuko';
+  EXTENSIONS_LIST,
+  IDENTITY_PILLARS,
+  INTERNAL_FRONTS,
+  LINEAGE_STAGES,
+  VISUAL_RULES,
+} from '../data/pages';
 
-const frontColA = FRONTS.slice(0, 3);
-const frontColB = FRONTS.slice(3);
+const frontColA = INTERNAL_FRONTS.slice(0, 3);
+const frontColB = INTERNAL_FRONTS.slice(3);
 const channelItems = DISCORD_CHANNELS.filter((item) => item.kind === 'channel');
 const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guideline');
 ---
 
 <BaseLayout
-  title="Origem, Pilares, 6 Extensões & Discord — Yuko"
-  description="Da trajetória NYX e Expliance aos pilares Yukon, Oslo e Verona: conheça as 6 extensões da Yuko, as 6 frentes internas e nosso ponto de encontro voluntário no Discord."
-  ogImageAlt="Origem, pilares Yukon, Oslo e Verona, 6 extensões e comunidade Discord da Yuko"
-  currentPath="/extensoes/"
+  title="Identidade, 6 Extensões & Rede Discord — Yuko"
+  description="Conheça os pilares Yukon, Oslo e Verona, a identidade monocromática, as 6 extensões públicas, as 6 frentes internas e o servidor Discord da Yuko."
+  ogImageAlt="Identidade Yukon, Oslo e Verona, 6 extensões públicas e rede Discord da Yuko"
+  activePath="/extensoes/"
   footerVariant="compact"
   nextHref="/ciclo/"
   nextLabel="Avançar para Ciclo & Papéis →"
 >
   <section class="sub-hero">
     <div class="container">
-      <div class="section-kicker">De onde viemos e como nos organizamos</div>
+      <div class="section-kicker">Identidade, Portas Públicas &amp; Comunidade</div>
       <h1 class="sub-hero-title">
-        Origem, Pilares &amp; <span class="accent-word">Extensões</span>
+        Identidade, Extensões &amp; <span class="accent-word">Rede</span>
       </h1>
       <p class="hero-lead">
-        Conheça a caminhada da Yuko, os valores por trás do nome, as 6 extensões de atuação, as 6 frentes internas e nosso Discord de participação voluntária.
+        Conheça os pilares da marca, a identidade visual monocromática, as 6 extensões públicas em implantação gradual, as 6 frentes internas e o servidor Discord de participação voluntária.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
         <a href="#extensoes" class="btn btn-primary">6 Extensões</a>
-        <a href="#fundamentos" class="btn btn-tonal">Origem &amp; Pilares</a>
+        <a href="#fundamentos" class="btn btn-tonal">Fundamentos &amp; Identidade</a>
         <a href="#frentes" class="btn btn-tonal">6 Frentes</a>
         <a href="#discord" class="btn btn-outline">Discord</a>
       </div>
     </div>
   </section>
 
-  <!-- Fundamentos e Diretrizes Visuais -->
+  <!-- Fundamentos, Diretrizes Visuais e Trajetória Histórica -->
   <section id="fundamentos" class="section" style="padding-top:24px">
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">Fundamentos &amp; Identidade</div>
-        <h2 class="section-title">De onde vem a Yuko e como nos apresentamos</h2>
+        <h2 class="section-title">Pilares da marca, diretrizes visuais e origem</h2>
         <p class="section-desc">
-          A Yuko nasceu como síntese de uma ponte técnica em duas fases precursoras — simplificando o caminho sem abrir mão do rigor e do registro.
+          Valores conceituais, padrão monocromático de alto contraste e a trajetória histórica de maturação que originou a Yuko.
         </p>
       </div>
 
       <div class="lab-panel">
-        <div class="grid-3" style="margin-bottom:24px">
-          {LINEAGE_STAGES.map((stage) => (
-            <div>
-              <h3 style="margin-bottom:8px">{stage.title}</h3>
-              <p style="margin:0">{stage.description}</p>
-            </div>
-          ))}
+        <div class="fundamentos-group">
+          <h3>Pilares da Marca (Yukon, Oslo &amp; Verona)</h3>
+          <div class="grid-3">
+            {IDENTITY_PILLARS.map((pillar) => (
+              <div class="fundamentos-subcard">
+                <h4>{pillar.title}</h4>
+                <p>{pillar.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div class="grid-3">
-          {IDENTITY_PILLARS.map((pillar) => (
-            <div>
-              <h3 style="margin-bottom:8px">{pillar.title}</h3>
-              <p style="margin:0">{pillar.description}</p>
-            </div>
-          ))}
+        <div class="fundamentos-group">
+          <h3>Diretrizes Visuais &amp; Marca Monocromática</h3>
+          <div class="grid-3">
+            {VISUAL_RULES.map((rule) => (
+              <div class="fundamentos-subcard">
+                <h4>{rule.title}</h4>
+                <p>{rule.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div class="grid-3" style="margin-top:24px">
-          {VISUAL_RULES.map((rule) => (
-            <div>
-              <h3 style="margin-bottom:8px">{rule.title}</h3>
-              <p style="margin:0">{rule.description}</p>
-            </div>
-          ))}
+        <div class="fundamentos-group fundamentos-lineage">
+          <h3>Trajetória Histórica de Maturação (NYX → Expliance → Yuko)</h3>
+          <div class="grid-3">
+            {LINEAGE_STAGES.map((stage) => (
+              <div class="fundamentos-subcard">
+                <h4>{stage.title}</h4>
+                <p>{stage.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -92,12 +101,12 @@ const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guidelin
         <div class="section-kicker">Portas Públicas da Marca</div>
         <h2 class="section-title">6 extensões como portas públicas da Yuko</h2>
         <p class="section-desc">
-          As 6 extensões são as portas públicas sob a marca Yuko — evoluem de forma gradual, sem exigir equipe fixa.
+          As 6 extensões são as portas públicas sob a marca Yuko — evoluem em implantação gradual, sem exigir equipe fixa.
         </p>
       </div>
 
       <div class="grid-3">
-        {EXTENSIONS.map((ext) => (
+        {EXTENSIONS_LIST.map((ext) => (
           <article class={ext.tone === 'default' ? 'm3-card' : `m3-card ${ext.tone}`}>
             <div>
               <h3 style="margin-bottom:8px">{ext.name}</h3>

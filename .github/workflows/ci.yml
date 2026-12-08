@@ -1,0 +1,166 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify build & conformity
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: |
+          npm run typecheck
+          npx tsc -p tests/e2e/tsconfig.json --noEmit
+
+      - name: Lint
+        run: |
+          npx eslint --max-warnings=0 .
+          npx eslint --max-warnings=0 tests/e2e playwright.config.ts
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Verify static dist artifacts
+        run: |
+          set -euo pipefail
+          node --input-type=module -e "import { readFileSync } from 'node:fs'; JSON.parse(readFileSync('vercel.json', 'utf8'));"
+          required_files=(
+            "dist/index.html"
+            "dist/extensoes/index.html"
+            "dist/ciclo/index.html"
+            "dist/governanca/index.html"
+            "dist/manual/index.html"
+            "dist/404.html"
+            "dist/robots.txt"
+            "dist/sitemap-index.xml"
+            "dist/sitemap-0.xml"
+          )
+          for file in "${required_files[@]}"; do
+            if [ ! -s "$file" ]; then
+              echo "Missing or empty build artifact: $file" >&2
+              exit 1
+            fi
+          done
+          grep -q "Sitemap:" dist/robots.txt
+          grep -q "sitemap-index.xml" dist/robots.txt
+          grep -q "sitemap-0.xml" dist/sitemap-index.xml
+
+      - name: Check Playwright E2E suite presence
+        id: e2e
+        run: |
+          if [ -d tests/e2e ] && [ -f playwright.config.ts ] && [ -n "$(find tests/e2e -maxdepth 4 -type f -print -quit)" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Playwright Chromium
+        if: steps.e2e.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        if: steps.e2e.outputs.run == 'true'
+        run: npx playwright test
+
+      - name: Upload Playwright report on failure
+        if: failure() && steps.e2e.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Vercel (optional)
+    needs: verify
+    runs-on: ubuntu-latest
+    if: >-
+      vars.ENABLE_VERCEL_DEPLOY == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Vercel credentials
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "ENABLE_VERCEL_DEPLOY is 'true' but VERCEL_TOKEN, VERCEL_ORG_ID, or VERCEL_PROJECT_ID is missing." >&2
+            exit 1
+          fi
+
+      - name: Pull Vercel project configuration
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          else
+            npx --yes vercel@latest pull --yes --environment=preview --token="$VERCEL_TOKEN"
+          fi
+
+      - name: Build Vercel prebuilt output
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+          else
+            npx --yes vercel@latest build --token="$VERCEL_TOKEN"
+          fi
+
+      - name: Deploy prebuilt output to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || vars.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            npx --yes vercel@latest deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
+          else
+            npx --yes vercel@latest deploy --prebuilt --yes --token="$VERCEL_TOKEN"
+          fi

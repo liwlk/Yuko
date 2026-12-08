@@ -1,0 +1,670 @@
+@layer components {
+  /* ==========================================================================
+     Subpage Hero, Pipeline Grid, Manual Control List, Glossary & Simulator Overrides
+     ========================================================================== */
+  .sub-hero {
+    padding-block: 44px 36px;
+  }
+
+  .sub-hero-title {
+    font-size: clamp(2.05rem, 4vw, 3.15rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-bottom: 16px;
+  }
+
+  .pipeline-grid {
+    display: grid;
+    gap: 20px;
+  }
+
+  @media (min-width: 720px) {
+    .pipeline-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1020px) {
+    .pipeline-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Subpage structural helpers (/extensoes/, /ciclo/, /governanca/) */
+  .fundamentos-group + .fundamentos-group {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 72%, transparent);
+  }
+
+  .fundamentos-group h3 {
+    margin: 0 0 14px;
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--md-on-surface);
+  }
+
+  .fundamentos-subcard {
+    background-color: var(--md-surface-container-lowest);
+    border: 1px solid var(--md-outline-ui);
+    border-radius: var(--shape-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .fundamentos-subcard h4 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--md-on-surface);
+  }
+
+  .fundamentos-subcard p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--md-on-surface-variant);
+  }
+
+  .subsection-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--md-on-surface);
+  }
+
+  .triage-disclaimer,
+  .commercial-note {
+    margin: 20px 0 0;
+    padding: 16px 20px;
+    border-radius: var(--shape-lg);
+    background-color: var(--md-surface-container-lowest);
+    border: 1px solid var(--md-outline-ui);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--md-on-surface-variant);
+  }
+
+  .papeis-subsection {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .papeis-subsection + .papeis-subsection {
+    margin-top: 28px;
+  }
+
+  .papeis-card h4,
+  .stack-card h4 {
+    margin: 0 0 8px;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--md-on-surface);
+  }
+
+  .stack-section {
+    margin-top: 28px;
+  }
+
+  .stack-grid {
+    margin-top: 16px;
+  }
+
+  /* Semantic Definition List Control Card (Manual v1.0) */
+  .control-table-wrap {
+    background-color: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-ui);
+    border-radius: var(--shape-xl);
+    overflow: hidden;
+    box-shadow: 0 1px 2px 0 color-mix(in srgb, var(--md-shadow-tint) 30%, transparent);
+    min-width: 0;
+  }
+
+  .control-dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    min-width: 0;
+  }
+
+  .control-dl-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
+    min-width: 0;
+    transition: background-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .control-dl-row + .control-dl-row {
+    border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 78%, transparent);
+  }
+
+  .control-dl-row:hover {
+    background-color: color-mix(in srgb, var(--md-surface-container) 55%, transparent);
+  }
+
+  .control-dl dt {
+    margin: 0;
+    padding: 16px 22px;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--md-primary);
+    background-color: color-mix(in srgb, var(--md-surface-container) 78%, transparent);
+    border-right: 1px solid color-mix(in srgb, var(--md-outline-variant) 60%, transparent);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .control-dl dd {
+    margin: 0;
+    padding: 16px 22px;
+    color: var(--md-on-surface);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    .control-dl-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .control-dl dt {
+      border-right: none;
+      padding: 14px 18px 4px;
+    }
+
+    .control-dl dd {
+      padding: 4px 18px 14px;
+    }
+  }
+
+  /* Search & filter bar (Manual Glossary) */
+  .glossary-controls {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 18px;
+    border-radius: var(--shape-xl);
+    background-color: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-ui);
+    min-width: 0;
+  }
+
+  .glossary-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--md-on-surface);
+  }
+
+  .glossary-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .search-pill {
+    flex: 1 1 240px;
+    max-width: 480px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border-radius: var(--shape-pill);
+    border: 1.5px solid var(--md-outline-ui);
+    background-color: var(--md-surface-container-lowest);
+    color: var(--md-on-surface);
+    font-size: 0.95rem;
+    transition: border-color var(--dur-fast) ease;
+  }
+
+  .search-pill:focus {
+    border-color: var(--md-primary);
+  }
+
+  .glossary-clear-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--shape-pill);
+    border: 1.5px solid var(--md-outline-ui);
+    background-color: var(--md-surface-container-low);
+    color: var(--md-on-surface);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--dur-fast) var(--ease-standard),
+                border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .glossary-clear-btn:hover {
+    background-color: var(--md-surface-container);
+    border-color: var(--md-primary);
+  }
+
+  .glossary-clear-btn:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
+  }
+
+  .glossary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .glossary-chip {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: var(--shape-pill);
+    border: 1.5px solid var(--md-outline-ui);
+    background-color: var(--md-surface-container-low);
+    color: var(--md-on-surface);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-standard),
+                color var(--dur-fast) var(--ease-standard),
+                border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .glossary-chip:hover:not([aria-pressed="true"]) {
+    background-color: var(--md-surface-container);
+    border-color: color-mix(in srgb, var(--md-primary) 50%, var(--md-outline-ui));
+  }
+
+  .glossary-chip[aria-pressed="true"] {
+    background-color: var(--md-primary);
+    color: var(--md-on-primary);
+    border-color: var(--md-primary);
+    font-weight: 700;
+  }
+
+  .glossary-chip:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
+  }
+
+  .glossary-status {
+    margin: 0 0 16px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--md-on-surface-variant);
+  }
+
+  .glossary-grid-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .glossary-empty {
+    padding: 24px;
+    border-radius: var(--shape-xl);
+    border: 1px dashed var(--md-outline-ui);
+    background-color: var(--md-surface-container-low);
+    color: var(--md-on-surface-variant);
+    font-weight: 600;
+  }
+
+  .glossary-empty[hidden] {
+    display: none;
+  }
+
+  /* ==========================================================================
+     Order Simulator Overrides (Termo v1.0, 2 Tabs, Piso <-> Teto, Local Inputs)
+     ========================================================================== */
+  .sim-solution-card {
+    border: 1.5px solid var(--md-outline-ui);
+  }
+
+  .sim-solution-card.is-selected,
+  .sim-solution-card[aria-pressed="true"] {
+    border-color: var(--md-primary);
+  }
+
+  .sim-perspective-btn {
+    min-height: 40px;
+    padding: 6px 14px;
+  }
+
+  @media (max-width: 560px) {
+    .sim-perspective-switch {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sim-perspective-btn {
+      min-height: 40px;
+      padding: 6px 10px;
+    }
+  }
+
+  .sim-tuning-strip {
+    gap: 12px;
+    padding-top: 12px;
+  }
+
+  .sim-tuning-groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 18px;
+    min-width: 0;
+  }
+
+  .sim-tuning-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sim-group-label {
+    display: block;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--md-on-surface-variant);
+  }
+
+  .sim-chip {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--md-outline-ui);
+  }
+
+  @media (max-width: 600px) {
+    .sim-chip {
+      min-height: 40px;
+      padding: 7px 13px;
+    }
+  }
+
+  /* Local Browser-Only Inputs & Non-PII Guard */
+  .sim-local-inputs {
+    display: grid;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+    min-width: 0;
+  }
+
+  .sim-inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 0;
+  }
+
+  @media (max-width: 560px) {
+    .sim-inputs-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sim-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sim-field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sim-field-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--md-on-surface-variant);
+  }
+
+  .sim-field-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-on-surface-variant);
+  }
+
+  .sim-input,
+  .sim-textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--md-outline-ui);
+    background-color: var(--md-surface-container-lowest);
+    color: var(--md-on-surface);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    transition: border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .sim-textarea {
+    resize: vertical;
+    min-height: 68px;
+  }
+
+  .sim-input:focus,
+  .sim-textarea:focus {
+    border-color: var(--md-primary);
+  }
+
+  .sim-privacy-guard {
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--md-on-surface-variant);
+  }
+
+  /* Read-Only Na Ponta Callout, Termo v1.0 Box & Dual Intake Guide */
+  .sim-client-hook,
+  .sim-commercial-box,
+  .sim-intake-guide {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background-color: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-ui);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .sim-client-hook-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--md-primary);
+  }
+
+  .sim-client-hook-text,
+  .sim-commercial-text,
+  .sim-intake-guide p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--md-on-surface-variant);
+  }
+
+  .sim-commercial-badge {
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: var(--shape-pill);
+    background-color: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .sim-triage-note {
+    padding-top: 6px;
+    border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 60%, transparent);
+  }
+
+  /* 2-Endpoint Piso <-> Teto Complexity Meter (>= 3.5:1 Contrast) */
+  .sim-complexity-meter {
+    padding: 2px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .sim-meter-rail {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    border-radius: var(--shape-pill);
+    background-color: color-mix(
+      in srgb,
+      var(--md-on-surface-variant) 58%,
+      var(--md-surface-container-highest)
+    );
+    margin-block: 4px;
+  }
+
+  .sim-wavy-track {
+    stroke: color-mix(
+      in srgb,
+      var(--md-on-surface-variant) 58%,
+      var(--md-surface-container-highest)
+    );
+  }
+
+  .sim-meter-interval {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: var(--shape-pill);
+    background-color: var(--md-primary);
+    transition: left var(--dur-med) var(--ease-standard),
+                width var(--dur-med) var(--ease-standard);
+  }
+
+  .sim-meter-endpoint {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--md-primary);
+    border: 2px solid var(--md-surface-container-lowest);
+    transform: translate(-50%, -50%);
+  }
+
+  .sim-meter-endpoint-floor {
+    left: 0;
+  }
+
+  .sim-meter-endpoint-ceiling {
+    left: 100%;
+  }
+
+  /* Inline <pre> Preview Panel, Close Button & WCAG Footer Link Target */
+  .sim-order-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .sim-order-bar-actions .btn {
+    min-height: 40px;
+    padding: 8px 13px;
+    font-size: 0.8rem;
+  }
+
+  .sim-preview-pre {
+    margin: 0;
+    padding: 12px;
+    max-width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--md-outline-ui);
+    background-color: var(--md-surface-container-low);
+    color: var(--md-on-surface);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sim-order-close {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .sim-footer-note a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 2px 4px;
+    vertical-align: middle;
+  }
+}
+
+/* ==========================================================================
+   Calm & Reduced Motion Overrides (Subpages, Glossary & Simulator)
+   ========================================================================== */
+[data-motion="calm"] .sim-meter-interval,
+[data-motion="calm"] .sim-input,
+[data-motion="calm"] .sim-textarea,
+[data-motion="calm"] .glossary-clear-btn,
+[data-motion="calm"] .glossary-chip,
+[data-motion="calm"] .control-dl-row {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim-meter-interval,
+  .sim-input,
+  .sim-textarea,
+  .glossary-clear-btn,
+  .glossary-chip,
+  .control-dl-row {
+    transition: none !important;
+  }
+}

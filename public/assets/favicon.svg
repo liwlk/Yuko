@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <style>
     :root {
-      --bg: #ffdbd0;
-      --fg: #a93714;
+      --bg: #e4e6ea;
+      --fg: #111315;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #862403;
-        --fg: #ffdbd0;
+        --bg: #2b2e33;
+        --fg: #f4f5f7;
       }
     }
     rect {
