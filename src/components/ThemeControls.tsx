@@ -27,7 +27,7 @@ export interface ThemeControlsProps {
 const ALLOWED_SEED_SET = new Set<string>(ALLOWED_SEEDS);
 const ALLOWED_MODE_SET = new Set<string>(ALLOWED_MODES);
 const ALLOWED_MOTION_SET = new Set<string>(ALLOWED_MOTIONS);
-const SERVER_SNAPSHOT = `${DEFAULT_SEED}|${DEFAULT_MODE}|${DEFAULT_MOTION}`;
+const SERVER_SNAPSHOT = '__server__';
 
 const storeListeners = new Set<() => void>();
 
@@ -86,6 +86,33 @@ function dispatchMotionChange(detail: MotionMode): void {
   window.dispatchEvent(new CustomEvent<MotionMode>('yuko:motion-change', { detail }));
 }
 
+let themeSwitchRaf = 0;
+
+function runAtomicThemeSwitch(applyChange: () => void): void {
+  if (typeof document === 'undefined') {
+    applyChange();
+    return;
+  }
+  const root = document.documentElement;
+  if (themeSwitchRaf && typeof window !== 'undefined') {
+    window.cancelAnimationFrame(themeSwitchRaf);
+    themeSwitchRaf = 0;
+  }
+  root.setAttribute('data-theme-switching', 'true');
+  applyChange();
+  void root.offsetHeight;
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    themeSwitchRaf = window.requestAnimationFrame(() => {
+      themeSwitchRaf = window.requestAnimationFrame(() => {
+        themeSwitchRaf = 0;
+        root.removeAttribute('data-theme-switching');
+      });
+    });
+  } else {
+    root.removeAttribute('data-theme-switching');
+  }
+}
+
 function readPrefsSnapshot(): string {
   if (typeof document === 'undefined') return SERVER_SNAPSHOT;
   const root = document.documentElement;
@@ -112,11 +139,9 @@ function readPrefsSnapshot(): string {
       ? isModeId(storedMode)
         ? storedMode
         : DEFAULT_MODE
-      : typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? getSystemMode()
-        : isModeId(attrMode)
-          ? attrMode
-          : DEFAULT_MODE;
+      : isModeId(attrMode)
+        ? attrMode
+        : getSystemMode();
 
   const resolvedMotion: MotionMode =
     storedMotion !== null
@@ -199,20 +224,29 @@ export default function ThemeControls({ seeds }: ThemeControlsProps) {
   const popoverId = useId();
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
+    if (typeof document === 'undefined' || prefsSnapshot === SERVER_SNAPSHOT) return;
     const root = document.documentElement;
-    if (root.getAttribute('data-seed') !== seed) {
-      root.setAttribute('data-seed', seed);
-    }
-    if (root.getAttribute('data-mode') !== mode) {
-      root.setAttribute('data-mode', mode);
-    }
-    if (root.getAttribute('data-motion') !== motionMode) {
-      root.setAttribute('data-motion', motionMode);
+    const needsSeedOrModeChange =
+      root.getAttribute('data-seed') !== seed || root.getAttribute('data-mode') !== mode;
+    const applyRootAttrs = () => {
+      if (root.getAttribute('data-seed') !== seed) {
+        root.setAttribute('data-seed', seed);
+      }
+      if (root.getAttribute('data-mode') !== mode) {
+        root.setAttribute('data-mode', mode);
+      }
+      if (root.getAttribute('data-motion') !== motionMode) {
+        root.setAttribute('data-motion', motionMode);
+      }
+    };
+    if (needsSeedOrModeChange) {
+      runAtomicThemeSwitch(applyRootAttrs);
+    } else {
+      applyRootAttrs();
     }
     syncFavicon(seed, mode);
     syncThemeMeta(seed, mode);
-  }, [seed, mode, motionMode]);
+  }, [prefsSnapshot, seed, mode, motionMode]);
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
@@ -253,27 +287,31 @@ export default function ThemeControls({ seeds }: ThemeControlsProps) {
   const handleSelectSeed = (nextSeed: SeedId, label: string) => {
     if (typeof document === 'undefined') return;
     const prev = seed;
-    document.documentElement.setAttribute('data-seed', nextSeed);
-    safeSetStorage('yuko_seed', nextSeed);
-    syncFavicon(nextSeed, mode);
-    syncThemeMeta(nextSeed, mode);
-    notifyPrefsChange();
-    if (prev !== nextSeed) {
-      dispatchToast(`Tema: ${label}`);
-    }
+    runAtomicThemeSwitch(() => {
+      document.documentElement.setAttribute('data-seed', nextSeed);
+      safeSetStorage('yuko_seed', nextSeed);
+      syncFavicon(nextSeed, mode);
+      syncThemeMeta(nextSeed, mode);
+      notifyPrefsChange();
+      if (prev !== nextSeed) {
+        dispatchToast(`Tema: ${label}`);
+      }
+    });
   };
 
   const handleSelectMode = (nextMode: ModeId) => {
     if (typeof document === 'undefined') return;
     const prev = mode;
-    document.documentElement.setAttribute('data-mode', nextMode);
-    safeSetStorage('yuko_mode', nextMode);
-    syncFavicon(seed, nextMode);
-    syncThemeMeta(seed, nextMode);
-    notifyPrefsChange();
-    if (prev !== nextMode) {
-      dispatchToast(nextMode === 'dark' ? 'Modo Escuro ativado' : 'Modo Claro ativado');
-    }
+    runAtomicThemeSwitch(() => {
+      document.documentElement.setAttribute('data-mode', nextMode);
+      safeSetStorage('yuko_mode', nextMode);
+      syncFavicon(seed, nextMode);
+      syncThemeMeta(seed, nextMode);
+      notifyPrefsChange();
+      if (prev !== nextMode) {
+        dispatchToast(nextMode === 'dark' ? 'Modo Escuro ativado' : 'Modo Claro ativado');
+      }
+    });
   };
 
   const handleSelectMotion = (nextMotion: MotionMode) => {

@@ -41,23 +41,17 @@ export default defineConfig([
   {
     files: ['**/*.astro', '*.astro'],
     rules: {
-      // TODO(M4): set to error after M2-M4 refactor (manual.astro:52-60 CONTROL_TABLE <dl> migration)
-      'astro/jsx-a11y/no-redundant-roles': 'warn',
-      // TODO(M4): set to error after M2-M4 refactor (manual.astro:60 <td role="cell"> CONTROL_TABLE <dl> migration)
-      'astro/jsx-a11y/no-interactive-element-to-noninteractive-role': 'warn',
+      'astro/jsx-a11y/no-redundant-roles': 'error',
+      'astro/jsx-a11y/no-interactive-element-to-noninteractive-role': 'error',
     },
   },
   {
     files: ['**/*.{jsx,tsx}'],
     rules: {
-      // TODO(M4): set to error after M2-M4 refactor (YukoContinuityStage.tsx:959-970 <article onClick>)
-      'jsx-a11y-x/no-noninteractive-element-interactions': 'warn',
-      // TODO(M4): set to error after M2-M4 refactor (YukoContinuityStage.tsx:959-970 <article onClick>)
-      'jsx-a11y-x/click-events-have-key-events': 'warn',
-      // TODO(M4): set to error after M2-M4 refactor (mount/DOM-sync setState across M2-M4 components)
-      'react-hooks/set-state-in-effect': 'warn',
-      // TODO(M4): set to error after M2-M4 refactor (YukoOrderSimulator.tsx:782-786 copyOrderToClipboard deps)
-      'react-hooks/exhaustive-deps': 'warn',
+      'jsx-a11y-x/no-noninteractive-element-interactions': 'error',
+      'jsx-a11y-x/click-events-have-key-events': 'error',
+      'react-hooks/set-state-in-effect': 'error',
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
 ]);

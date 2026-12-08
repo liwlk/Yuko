@@ -1,5 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { GLOSSARY_CATEGORIES, type GlossaryCategory } from '../data/pages';
+
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
 
 export type GlossaryCategoryId = 'todos' | GlossaryCategory;
 
@@ -26,9 +33,10 @@ export interface GlossaryExplorerProps {
 export default function GlossaryExplorer({ terms }: GlossaryExplorerProps) {
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<GlossaryCategoryId>('todos');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const trimmed = query.trim();
-  const normalizedQuery = trimmed.toLowerCase();
+  const normalizedQuery = normalizeSearchText(trimmed);
 
   const filteredTerms = useMemo(() => {
     return terms.filter((item) => {
@@ -36,8 +44,8 @@ export default function GlossaryExplorer({ terms }: GlossaryExplorerProps) {
       if (!matchesCategory) return false;
       if (!normalizedQuery) return true;
       return (
-        item.term.toLowerCase().includes(normalizedQuery) ||
-        item.definition.toLowerCase().includes(normalizedQuery)
+        normalizeSearchText(item.term).includes(normalizedQuery) ||
+        normalizeSearchText(item.definition).includes(normalizedQuery)
       );
     });
   }, [terms, activeCategory, normalizedQuery]);
@@ -66,6 +74,7 @@ export default function GlossaryExplorer({ terms }: GlossaryExplorerProps) {
           </label>
           <div className="glossary-search-row">
             <input
+              ref={searchInputRef}
               id="glossarySearch"
               className="search-pill"
               type="search"
@@ -81,6 +90,7 @@ export default function GlossaryExplorer({ terms }: GlossaryExplorerProps) {
                 onClick={() => {
                   setQuery('');
                   setActiveCategory('todos');
+                  searchInputRef.current?.focus();
                 }}
               >
                 ×

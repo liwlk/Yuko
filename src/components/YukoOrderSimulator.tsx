@@ -532,6 +532,7 @@ export default function YukoOrderSimulator({
     'resgate-sistema': null,
   });
   const copyTimerRef = useRef<number | null>(null);
+  const generateBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -1113,6 +1114,7 @@ export default function YukoOrderSimulator({
 
             <div className="sim-actions-row">
               <button
+                ref={generateBtnRef}
                 type="button"
                 className="btn btn-primary"
                 onClick={handleGenerateOrder}
@@ -1173,7 +1175,10 @@ export default function YukoOrderSimulator({
                     <button
                       type="button"
                       className="sim-order-close"
-                      onClick={() => setOrderGenerated(false)}
+                      onClick={() => {
+                        setOrderGenerated(false);
+                        generateBtnRef.current?.focus();
+                      }}
                       aria-label="Fechar resumo gerado"
                     >
                       ×

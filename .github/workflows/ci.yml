@@ -32,10 +32,14 @@ jobs:
         run: npm ci
 
       - name: Typecheck
-        run: npm run typecheck
+        run: |
+          npm run typecheck
+          npx tsc -p tests/e2e/tsconfig.json --noEmit
 
       - name: Lint
-        run: npm run lint
+        run: |
+          npx eslint --max-warnings=0 .
+          npx eslint --max-warnings=0 tests/e2e playwright.config.ts
 
       - name: Build static site
         run: npm run build

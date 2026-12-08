@@ -9,12 +9,15 @@ let listenersBound = false;
 let progressTrigger: ScrollTrigger | null = null;
 let batchTriggers: ScrollTrigger[] = [];
 let scrollFallbackHandler: (() => void) | null = null;
+let scrollReconcileHandler: (() => void) | null = null;
 let resizeRefreshHandler: (() => void) | null = null;
 let hashChangeHandler: (() => void) | null = null;
 let popStateHandler: (() => void) | null = null;
 let resizeTimer: number | null = null;
 let choreographyEpoch = 0;
+let lastObservedScrollY = 0;
 let pendingRevealTargets = new Set<HTMLElement>();
+const animatingRevealTargets = new Set<HTMLElement>();
 
 function ensureScrollTrigger(): boolean {
   if (typeof window === 'undefined') return false;
@@ -64,21 +67,65 @@ function getHashTargetElement(hashOverride?: string): HTMLElement | null {
   return id ? document.getElementById(id) : null;
 }
 
-function isHashRelatedElement(el: HTMLElement, hashTarget: HTMLElement | null): boolean {
+function isHashRelatedOrPreceding(el: HTMLElement, hashTarget: HTMLElement | null): boolean {
   if (!hashTarget) return false;
-  return el === hashTarget || hashTarget.contains(el) || el.contains(hashTarget);
+  if (el === hashTarget || hashTarget.contains(el) || el.contains(hashTarget)) {
+    return true;
+  }
+  return Boolean(el.compareDocumentPosition(hashTarget) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
+function isScrolledPastElement(el: HTMLElement, viewportHeight: number, isFastJump: boolean): boolean {
+  const rect = el.getBoundingClientRect();
+  if (rect.bottom <= 0) return true;
+  if (rect.top < viewportHeight * 0.55) return true;
+  if (isFastJump && rect.top <= viewportHeight) return true;
+  return false;
 }
 
 function clearInlineRevealStyles(targets: HTMLElement[]): void {
   if (!targets.length) return;
+  for (const el of targets) {
+    pendingRevealTargets.delete(el);
+    animatingRevealTargets.delete(el);
+  }
   try {
     gsap.killTweensOf(targets);
   } catch {
     // Safe no-op in headless/JSDOM environments
   }
-  for (const el of targets) {
-    el.style.removeProperty('opacity');
-    el.style.removeProperty('transform');
+
+  const prevTransitions = targets.map((el) => ({
+    el,
+    value: el.style.getPropertyValue('transition'),
+    priority: el.style.getPropertyPriority('transition'),
+    hasInlineReveal:
+      el.style.getPropertyValue('opacity') !== '' ||
+      el.style.getPropertyValue('transform') !== '',
+  }));
+
+  let didClear = false;
+  for (const entry of prevTransitions) {
+    if (!entry.hasInlineReveal) continue;
+    entry.el.style.setProperty('transition', 'none', 'important');
+    entry.el.style.removeProperty('opacity');
+    entry.el.style.removeProperty('transform');
+    didClear = true;
+  }
+
+  if (didClear) {
+    for (const entry of prevTransitions) {
+      if (!entry.hasInlineReveal) continue;
+      void entry.el.offsetHeight;
+    }
+    for (const entry of prevTransitions) {
+      if (!entry.hasInlineReveal) continue;
+      if (entry.value) {
+        entry.el.style.setProperty('transition', entry.value, entry.priority);
+      } else {
+        entry.el.style.removeProperty('transition');
+      }
+    }
   }
 }
 
@@ -130,6 +177,7 @@ function bindGlobalLifecycleListeners(): void {
 export function destroyChoreography(): void {
   choreographyEpoch += 1;
   pendingRevealTargets.clear();
+  animatingRevealTargets.clear();
 
   if (typeof window !== 'undefined' && resizeTimer !== null) {
     window.clearTimeout(resizeTimer);
@@ -151,6 +199,11 @@ export function destroyChoreography(): void {
   if (typeof window !== 'undefined' && scrollFallbackHandler) {
     window.removeEventListener('scroll', scrollFallbackHandler);
     scrollFallbackHandler = null;
+  }
+
+  if (typeof window !== 'undefined' && scrollReconcileHandler) {
+    window.removeEventListener('scroll', scrollReconcileHandler);
+    scrollReconcileHandler = null;
   }
 
   if (typeof window !== 'undefined' && resizeRefreshHandler) {
@@ -185,6 +238,7 @@ export function initChoreography(): void {
   const epochAtInit = choreographyEpoch;
   const simplifyMotion = shouldSimplifyMotion();
   const stReady = simplifyMotion ? false : ensureScrollTrigger();
+  lastObservedScrollY = window.scrollY;
 
   updateScrollProgress();
 
@@ -213,43 +267,105 @@ export function initChoreography(): void {
     attachScrollFallback();
   }
 
+  const reconcileScrolledPastTargets = (isFastJump: boolean) => {
+    if (epochAtInit !== choreographyEpoch) return;
+    if (pendingRevealTargets.size === 0 && animatingRevealTargets.size === 0) return;
+
+    const vh = window.innerHeight;
+    const hashTarget = getHashTargetElement();
+    const toCompleteImmediately: HTMLElement[] = [];
+
+    for (const el of pendingRevealTargets) {
+      if (!el.isConnected) {
+        pendingRevealTargets.delete(el);
+        continue;
+      }
+      if (isScrolledPastElement(el, vh, isFastJump) || isHashRelatedOrPreceding(el, hashTarget)) {
+        toCompleteImmediately.push(el);
+      }
+    }
+
+    for (const el of animatingRevealTargets) {
+      if (!el.isConnected) {
+        animatingRevealTargets.delete(el);
+        continue;
+      }
+      if (isScrolledPastElement(el, vh, isFastJump) || isHashRelatedOrPreceding(el, hashTarget)) {
+        toCompleteImmediately.push(el);
+      }
+    }
+
+    if (toCompleteImmediately.length > 0) {
+      clearInlineRevealStyles(toCompleteImmediately);
+    }
+  };
+
   const revealPendingInFoldAndRefresh = (immediate = false) => {
     if (epochAtInit !== choreographyEpoch) return;
     updateScrollProgress();
 
+    if (immediate) {
+      reconcileScrolledPastTargets(true);
+    }
+
     if (pendingRevealTargets.size > 0) {
-      const threshold = window.innerHeight * 0.92;
+      const vh = window.innerHeight;
+      const threshold = vh * 0.92;
       const hashTarget = getHashTargetElement();
-      const nowVisible: HTMLElement[] = [];
+      const nowImmediate: HTMLElement[] = [];
+      const nowAnimate: HTMLElement[] = [];
 
       for (const el of pendingRevealTargets) {
         if (!el.isConnected) {
           pendingRevealTargets.delete(el);
           continue;
         }
-        if (el.getBoundingClientRect().top <= threshold || isHashRelatedElement(el, hashTarget)) {
+        const rect = el.getBoundingClientRect();
+        const isInOrPrecedingTarget =
+          rect.top <= threshold || isHashRelatedOrPreceding(el, hashTarget);
+
+        if (shouldSimplifyMotion()) {
           pendingRevealTargets.delete(el);
-          nowVisible.push(el);
+          nowImmediate.push(el);
+        } else if (isInOrPrecedingTarget) {
+          pendingRevealTargets.delete(el);
+          if (
+            immediate ||
+            isScrolledPastElement(el, vh, false) ||
+            isHashRelatedOrPreceding(el, hashTarget)
+          ) {
+            nowImmediate.push(el);
+          } else {
+            nowAnimate.push(el);
+          }
         }
       }
 
-      if (nowVisible.length > 0) {
-        if (immediate || shouldSimplifyMotion()) {
-          clearInlineRevealStyles(nowVisible);
-        } else {
-          try {
-            gsap.to(nowVisible, {
-              opacity: 1,
-              y: 0,
-              duration: 0.48,
-              stagger: 0.06,
-              ease: 'power2.out',
-              clearProps: 'transform,opacity',
-              overwrite: 'auto',
-            });
-          } catch {
-            clearInlineRevealStyles(nowVisible);
-          }
+      if (nowImmediate.length > 0) {
+        clearInlineRevealStyles(nowImmediate);
+      }
+
+      if (nowAnimate.length > 0) {
+        for (const el of nowAnimate) {
+          animatingRevealTargets.add(el);
+        }
+        try {
+          gsap.to(nowAnimate, {
+            opacity: 1,
+            y: 0,
+            duration: 0.48,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            overwrite: 'auto',
+            onComplete: () => {
+              for (const el of nowAnimate) {
+                animatingRevealTargets.delete(el);
+              }
+            },
+          });
+        } catch {
+          clearInlineRevealStyles(nowAnimate);
         }
       }
     }
@@ -262,6 +378,15 @@ export function initChoreography(): void {
       }
     }
   };
+
+  scrollReconcileHandler = () => {
+    const currentY = window.scrollY;
+    const delta = Math.abs(currentY - lastObservedScrollY);
+    lastObservedScrollY = currentY;
+    const isFastJump = delta > window.innerHeight * 0.4;
+    reconcileScrolledPastTargets(isFastJump);
+  };
+  window.addEventListener('scroll', scrollReconcileHandler, { passive: true });
 
   resizeRefreshHandler = () => {
     if (resizeTimer !== null) {
@@ -314,7 +439,7 @@ export function initChoreography(): void {
 
   for (const el of targets) {
     const rect = el.getBoundingClientRect();
-    if (rect.top > foldThreshold && !isHashRelatedElement(el, hashTarget)) {
+    if (rect.top > foldThreshold && !isHashRelatedOrPreceding(el, hashTarget)) {
       belowFold.push(el);
     } else {
       aboveOrInFold.push(el);
@@ -336,26 +461,57 @@ export function initChoreography(): void {
       start: 'top 92%',
       once: true,
       onEnter: (batch) => {
+        const currentHashTarget = getHashTargetElement();
+        const vh = window.innerHeight;
         const toReveal = (batch as HTMLElement[]).filter((el) => pendingRevealTargets.has(el));
         if (!toReveal.length) return;
+
+        const immediateReveal: HTMLElement[] = [];
+        const animateReveal: HTMLElement[] = [];
+
         for (const el of toReveal) {
           pendingRevealTargets.delete(el);
+          if (
+            shouldSimplifyMotion() ||
+            isScrolledPastElement(el, vh, false) ||
+            isHashRelatedOrPreceding(el, currentHashTarget)
+          ) {
+            immediateReveal.push(el);
+          } else {
+            animateReveal.push(el);
+          }
         }
-        gsap.to(toReveal, {
-          opacity: 1,
-          y: 0,
-          duration: 0.48,
-          stagger: 0.06,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          overwrite: 'auto',
-        });
+
+        if (immediateReveal.length > 0) {
+          clearInlineRevealStyles(immediateReveal);
+        }
+
+        if (animateReveal.length > 0) {
+          for (const el of animateReveal) {
+            animatingRevealTargets.add(el);
+          }
+          gsap.to(animateReveal, {
+            opacity: 1,
+            y: 0,
+            duration: 0.48,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            overwrite: 'auto',
+            onComplete: () => {
+              for (const el of animateReveal) {
+                animatingRevealTargets.delete(el);
+              }
+            },
+          });
+        }
       },
     });
     batchTriggers = Array.isArray(created) ? created : [];
     ScrollTrigger.refresh();
   } catch {
     pendingRevealTargets.clear();
+    animatingRevealTargets.clear();
     clearInlineRevealStyles(belowFold);
   }
 }

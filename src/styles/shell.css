@@ -27,8 +27,6 @@
     font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    transition: background-color var(--dur-med) var(--ease-standard),
-                color var(--dur-med) var(--ease-standard);
   }
 
   body::before {
@@ -235,8 +233,7 @@ main {
     border-radius: var(--shape-pill);
     box-shadow: 0 10px 30px -14px var(--md-shadow-tint),
                 inset 0 1px 0 0 color-mix(in srgb, var(--md-surface-container-lowest) 65%, transparent);
-    transition: background-color var(--dur-med) var(--ease-standard),
-                border-color var(--dur-med) var(--ease-standard),
+    transition: border-color var(--dur-med) var(--ease-standard),
                 box-shadow var(--dur-med) var(--ease-standard);
   }
 
@@ -1141,7 +1138,6 @@ main {
     border-radius: 36px;
     padding: clamp(24px, 4vw, 40px);
     margin-bottom: 28px;
-    transition: background-color var(--dur-med) var(--ease-standard);
   }
 
   .footer-monument-head {
@@ -1255,6 +1251,8 @@ main {
     transform: translateX(-50%) translateY(20px);
     background-color: var(--md-on-surface);
     color: var(--md-surface);
+    border: 1px solid color-mix(in srgb, var(--md-surface) 18%, transparent);
+    box-shadow: 0 12px 28px -10px var(--md-shadow-tint);
     width: max-content;
     max-width: calc(100vw - 32px);
     padding: 11px 18px;
@@ -1264,19 +1262,31 @@ main {
     line-height: 1.4;
     text-align: center;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
     transition: opacity var(--dur-fast) ease,
-                transform var(--dur-med) var(--ease-spring);
+                transform var(--dur-med) var(--ease-spring),
+                visibility 0s linear var(--dur-fast);
     z-index: 60;
   }
 
   .toast.show {
     opacity: 1;
+    visibility: visible;
     transform: translateX(-50%) translateY(0);
+    transition: opacity var(--dur-fast) ease,
+                transform var(--dur-med) var(--ease-spring),
+                visibility 0s linear 0s;
   }
 }
 
-/* Global Reduced Motion & Calm Shell Overrides */
+/* Atomic Theme/Mode Switching & Reduced Motion Overrides */
+:root[data-theme-switching="true"] *,
+:root[data-theme-switching="true"] *::before,
+:root[data-theme-switching="true"] *::after {
+  transition: none !important;
+}
+
 [data-motion="calm"] .scroll-progress-bar {
   transition: none !important;
   will-change: auto;

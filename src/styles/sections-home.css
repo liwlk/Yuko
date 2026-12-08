@@ -119,8 +119,7 @@
     box-shadow: 0 24px 60px -28px var(--md-shadow-tint);
     min-width: 0;
     animation: heroArtReveal 280ms var(--ease-standard) both;
-    transition: background-color var(--dur-med) var(--ease-standard),
-                border-color var(--dur-fast) var(--ease-standard);
+    transition: border-color var(--dur-fast) var(--ease-standard);
   }
 
   .hero-art-card:hover {

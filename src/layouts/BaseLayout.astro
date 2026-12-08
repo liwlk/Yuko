@@ -163,26 +163,53 @@ const structuredData = {
           }
         }
 
-        function readPrefs() {
+        function readPrefs(fallbackRoot, ignoreAttrMode) {
           let seed = 'oslo';
           let mode = getSystemMode();
           let motion = 'expressive';
+
+          const attrSeed = fallbackRoot ? fallbackRoot.getAttribute('data-seed') : null;
+          const attrMode =
+            fallbackRoot && !ignoreAttrMode ? fallbackRoot.getAttribute('data-mode') : null;
+          const attrMotion = fallbackRoot ? fallbackRoot.getAttribute('data-motion') : null;
+
+          let s;
+          let m;
+          let t;
           try {
-            const s = localStorage.getItem('yuko_seed');
-            const m = localStorage.getItem('yuko_mode');
-            const t = localStorage.getItem('yuko_motion');
-            if (s !== null) {
-              seed = ALLOWED_SEEDS.includes(s) ? s : 'oslo';
-            }
-            if (m !== null) {
-              mode = ALLOWED_MODES.includes(m) ? m : 'light';
-            }
-            if (t !== null) {
-              motion = ALLOWED_MOTIONS.includes(t) ? t : 'expressive';
-            }
+            s = localStorage.getItem('yuko_seed');
           } catch {
-            // Ignore storage access errors; keep defaults and system mode
+            s = null;
           }
+          try {
+            m = localStorage.getItem('yuko_mode');
+          } catch {
+            m = null;
+          }
+          try {
+            t = localStorage.getItem('yuko_motion');
+          } catch {
+            t = null;
+          }
+
+          if (s !== null) {
+            seed = ALLOWED_SEEDS.includes(s) ? s : 'oslo';
+          } else if (attrSeed && ALLOWED_SEEDS.includes(attrSeed)) {
+            seed = attrSeed;
+          }
+
+          if (m !== null) {
+            mode = ALLOWED_MODES.includes(m) ? m : 'light';
+          } else if (attrMode && ALLOWED_MODES.includes(attrMode)) {
+            mode = attrMode;
+          }
+
+          if (t !== null) {
+            motion = ALLOWED_MOTIONS.includes(t) ? t : 'expressive';
+          } else if (attrMotion && ALLOWED_MOTIONS.includes(attrMotion)) {
+            motion = attrMotion;
+          }
+
           return { seed, mode, motion };
         }
 
@@ -235,11 +262,11 @@ const structuredData = {
           }
         }
 
-        function applyPrefsToDocument(targetDoc) {
+        function applyPrefsToDocument(targetDoc, fallbackRoot, ignoreAttrMode) {
           const doc = targetDoc || document;
           const root = doc.documentElement;
           if (!root) return;
-          const prefs = readPrefs();
+          const prefs = readPrefs(fallbackRoot, ignoreAttrMode);
           root.setAttribute('data-seed', prefs.seed);
           root.setAttribute('data-mode', prefs.mode);
           root.setAttribute('data-motion', prefs.motion);
@@ -253,17 +280,17 @@ const structuredData = {
           window.__yukoThemeSwapReady = true;
           document.addEventListener('astro:before-swap', (ev) => {
             if (ev && ev.newDocument) {
-              applyPrefsToDocument(ev.newDocument);
+              applyPrefsToDocument(ev.newDocument, document.documentElement);
             }
           });
           document.addEventListener('astro:after-swap', () => {
-            applyPrefsToDocument(document);
+            applyPrefsToDocument(document, document.documentElement);
           });
           if (window.matchMedia) {
             const mql = window.matchMedia('(prefers-color-scheme: dark)');
             const onSystemChange = () => {
               if (!hasStoredMode()) {
-                applyPrefsToDocument(document);
+                applyPrefsToDocument(document, document.documentElement, true);
               }
             };
             if (typeof mql.addEventListener === 'function') {
