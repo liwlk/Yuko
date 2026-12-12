@@ -1,0 +1,179 @@
+name: Triagem de Demanda — Microempresa
+description: Ficha estruturada para converter a solicitação gerada no simulador (#simulador), enviada via /api/triagem ou recebida via Yuko Field em registro rastreável de triagem (Manual §8.1 e §9.2).
+title: "[Triagem] "
+labels:
+  - "triagem"
+  - "microempresa"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Guarda anti-PII e Sigilo (Manual v1.0 §13.2–13.3):**
+        > Esta issue é um registro público de rastreabilidade. **NUNCA** insira CPF, RG, CNPJ completo de pessoa física, telefones pessoais, senhas, chaves de API, dados bancários ou dados pessoais reais de clientes. Use apenas identificação operacional não sensível e dados sintéticos/anonimizados.
+        >
+        > **Triagem (Manual §8.1):** Não há aceite automático nem prazo fixo (SLA) publicado para resposta inicial. A Yuko atua em implantação gradual; eventual contrato é estritamente bilateral entre Prestador Executor e Microempresa (`Termo v1.0 §3.1–3.2`).
+
+  - type: input
+    id: order_code
+    attributes:
+      label: Código do simulador (orderCode)
+      description: Código gerado no simulador (ex. YK-PR-E1, YK-AG-C2). Deixe em branco se a demanda chegou direto via Yuko Field sem uso prévio do simulador.
+      placeholder: "YK-PR-E1"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: intake_channel
+    attributes:
+      label: Canal de entrada (Manual §8.1 · P9)
+      description: Por qual via institucional esta solicitação ingressou?
+      options:
+        - "Canais Institucionais e Gerais (Discord)"
+        - "Envio direto opcional via /api/triagem (portal #simulador)"
+        - "Yuko Field (prospecção contextual ativa)"
+        - "Indicação direta de participante da rede"
+    validations:
+      required: true
+
+  - type: input
+    id: protocol_id
+    attributes:
+      label: Protocolo /api/triagem (opcional — P9)
+      description: Informe o código retornado caso a solicitação tenha sido enviada pelo canal opcional /api/triagem do simulador (ex. YK-TRI-20261212-A1B2C3). Deixe em branco se utilizou apenas o resumo .txt/cópia local ou Yuko Field.
+      placeholder: "YK-TRI-20261212-A1B2C3"
+    validations:
+      required: false
+
+  - type: input
+    id: company_ref
+    attributes:
+      label: Identificação não sensível (Contato / Empresa)
+      description: Nome fantasia ou apelido operacional e primeiro nome/usuário do ponto de contato (sem CPF, telefone pessoal ou dados sensíveis).
+      placeholder: "Ex.: Ana · Padaria Central"
+    validations:
+      required: true
+
+  - type: input
+    id: context_meta
+    attributes:
+      label: Cidade / Ramo de atuação
+      description: Alinhado ao campo "Cidade / Ramo" do simulador.
+      placeholder: "Ex.: Campinas/SP · Alimentação"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Categoria de pedido
+      description: Selecione a categoria correspondente ao código no simulador (PR, AG, RT, CX, LG ou RG).
+      options:
+        - "PR — Site & Presença"
+        - "AG — Agenda & Pedidos"
+        - "RT — Rotina Interna"
+        - "CX — Automações"
+        - "LG — Segurança & LGPD"
+        - "RG — Resgate"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope_size
+    attributes:
+      label: Alcance do escopo
+      options:
+        - "Essencial (E)"
+        - "Completo (C)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: situation
+    attributes:
+      label: Momento do projeto
+      options:
+        - "Projeto novo"
+        - "Evoluir"
+        - "Resgatar"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: complexity_tier
+    attributes:
+      label: Complexidade indicativa (Piso ↔ Teto · sem valores em R$)
+      description: Faixa adimensional exibida pelo medidor do simulador.
+      options:
+        - "Nível 1 · Base enxuta (Piso: Enxuto → Teto: Essencial)"
+        - "Nível 2 · Moderado (Piso: Base simples → Teto: Equilibrado)"
+        - "Nível 3 · Estruturado (Piso: Moderado → Teto: Amplo)"
+        - "Nível 4 · Sob medida (Piso: Estruturado → Teto: Sob medida)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: commercial_track
+    attributes:
+      label: Enquadramento comercial previsto (Termo v1.0)
+      description: Referencial do Termo v1.0 sem fixação de valores em R$ nesta ficha.
+      options:
+        - "Assinatura Mensal (§2.2 — Mensalidade-Base)"
+        - "Assinatura Mensal (§2.2) + Termo Aditivo (§2.3)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: lgpd_scope
+    attributes:
+      label: Tratamento de dados pessoais (LGPD · Manual §13.3)
+      options:
+        - "Escopo sem coleta de dados pessoais prevista"
+        - "Trata dados pessoais (Microempresa Controladora · Desenvolvedor Operador técnico)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: brief_context
+    attributes:
+      label: Contexto operacional informado
+      description: Descreva objetivamente a necessidade da microempresa e o gargalo operacional atual, sem incluir dados reais de clientes ou segredos.
+      placeholder: "Ex.: Necessidade de organizar agendamentos de atendimento em fluxo web enxuto."
+    validations:
+      required: true
+
+  - type: textarea
+    id: simulator_txt
+    attributes:
+      label: Resumo .txt exportado do simulador (opcional)
+      description: Cole aqui o conteúdo do arquivo <codigo>-resumo-yuko.txt somente após validar que não há dados pessoais sensíveis.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: formal_registry_notes
+    attributes:
+      label: Registro formal & Composição da célula (uso na Triagem / Etapa 2 — Manual §7.2 e §9.2)
+      description: Campos a preencher durante a triagem e abertura do projeto (1 dev + 2+ pares).
+      value: |
+        - **Filtros de Viabilidade (§8.1):** Aderência/Proporcionalidade [ ] · Capacidade (1 Executor + 2+ Revisores) [ ] · Impacto Prático [ ]
+        - **Priorização (§8.1):** Criticidade Operacional: _a definir_ · Maturidade do Problema: _a definir_ · Risco Técnico: _a definir_
+        - **ID do Projeto (#ID-PROJETO):** _a atribuir após aprovação na triagem_
+        - **Desenvolvedor Executor (§7.1):** `@...`
+        - **Desenvolvedores Revisores — mínimo 2+ pares (§7.2):** `@...`, `@...`
+        - **Responsável de Suporte designado (§7.3 / §8.6):** `@...` (período combinado na homologação)
+        - **Repositório central & Critérios de Aceitação (§8.2 / §9.2):** _link após abertura da Etapa 2_
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: governance_checks
+    attributes:
+      label: Confirmações obrigatórias de conformidade e triagem
+      options:
+        - label: Confirmo que esta issue não contém CPF, senhas, chaves de API, dados bancários nem dados pessoais reais de clientes (Manual §13.2–13.3).
+          required: true
+        - label: Estou ciente de que a triagem avalia aderência, criticidade operacional e capacidade disponível, podendo recusar ou repriorizar com orientação técnica, sem prazo fixo (SLA) publicado para resposta inicial (Manual §8.1).
+          required: true
+        - label: Estou ciente de que eventual entrega exige revisão obrigatória por 2+ pares independentes (Manual §7.2), testes em staging apenas com dados sintéticos (Manual §13.3) e contrato bilateral autônomo entre Prestador Executor e Microempresa (Termo v1.0 §3.1–3.2).
+          required: true
