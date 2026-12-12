@@ -74,6 +74,48 @@
     margin-bottom: 22px;
   }
 
+  .hero .hero-actions {
+    margin-bottom: 18px;
+  }
+
+  .hero-audience-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 24px;
+    max-width: 100%;
+  }
+
+  .hero-audience-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--md-on-surface-variant);
+  }
+
+  .hero-audience-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 100%;
+  }
+
+  .hero-audience-btn {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 0.88rem;
+    background-color: var(--md-surface-container-lowest);
+    color: var(--md-on-surface);
+    border: 1.5px solid var(--md-outline);
+  }
+
+  .hero-audience-btn:hover {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    border-color: var(--md-primary);
+  }
+
   .hero-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -109,6 +151,36 @@
     display: block;
     font-size: 0.78rem;
     color: var(--md-on-surface-variant);
+  }
+
+  .hero-trust-strip {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 540px;
+  }
+
+  .hero-trust-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: var(--shape-pill);
+    background-color: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-ui);
+    color: var(--md-on-surface);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+    max-width: 100%;
+  }
+
+  .hero-trust-seal svg {
+    color: var(--md-primary);
+    flex-shrink: 0;
   }
 
   .hero-art-card {
@@ -1091,6 +1163,141 @@
     border: 1.5px solid color-mix(in srgb, var(--md-outline) 85%, var(--md-on-tertiary-container));
   }
 
+  .cta-banner .btn-tonal:hover {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    border-color: var(--md-primary);
+  }
+
+  .manual-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .manual-quick-links .btn-sm {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  .manual-governance-box {
+    margin-top: 20px;
+    padding: clamp(22px, 3vw, 32px);
+    border-radius: var(--shape-2xl);
+    background-color: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-ui);
+  }
+
+  .manual-gov-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-bottom: 20px;
+  }
+
+  .manual-gov-head .section-kicker {
+    margin-bottom: 6px;
+  }
+
+  .manual-gov-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--md-on-surface);
+  }
+
+  .manual-gov-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  @media (min-width: 680px) {
+    .manual-gov-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .manual-gov-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .manual-gov-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 18px;
+    border-radius: var(--shape-lg);
+    background-color: var(--md-surface-container-lowest);
+    border: 1px solid var(--md-outline-ui);
+    min-width: 0;
+  }
+
+  .manual-gov-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--shape-pill);
+    background-color: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .manual-gov-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--md-on-surface);
+  }
+
+  .manual-gov-card-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    color: var(--md-on-surface-variant);
+    flex: 1 1 auto;
+  }
+
+  .manual-gov-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    min-width: 40px;
+    padding: 8px 13px;
+    margin-top: 2px;
+    border-radius: var(--shape-pill);
+    border: 1px solid var(--md-outline-ui);
+    background-color: var(--md-surface-container-low);
+    color: var(--md-primary);
+    font-size: 0.81rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-standard),
+                color var(--dur-fast) var(--ease-standard),
+                border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .manual-gov-link:hover {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    border-color: var(--md-primary);
+  }
+
   /* ==========================================================================
      Dúvidas Frequentes (#duvidas / .faq-*)
      ========================================================================== */
@@ -1181,6 +1388,38 @@
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  .faq-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .faq-answer a.faq-link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    min-width: 40px;
+    padding: 8px 14px;
+    border-radius: var(--shape-pill);
+    background-color: var(--md-surface-container-low);
+    border: 1px solid var(--md-outline-ui);
+    color: var(--md-on-surface);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-standard),
+                color var(--dur-fast) var(--ease-standard),
+                border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .faq-answer a.faq-link-pill:hover {
+    background-color: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    border-color: var(--md-primary);
   }
 
   /* ==========================================================================

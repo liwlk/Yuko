@@ -33,10 +33,13 @@ export interface ColorSeed {
   swatch: string;
 }
 
+export const DEFAULT_DESCRIPTION =
+  'Sistemas sob medida para microempresas em implantação gradual: desenvolvedores independentes com revisão 2+, repositório central, LGPD e suporte combinado.';
+
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Início', href: '/' },
   { label: 'Extensões & Rede', href: '/extensoes/' },
-  { label: 'Ciclo', href: '/ciclo/' },
+  { label: 'Como funciona', href: '/ciclo/' },
   { label: 'Qualidade & LGPD', href: '/governanca/' },
   { label: 'Manual v1.0', href: '/manual/' },
 ];
@@ -53,6 +56,7 @@ export const SPLIT_SHORTCUTS: NavItem[] = [
   { label: 'Extensões & Frentes', href: '/extensoes/' },
   { label: 'Papéis & Continuidade', href: '/ciclo/#papeis' },
   { label: 'Qualidade & LGPD', href: '/governanca/' },
+  { label: 'Termo v1.0 (Modelo)', href: '/manual/#termo' },
   { label: 'Glossário Institucional', href: '/manual/#glossario' },
   { label: 'Entrar no Discord ↗', href: DISCORD_INVITE_URL, external: true },
 ];

@@ -9,18 +9,21 @@ import {
   CONTINUITY_STAGES,
   DISCORD_INVITE_URL,
   HERO_METRICS,
+  HERO_TRUST_SEALS,
   HOME_FAQ_ITEMS,
+  HOME_GOVERNANCE_LINKS,
   HOME_PILLARS,
   SPLIT_SHORTCUTS,
 } from '../data/yuko';
 ---
 
 <BaseLayout
-  title="Yuko — Parceria Assistida entre Desenvolvedores Independentes e Microempresas"
-  description="Comunidade técnica em implantação gradual que une desenvolvedores e microempresas com revisão por 2+ pares, repositório central, LGPD e continuidade assistida."
-  ogImageAlt="Símbolo e marca Yuko — Parceria assistida entre desenvolvedores independentes e microempresas"
+  title="Yuko — Software com Respaldo Coletivo para Microempresas e Desenvolvedores"
+  description="Software sob medida para microempresas sem caixa-preta: comunidade em implantação gradual com revisão de 2+ pares, repositório central, LGPD e suporte."
+  ogImageAlt="Símbolo e marca Yuko — Software com respaldo coletivo para microempresas e desenvolvedores independentes"
   activePath="/"
   footerVariant="monument"
+  faqItems={HOME_FAQ_ITEMS}
 >
   <!-- 1. Hero Section -->
   <section class="hero" aria-labelledby="heroHeading">
@@ -35,7 +38,7 @@ import {
         </h1>
 
         <p class="hero-lead">
-          Quando um desenvolvedor atua isolado, uma emergência trava o projeto e deixa a microempresa sem suporte. Na parceria assistida da Yuko, desenvolvedores independentes e microempresas trabalham com revisão por 2+ pares em repositório central, titularidade do código e continuidade sem caixa-preta.
+          Sua microempresa ganha um sistema sob medida sem ficar presa a uma única pessoa: desenvolvedores independentes constroem com código centralizado sob seu controle, conferido por 2+ profissionais e suporte combinado — comunidade em implantação gradual.
         </p>
 
         <div class="hero-actions">
@@ -49,6 +52,18 @@ import {
           <a href="/ciclo/" class="btn btn-tonal">Entender o Ciclo e Modelo</a>
         </div>
 
+        <div class="hero-audience-bar" role="group" aria-label="Atalhos por perfil">
+          <span class="hero-audience-label">Comece pelo seu perfil:</span>
+          <div class="hero-audience-links">
+            <a href="#cardMicroempresa" class="btn btn-outline hero-audience-btn">
+              Sou microempresa <span aria-hidden="true">→</span>
+            </a>
+            <a href="#cardDesenvolvedor" class="btn btn-outline hero-audience-btn">
+              Sou desenvolvedor <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
         <div class="hero-metrics" aria-label="Indicadores estruturais da Yuko">
           {HERO_METRICS.map((metric) => (
             <div class="metric-pill">
@@ -57,6 +72,27 @@ import {
             </div>
           ))}
         </div>
+
+        <ul class="hero-trust-strip" aria-label="Salvaguardas objetivas do processo">
+          {HERO_TRUST_SEALS.map((seal) => (
+            <li class="hero-trust-seal">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>{seal.label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <HeroSculpture client:load />
@@ -211,6 +247,16 @@ import {
             </summary>
             <div class="faq-answer">
               <p>{item.answer}</p>
+              {item.links && item.links.length > 0 && (
+                <div class="faq-links" aria-label="Referências relacionadas">
+                  {item.links.map((link) => (
+                    <a href={link.href} class="faq-link-pill">
+                      <span>{link.label}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </details>
         ))}
@@ -218,15 +264,20 @@ import {
     </div>
   </section>
 
-  <!-- 7. CTA Manual Institucional v1.0 & Discord -->
+  <!-- 7. CTA Manual Institucional v1.0, Governança & Discord -->
   <section id="manual" class="section" aria-labelledby="manualCtaHeading" style="padding-block:16px 24px">
     <div class="container">
       <div class="cta-banner">
         <div>
           <h2 id="manualCtaHeading">Leia o Manual v1.0 ou chegue junto no Discord</h2>
           <p>
-            Consulte as regras do Ciclo em 6 etapas, o Critério de Pronto (DoD), a LGPD e o resumo do Termo Comercial v1.0 no Manual (guia orientativo, sem caráter contratual), ou participe da convivência diária no Discord — espaço voluntário e autônomo, sem vínculo empregatício ou societário.
+            Consulte as regras do Ciclo em 6 etapas, o Critério de Pronto (DoD), a proteção de dados na LGPD e o resumo do Termo Comercial v1.0 no Manual (guia orientativo, sem caráter contratual), ou participe da convivência diária no Discord — espaço voluntário e autônomo, sem vínculo empregatício ou societário.
           </p>
+          <div class="manual-quick-links" aria-label="Acessos diretos a documentos e privacidade">
+            <a href="/manual/#termo" class="btn btn-tonal btn-sm">Resumo do Termo v1.0</a>
+            <a href="/manual/#glossario" class="btn btn-tonal btn-sm">Glossário v1.0</a>
+            <a href="/governanca/#privacidade" class="btn btn-tonal btn-sm">Privacidade &amp; LGPD</a>
+          </div>
         </div>
         <div class="hero-actions" style="margin-bottom:0">
           <a href="/manual/" class="btn btn-primary">Abrir Manual v1.0</a>
@@ -238,6 +289,28 @@ import {
           >
             Entrar no Discord ↗
           </a>
+        </div>
+      </div>
+
+      <div class="manual-governance-box" aria-labelledby="manualGovHeading">
+        <div class="manual-gov-head">
+          <div>
+            <div class="section-kicker">Governança e Transparência</div>
+            <h3 id="manualGovHeading" class="manual-gov-title">
+              Regras verificáveis antes de contratar ou contribuir
+            </h3>
+          </div>
+          <a href="/governanca/" class="btn btn-outline btn-sm">Explorar Qualidade &amp; LGPD →</a>
+        </div>
+        <div class="manual-gov-grid">
+          {HOME_GOVERNANCE_LINKS.map((item) => (
+            <article class="manual-gov-card">
+              <span class="manual-gov-badge">{item.badge}</span>
+              <h4 class="manual-gov-card-title">{item.title}</h4>
+              <p class="manual-gov-card-desc">{item.description}</p>
+              <a href={item.href} class="manual-gov-link">{item.ctaLabel}</a>
+            </article>
+          ))}
         </div>
       </div>
     </div>

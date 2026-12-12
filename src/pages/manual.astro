@@ -13,7 +13,7 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
 
 <BaseLayout
   title="Manual Institucional v1.0, Termo v1.0 & Glossário — Yuko"
-  description="Quadro de controle do Manual Institucional v1.0, ressalvas jurídicas, linhagem NYX → Expliance → Yuko, resumo do Termo v1.0 e glossário filtrável."
+  description="Acesse o Manual Institucional v1.0 da Yuko, a síntese do Termo v1.0, o quadro de controle, ressalvas jurídicas, linhagem e o glossário filtrável."
   ogImageAlt="Manual Institucional v1.0 da Yuko, resumo do Termo v1.0 e glossário pesquisável"
   activePath="/manual/"
   footerVariant="compact"
@@ -30,9 +30,10 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
         Boas-vindas à documentação de referência da Yuko: confira o quadro de controle, avisos legais, a trajetória NYX → Expliance → Yuko, a síntese do Termo v1.0 e o glossário filtrável para o dia a dia.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
-        <a href="#quadro" class="btn btn-primary">Quadro de Controle</a>
-        <a href="#origem" class="btn btn-tonal">Ressalvas, Linhagem &amp; Termo</a>
-        <a href="#glossario" class="btn btn-outline">Glossário</a>
+        <a href="#termo" class="btn btn-primary">Termo v1.0</a>
+        <a href="#glossario" class="btn btn-tonal">Glossário</a>
+        <a href="#quadro" class="btn btn-tonal">Quadro de Controle</a>
+        <a href="#origem" class="btn btn-outline">Ressalvas &amp; Linhagem</a>
       </div>
     </div>
   </section>
@@ -68,7 +69,7 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
 
       <div class="grid-2">
         {MANUAL_ORIGINS.map((card) => (
-          <article class={card.tone === 'default' ? 'm3-card' : `m3-card ${card.tone}`}>
+          <article id={card.id} class={card.tone === 'default' ? 'm3-card' : `m3-card ${card.tone}`}>
             <div>
               <h3 style="margin-bottom:8px">{card.title}</h3>
               {card.paragraphs?.map((paragraph) => (
@@ -79,6 +80,20 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
                   <strong>{entry.label}:</strong> {entry.text}
                 </p>
               ))}
+              {card.links && card.links.length > 0 && (
+                <ul class="clean-list" style="margin-top:12px">
+                  {card.links.map((link) => (
+                    <li>
+                      <span>
+                        <a href={link.href}>
+                          <strong>{link.label}</strong>
+                        </a>{' '}
+                        — {link.description}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             {card.code && <span class="card-code">{card.code}</span>}
           </article>
