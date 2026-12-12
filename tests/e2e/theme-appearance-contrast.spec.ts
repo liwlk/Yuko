@@ -691,7 +691,7 @@ test.describe('Tier 1–2 Theme, Aparência Popover, Typography & 10-Variant WCA
     await expect(calmBtn).toHaveAttribute('aria-pressed', 'true');
 
     await page.keyboard.press('Escape');
-    await page.locator('header nav').getByRole('link', { name: 'Ciclo' }).click();
+    await page.locator('header nav').getByRole('link', { name: 'Como funciona' }).click();
     await expect(page).toHaveURL(/\/ciclo\/$/);
 
     await expect(page.locator('html')).toHaveAttribute('data-seed', 'terracota');

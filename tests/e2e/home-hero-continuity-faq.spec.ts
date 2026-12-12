@@ -143,6 +143,16 @@ test.describe('Tier 1–3 Home Page: Zero SiteIntro, Hero, HeroSculpture, SplitB
     await expect(primarySimLink).toBeVisible();
     await expect(hero.locator('a[href="/ciclo/"]').first()).toBeVisible();
 
+    const microAudienceCta = hero.getByRole('link', { name: /Sou microempresa/i });
+    const devAudienceCta = hero.getByRole('link', { name: /Sou desenvolvedor/i });
+    await expect(microAudienceCta).toBeVisible();
+    await expect(devAudienceCta).toBeVisible();
+    await expect(microAudienceCta).toHaveAttribute('href', '#cardMicroempresa');
+    await expect(devAudienceCta).toHaveAttribute('href', '#cardDesenvolvedor');
+    const trustSeals = hero.locator('.hero-trust-seal');
+    expect(await trustSeals.count()).toBeGreaterThanOrEqual(3);
+    expect(await hero.innerText()).toMatch(/Desligamento assistido sem vendor lock-in/i);
+
     const toggle = hero.locator('button[aria-expanded]').first();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
@@ -649,6 +659,19 @@ test.describe('Tier 1–3 Home Page: Zero SiteIntro, Hero, HeroSculpture, SplitB
     expect(faqText).toMatch(/Yuko Field/i);
     expect(faqText).toMatch(/Canais Institucionais e Gerais/i);
     expect(faqText).not.toMatch(/R\$\s*\d/);
+
+    // ALE-114 & ALE-116: #duvidas and #manual link directly to /governanca/#..., /manual/#termo, /manual/#glossario
+    await expect(faq.locator('a[href="/manual/#termo"]').first()).toBeVisible();
+    await expect(faq.locator('a[href="/governanca/#etica"]').first()).toBeVisible();
+
+    const manualSec = page.locator('#manual');
+    await manualSec.scrollIntoViewIfNeeded();
+    await expect(manualSec.locator('a[href="/manual/#termo"]').first()).toBeVisible();
+    await expect(manualSec.locator('a[href="/manual/#glossario"]').first()).toBeVisible();
+    await expect(manualSec.locator('a[href="/governanca/#arquitetura"]').first()).toBeVisible();
+    await expect(manualSec.locator('a[href="/governanca/#seguranca"]').first()).toBeVisible();
+    await expect(manualSec.locator('a[href="/governanca/#privacidade"]').first()).toBeVisible();
+    await expect(manualSec.locator('a[href="/governanca/#etica"]').first()).toBeVisible();
 
     await assertZeroRuntimeErrors(telemetry);
   });

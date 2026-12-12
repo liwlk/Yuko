@@ -72,12 +72,43 @@ export interface ManualOriginLinhagemItem {
 }
 
 export interface ManualOriginCard {
+  id?: string;
   title: string;
   tone: CardTone;
   code?: string;
   paragraphs?: string[];
   lineage?: ManualOriginLinhagemItem[];
   links?: ManualOriginLink[];
+}
+
+export interface CycleSummaryPoint {
+  badge: string;
+  title: string;
+  description: string;
+  tone: CardTone;
+}
+
+export interface GovernanceDeepLink {
+  topic: string;
+  summary: string;
+  href: string;
+  label: string;
+}
+
+export interface ContrastItem {
+  badge: string;
+  title: string;
+  description: string;
+  tone: CardTone;
+}
+
+export interface IllustrativeDemandExample {
+  badge: string;
+  title: string;
+  scenario: string;
+  extensionsFlow: string;
+  frontsFlow: string;
+  disclaimer: string;
 }
 
 export type GlossaryTone = 'default' | 'primary' | 'secondary' | 'tertiary';
@@ -241,6 +272,36 @@ export const INTERNAL_FRONTS: FrontItem[] = [
 
 export const FRONTS = INTERNAL_FRONTS;
 
+export const EXTENSIONS_VS_FRONTS: ContrastItem[] = [
+  {
+    badge: 'portas públicas · marca',
+    title: '6 Extensões da marca Yuko',
+    description:
+      'São os pontos de contato e ferramentas visíveis para microempresas e desenvolvedores (Field, Dev, Make, Place, Work e Inline) em implantação gradual.',
+    tone: 'tonal-primary',
+  },
+  {
+    badge: 'bastidores · técnica',
+    title: '6 Frentes internas de atuação',
+    description:
+      'São as disciplinas técnicas combinadas nos bastidores de cada entrega — de organização e código sem lock-in a integridade informacional e LGPD.',
+    tone: 'default',
+  },
+];
+
+export const ILLUSTRATIVE_DEMAND_EXAMPLE: IllustrativeDemandExample = {
+  badge: 'exemplo ilustrativo · cenário fictício',
+  title: 'Exemplo ilustrativo de demanda: Agenda & Pedidos',
+  scenario:
+    'Cenário hipotético de uma oficina ou comércio local fictício que precisa organizar agendamentos de atendimento e fila simples de pedidos em um sistema web enxuto.',
+  extensionsFlow:
+    'Yuko Field escuta a rotina e valida a necessidade; Yuko Make prototipa telas fáceis de usar; Yuko Dev constrói o código modular com revisão por 2+ pares; Yuko Work mantém o combinado escrito e os prazos na ficha.',
+  frontsFlow:
+    'Organização e Execução enquadra o escopo; Tecnologia e Desenvolvimento entrega sem lock-in em nuvem; Integridade Informacional registra decisões e guia de uso; Governança e Segurança aplica controle de acesso e dados sintéticos na LGPD.',
+  disclaimer:
+    'Exemplo estritamente ilustrativo, sem vínculo com clientes reais, sem preços publicados e sem canais diretos de contato.',
+};
+
 export const DISCORD_CHANNELS: DiscordChannelItem[] = [
   {
     title: 'Canais Institucionais e Gerais',
@@ -271,6 +332,64 @@ export const DISCORD_CHANNELS: DiscordChannelItem[] = [
 /* ==========================================================================
    Ciclo de Entrega Assistida, Papéis, Rastreabilidade & Termo v1.0 (/ciclo/)
    ========================================================================== */
+
+export const CYCLE_SUMMARY_POINTS: CycleSummaryPoint[] = [
+  {
+    badge: 'ponto 01 · 6 etapas',
+    title: 'Da triagem ao suporte nomeado',
+    description:
+      'A esteira percorre 6 etapas rastreáveis: entrada e triagem, escopo escrito, construção modular, revisão por 2+ pares, testes em staging e entrega com suporte.',
+    tone: 'default',
+  },
+  {
+    badge: 'ponto 02 · quem participa',
+    title: 'Executor + 2+ Revisores + Responsável de Suporte',
+    description:
+      'Nenhuma entrega depende de uma única pessoa: quem constrói é conferido por 2+ pares independentes e há um responsável nomeado para acompanhar a estabilização.',
+    tone: 'tonal-primary',
+  },
+  {
+    badge: 'ponto 03 · termo v1.0',
+    title: 'Quando o modelo bilateral entra na conversa',
+    description:
+      'O Termo v1.0 só é alinhado após a triagem de viabilidade e a definição do escopo escrito — sem valores fixos publicados no portal e sem lock-in.',
+    tone: 'tonal-secondary',
+  },
+];
+
+export const CYCLE_GOVERNANCE_LINKS: Record<
+  'arquitetura' | 'seguranca' | 'privacidade' | 'etica',
+  GovernanceDeepLink
+> = {
+  arquitetura: {
+    topic: 'DoD & Arquitetura Simples',
+    summary:
+      'Commits semânticos vinculados à issue, linters na raiz, tecnologias maduras (Node.js/TypeScript, Python, Go, PHP moderno, PostgreSQL/MySQL/SQLite) e entrega sem lock-in em nuvem.',
+    href: '/governanca/#arquitetura',
+    label: 'Qualidade & Arquitetura (/governanca/#arquitetura)',
+  },
+  seguranca: {
+    topic: 'Segurança Técnica (§10.5)',
+    summary:
+      'Consultas parametrizadas contra SQLi, higienização contra XSS, HTTPS/TLS, hash Argon2/bcrypt, modelo .env.example sem segredos no código e auditoria automatizada de dependências.',
+    href: '/governanca/#seguranca',
+    label: 'Segurança de Código (/governanca/#seguranca)',
+  },
+  privacidade: {
+    topic: 'Privacidade & LGPD (§13.3)',
+    summary:
+      'Microempresa como Controladora e desenvolvedores como Operadores técnicos, Privacy by Design com coleta mínima e Regra de Ouro sem dados reais em desenvolvimento ou staging.',
+    href: '/governanca/#privacidade',
+    label: 'LGPD & Regra de Ouro (/governanca/#privacidade)',
+  },
+  etica: {
+    topic: 'Mediação Ética & Autonomia (§1.2 & §13.4)',
+    summary:
+      'Resolução de impasses em 3 passos (diálogo direto, mediação por pares e decisão coletiva) com participação autônoma, sem vínculo empregatício ou societário.',
+    href: '/governanca/#etica',
+    label: 'Mediação & Autonomia (/governanca/#etica)',
+  },
+};
 
 export const CYCLE_STAGES: CycleStage[] = [
   {
@@ -577,6 +696,18 @@ export const MANUAL_ORIGINS: ManualOriginCard[] = [
       'Manual de caráter orientativo e comunitário; não substitui contratos formais, estatutos sociais ou pareceres jurídicos.',
       'A participação voluntária não gera vínculo empregatício, societário ou representação legal. Relações comerciais exigem contrato bilateral autônomo.',
     ],
+    links: [
+      {
+        label: 'Quadro de Controle (#quadro)',
+        href: '#quadro',
+        description: 'ficha de versão, natureza e periodicidade de revisão do Manual v1.0.',
+      },
+      {
+        label: 'Qualidade, Segurança & LGPD (/governanca/)',
+        href: '/governanca/',
+        description: 'DoD, arquitetura sem lock-in, proteção de código e mediação ética.',
+      },
+    ],
   },
   {
     title: '2. Linhagem: NYX → Expliance → Yuko',
@@ -607,12 +738,25 @@ export const MANUAL_ORIGINS: ManualOriginCard[] = [
     ],
   },
   {
+    id: 'termo',
     title: '4. Termo v1.0 — Modelo Comercial & Titularidade',
     tone: 'tonal-secondary',
     code: 'termo v1.0 · §2–9',
     paragraphs: [
       'Minuta-padrão bilateral entre Prestador Executor e Microempresa: mensalidade paga diretamente ao Contratado cobre solução-base, manutenção corretiva contínua, atualizações leves combinadas e retaguarda; demandas sob medida seguem via Termo Aditivo.',
       'Domínios, servidores, dados e código-fonte original sob medida permanecem sob titularidade da empresa mediante quitação, bibliotecas comunitárias recebem licença gratuita permanente e o Desligamento Assistido ocorre sem multa nem vendor lock-in.',
+    ],
+    links: [
+      {
+        label: 'Modelo Comercial no Ciclo (/ciclo/#modelo-comercial)',
+        href: '/ciclo/#modelo-comercial',
+        description: 'veja como assinatura mensal, aditivos e titularidade entram após a triagem.',
+      },
+      {
+        label: 'Termos Oficiais no Glossário (#glossario)',
+        href: '#glossario',
+        description: 'consulte Assinatura Mensal, Desligamento Assistido e Chancela Coletiva.',
+      },
     ],
   },
 ];

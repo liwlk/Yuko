@@ -351,6 +351,16 @@ test.describe('Tier 1–3 Order Simulator & Client Reception (Termo v1.0)', () =
       expect(preText).toMatch(/Canais Institucionais e Gerais/i);
       expect(preText).not.toMatch(/regra\s*5d|>\s*5\s*dias|#projetos-ativos|#conhecimento-tecnico/i);
 
+      // ALE-113 / ALE-114 / ALE-116: post-generation "O que acontece agora" & single next step (Microempresa)
+      const whatNext = sim.locator('.sim-what-next');
+      await expect(whatNext).toBeVisible();
+      await expect(whatNext).toContainText(/O que acontece agora/i);
+      await expect(whatNext).toContainText(/100% local/i);
+      await expect(whatNext.locator('.sim-next-step-highlight')).toContainText(/Yuko Field/i);
+      await expect(sim.locator('a[href="/manual/#termo"]').first()).toBeVisible();
+      await expect(sim.locator('a[href="/manual/#glossario"]').first()).toBeVisible();
+      await expect(sim.locator('a[href="/governanca/#privacidade"]').first()).toBeVisible();
+
       const downloadPromise = page.waitForEvent('download');
       await sim.getByRole('button', { name: /baixar.*\.txt|download/i }).click();
       const download = await downloadPromise;
@@ -364,7 +374,7 @@ test.describe('Tier 1–3 Order Simulator & Client Reception (Termo v1.0)', () =
       const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
       expect(clipboardText.trim()).toBe(preText.trim());
 
-      // Check Desenvolvedor tab output formatting
+      // Check Desenvolvedor tab output formatting & tailored post-generation next step
       await sim.getByRole('tab', { name: /desenvolvedor/i }).click();
       await sim.getByRole('button', { name: /gerar resumo/i }).click();
       const devPre = sim.locator('pre:visible').first();
@@ -374,6 +384,7 @@ test.describe('Tier 1–3 Order Simulator & Client Reception (Termo v1.0)', () =
       expect(devPreText).not.toContain('1 + 2+ pares');
       expect(devPreText).toMatch(/5\s+dias\s+[úu]teis/i);
       expect(devPreText).toMatch(/Canais Institucionais e Gerais/i);
+      await expect(whatNext.locator('.sim-next-step-highlight')).toContainText(/Canais Institucionais e Gerais/i);
 
       await assertZeroRuntimeErrors(telemetry);
     } finally {

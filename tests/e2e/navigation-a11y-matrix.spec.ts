@@ -220,7 +220,7 @@ test.describe('Tier 2–3 Navigation, ClientRouter, Matrix A11y, Viewports, Moti
       window.localStorage.setItem('yuko_mode', 'broken');
       window.localStorage.setItem('yuko_motion', 'broken');
     });
-    await page.locator('header nav').getByRole('link', { name: 'Ciclo' }).click();
+    await page.locator('header nav').getByRole('link', { name: 'Como funciona' }).click();
     await expect(page).toHaveURL(/\/ciclo\/$/);
     await expect(page.locator('html')).toHaveAttribute('data-seed', 'oslo');
     await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
@@ -744,7 +744,7 @@ test.describe('Tier 2–3 Navigation, ClientRouter, Matrix A11y, Viewports, Moti
     // 2. Forward navigation followed by popstate goBack() x 3 -> goForward() x 2 -> goForward()
     const forwardSequence = [
       { label: 'Extensões & Rede', pattern: /\/extensoes\/$/ },
-      { label: 'Ciclo', pattern: /\/ciclo\/$/ },
+      { label: 'Como funciona', pattern: /\/ciclo\/$/ },
       { label: 'Qualidade & LGPD', pattern: /\/governanca\/$/ },
       { label: 'Manual v1.0', pattern: /\/manual\/$/ },
       { label: 'Início', pattern: /\/$/ },
@@ -770,11 +770,11 @@ test.describe('Tier 2–3 Navigation, ClientRouter, Matrix A11y, Viewports, Moti
       await waitForClientSwap(beforeCount, pattern);
     }
 
-    // 3. Leave Aparência popover open during soft navigation to Ciclo
+    // 3. Leave Aparência popover open during soft navigation to Como funciona (/ciclo/)
     const apTrigger = page.getByRole('button', { name: /apar[êe]ncia/i });
     await openExpandedTrigger(apTrigger);
     const beforePopoverNavCount = await getPageLoadCount();
-    await page.locator('header nav').getByRole('link', { name: 'Ciclo' }).click();
+    await page.locator('header nav').getByRole('link', { name: 'Como funciona' }).click();
     await waitForClientSwap(beforePopoverNavCount, /\/ciclo\/$/);
     await expect(page.getByRole('button', { name: /apar[êe]ncia/i })).toHaveAttribute(
       'aria-expanded',

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import {
   DISCORD_INVITE_URL,
   SIMULATOR_DEV_PROFILES,
+  SIMULATOR_NEXT_STEP_GUIDES,
   SIMULATOR_PERSPECTIVE_OPTIONS,
   SIMULATOR_SOLUTIONS,
   type SimulatorDevRole,
@@ -1151,9 +1152,7 @@ export default function YukoOrderSimulator({
               <div
                 className="sim-order-panel"
                 role="region"
-                aria-label={
-                  isDevPerspective ? 'Ficha de atuação gerada' : 'Resumo de solicitação gerado'
-                }
+                aria-label={SIMULATOR_NEXT_STEP_GUIDES[perspective].panelAriaLabel}
               >
                 <div className="sim-order-bar">
                   <div className="sim-order-bar-left">
@@ -1164,12 +1163,16 @@ export default function YukoOrderSimulator({
                   <div className="sim-order-bar-actions">
                     <button
                       type="button"
-                      className="btn btn-tonal"
+                      className={`btn ${SIMULATOR_NEXT_STEP_GUIDES[perspective].primaryBarAction === 'copy' ? 'btn-primary' : 'btn-tonal'}`}
                       onClick={() => void copyOrderToClipboard()}
                     >
                       {copiedRecently ? 'Copiado ✓' : 'Copiar resumo'}
                     </button>
-                    <button type="button" className="btn btn-primary" onClick={handleDownloadTxt}>
+                    <button
+                      type="button"
+                      className={`btn ${SIMULATOR_NEXT_STEP_GUIDES[perspective].primaryBarAction === 'download' ? 'btn-primary' : 'btn-tonal'}`}
+                      onClick={handleDownloadTxt}
+                    >
                       Baixar resumo (.txt)
                     </button>
                     <button
@@ -1186,34 +1189,72 @@ export default function YukoOrderSimulator({
                   </div>
                 </div>
 
+                <div className="sim-what-next">
+                  <div className="sim-what-next-head">
+                    <h4 className="sim-what-next-title">O que acontece agora</h4>
+                    <span className="sim-what-next-pill">100% local · sem envio automático</span>
+                  </div>
+
+                  <p className="sim-what-next-copy">
+                    {SIMULATOR_NEXT_STEP_GUIDES[perspective].localPrivacyNote}
+                  </p>
+                  <p className="sim-what-next-copy">
+                    Na triagem inicial (sem prazo fixo publicado), a faixa{' '}
+                    <strong>{estimate.complexityLabel}</strong> (<strong>Piso ↔ Teto</strong>, sem
+                    valores em R$) e o enquadramento <strong>{estimate.commercialBadge}</strong>{' '}
+                    orientam o alinhamento de escopo — consulte{' '}
+                    <a href="/manual/#termo">Termo v1.0</a>,{' '}
+                    <a href="/manual/#glossario">Glossário</a> e{' '}
+                    <a href="/governanca/#privacidade">Privacidade &amp; LGPD</a>.
+                  </p>
+
+                  <div className="sim-next-step-highlight">
+                    <div className="sim-next-step-body">
+                      <span className="sim-next-step-badge">
+                        {SIMULATOR_NEXT_STEP_GUIDES[perspective].nextStepBadge}
+                      </span>
+                      <strong className="sim-next-step-title">
+                        {SIMULATOR_NEXT_STEP_GUIDES[perspective].nextStepTitle}
+                      </strong>
+                      <p className="sim-next-step-desc">
+                        {SIMULATOR_NEXT_STEP_GUIDES[perspective].nextStepDetail}
+                      </p>
+                    </div>
+                    <a
+                      href={DISCORD_INVITE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-tonal sim-next-step-cta"
+                    >
+                      {SIMULATOR_NEXT_STEP_GUIDES[perspective].discordCtaLabel}
+                    </a>
+                  </div>
+                </div>
+
                 <pre className="sim-preview-pre">{orderSummaryText}</pre>
               </div>
             )}
 
             <div className="sim-intake-guide">
               <p>
-                <strong>Via Discord (3 passos):</strong> 1. Gere e confira o resumo → 2. Copie ou
-                baixe o .txt → 3. Entre no Discord (funciona no navegador), apresente-se de forma
-                breve em <strong>Canais Institucionais e Gerais</strong> (Recepção) e envie o resumo
-                detalhado (.txt) apenas no canal dedicado ao projeto após a triagem.
-              </p>
-              <p>
-                <strong>Sem conta no Discord (§8.1):</strong> demandas também chegam via{' '}
-                <strong>Yuko Field</strong> ou indicação de participante da rede — baixe o .txt ou
-                copie o resumo para compartilhar. Canais diretos extras seguem em implantação gradual
-                (§1.3).
+                <strong>Como encaminhar:</strong> via{' '}
+                <strong>Canais Institucionais e Gerais</strong> no Discord (envie o .txt apenas no
+                canal dedicado após triagem) ou, sem Discord, por <strong>Yuko Field</strong> /
+                indicação (canais extras em implantação gradual).
               </p>
               <p className="sim-triage-note">
-                <strong>Triagem (§8.1):</strong> analisamos aderência, criticidade operacional,
-                capacidade e risco técnico. Pedidos fora de capacidade podem ser recusados ou
-                repriorizados com orientação técnica; não há prazo fixo (SLA) publicado para resposta
-                inicial.
+                <strong>Triagem &amp; guarda anti-PII (§8.1):</strong> avaliamos aderência,
+                criticidade e capacidade, sem prazo fixo publicado. Não inclua dados pessoais reais
+                — veja <a href="/governanca/#privacidade">Privacidade &amp; LGPD</a>.
               </p>
             </div>
 
             <p className="sim-footer-note">
               Estimativa orientativa sem valores em R$ (combinado bilateral direto entre Prestador
-              Executor e Microempresa) · <a href="/manual/">Manual v1.0 ↗</a>
+              Executor e Microempresa) · <a href="/manual/#termo">Termo v1.0</a> ·{' '}
+              <a href="/manual/#glossario">Glossário</a> ·{' '}
+              <a href="/governanca/#privacidade">Privacidade &amp; LGPD</a> ·{' '}
+              <a href="/manual/">Manual v1.0 ↗</a>
             </p>
           </section>
         </div>

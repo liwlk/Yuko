@@ -4,8 +4,10 @@ import { DISCORD_INVITE_URL } from '../data/core';
 import {
   COMMERCIAL_TERM_HIGHLIGHTS,
   CONTINUITY_RULES,
+  CYCLE_GOVERNANCE_LINKS,
   CYCLE_ROLES,
   CYCLE_STAGES,
+  CYCLE_SUMMARY_POINTS,
   REGISTRY_COL_A,
   REGISTRY_COL_B,
   TRIAGE_PRIORITIZATION,
@@ -14,8 +16,8 @@ import {
 ---
 
 <BaseLayout
-  title="Ciclo de Entrega Assistida em 6 Etapas, Papéis & Termo v1.0 — Yuko"
-  description="Esteira em 6 etapas sem caixa-preta: triagem por criticidade, revisão por 2+ pares, regra de 5 dias úteis e modelo comercial do Termo v1.0."
+  title="Ciclo em 6 Etapas, Papéis, Triagem & Termo v1.0 — Yuko"
+  description="Como funciona o ciclo da Yuko em 6 etapas: triagem por criticidade, Executor + 2+ Revisores + Suporte, inércia após 5 dias úteis e Termo v1.0."
   ogImageAlt="As 6 etapas do Ciclo de Entrega Assistida, papéis, continuidade e modelo comercial da Yuko"
   activePath="/ciclo/"
   footerVariant="compact"
@@ -36,6 +38,21 @@ import {
         <a href="#triagem" class="btn btn-tonal">Triagem &amp; Criticidade</a>
         <a href="#papeis" class="btn btn-tonal">Papéis &amp; Continuidade</a>
         <a href="#modelo-comercial" class="btn btn-outline">Termo v1.0</a>
+      </div>
+
+      <div style="margin-top:28px">
+        <h2 class="section-title" style="font-size:clamp(1.35rem,2.4vw,1.8rem);margin-bottom:14px">Resumo em 3 pontos</h2>
+        <div class="grid-3">
+          {CYCLE_SUMMARY_POINTS.map((point) => (
+            <article class={point.tone === 'default' ? 'm3-card' : `m3-card ${point.tone}`}>
+              <span class="stage-step-badge">{point.badge}</span>
+              <div>
+                <h3 style="margin-bottom:8px">{point.title}</h3>
+                <p>{point.description}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -62,6 +79,12 @@ import {
           </article>
         ))}
       </div>
+
+      <p class="commercial-note">
+        <strong>Respaldo técnico na esteira:</strong> da etapa 03 à 06 aplicamos o Critério de Pronto (DoD) com commits semânticos, tecnologias maduras sem lock-in em nuvem e checagens contra SQLi, XSS e vulnerabilidades em dependências. Confira os detalhes em{' '}
+        <a href={CYCLE_GOVERNANCE_LINKS.arquitetura.href}>Qualidade &amp; Arquitetura</a> e{' '}
+        <a href={CYCLE_GOVERNANCE_LINKS.seguranca.href}>Segurança de Código</a>.
+      </p>
     </div>
   </section>
 
@@ -111,6 +134,12 @@ import {
 
         <p class="triage-disclaimer">
           <strong>Transparência na recusa e prazos (§8.1):</strong> pedidos fora da capacidade ou do escopo enxuto da comunidade podem ser formalmente recusados ou repriorizados com orientação técnica. Não há prazo fixo publicado para resposta inicial.
+        </p>
+
+        <p class="triage-disclaimer">
+          <strong>Triagem segura e LGPD desde a entrada:</strong> a avaliação inicial segue o princípio de Privacy by Design (coleta mínima e proibição de dados reais em desenvolvimento e staging) e rejeita dependências arriscadas. Veja{' '}
+          <a href={CYCLE_GOVERNANCE_LINKS.privacidade.href}>LGPD &amp; Regra de Ouro</a> e{' '}
+          <a href={CYCLE_GOVERNANCE_LINKS.seguranca.href}>Segurança Técnica</a>.
         </p>
       </div>
     </div>
@@ -184,6 +213,13 @@ import {
         </div>
       </div>
 
+      <p class="commercial-note">
+        <strong>Governança entre pares e mediação ética:</strong> divergências técnicas ou de continuidade seguem a{' '}
+        <a href={CYCLE_GOVERNANCE_LINKS.etica.href}>Mediação em 3 Passos e Autonomia sem Vínculo</a>, apoiadas pelos critérios de{' '}
+        <a href={CYCLE_GOVERNANCE_LINKS.arquitetura.href}>Qualidade &amp; DoD</a> e{' '}
+        <a href={CYCLE_GOVERNANCE_LINKS.seguranca.href}>Segurança de Código</a>.
+      </p>
+
       <div class="hero-actions" style="margin-top:24px;margin-bottom:0">
         <a
           href={DISCORD_INVITE_URL}
@@ -193,7 +229,8 @@ import {
         >
           Acompanhar projetos no Discord ↗
         </a>
-        <a href="/governanca/" class="btn btn-tonal">Ver qualidade &amp; segurança</a>
+        <a href="/governanca/#etica" class="btn btn-tonal">Mediação &amp; Autonomia</a>
+        <a href="/governanca/" class="btn btn-outline">Ver qualidade &amp; segurança</a>
       </div>
     </div>
   </section>
@@ -222,8 +259,17 @@ import {
       </div>
 
       <p class="commercial-note">
-        <strong>Nota de transparência comercial:</strong> valores numéricos em reais, janelas específicas de resposta pós-entrega e eventuais prazos complementares são ajustados diretamente entre as partes no contrato bilateral do projeto, preservando sempre o Desligamento Assistido sem multa punitiva e sem vendor lock-in.
+        <strong>Nota de transparência comercial e governança:</strong> valores numéricos em reais, janelas específicas de resposta pós-entrega e eventuais prazos complementares são ajustados diretamente entre as partes no contrato bilateral do projeto, preservando sempre o Desligamento Assistido sem multa punitiva e sem vendor lock-in. Consulte também{' '}
+        <a href={CYCLE_GOVERNANCE_LINKS.privacidade.href}>Privacidade &amp; LGPD (Controladora × Operadores)</a>,{' '}
+        <a href={CYCLE_GOVERNANCE_LINKS.etica.href}>Autonomia sem Vínculo</a>, a síntese do{' '}
+        <a href="/manual/#termo">Termo v1.0 no Manual</a> e o <a href="/manual/#glossario">Glossário oficial</a>.
       </p>
+
+      <div class="hero-actions" style="margin-top:20px;margin-bottom:0">
+        <a href="/manual/#termo" class="btn btn-tonal">Ler Termo v1.0 no Manual</a>
+        <a href="/manual/#glossario" class="btn btn-outline">Abrir Glossário</a>
+        <a href="/governanca/#privacidade" class="btn btn-outline">LGPD &amp; Titularidade</a>
+      </div>
     </div>
   </section>
 </BaseLayout>

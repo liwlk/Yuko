@@ -353,6 +353,22 @@ test.describe('Tier 1–2 Infrastructure, SEO, Assets & Hydration', () => {
       expect(siteNode?.name).toBe('Yuko');
       expect([SITE_ORIGIN, `${SITE_ORIGIN}/`]).toContain(siteNode?.url);
       expect(siteNode?.inLanguage).toBe('pt-BR');
+
+      const faqNode = allNodes.find((node) => node['@type'] === 'FAQPage');
+      if (route === '/') {
+        expect(faqNode, 'Home route / must emit FAQPage JSON-LD').toBeDefined();
+        const mainEntity = Array.isArray(faqNode?.mainEntity)
+          ? (faqNode.mainEntity as Array<Record<string, unknown>>)
+          : [];
+        expect(mainEntity.length).toBe(7);
+        for (const q of mainEntity) {
+          expect(q['@type']).toBe('Question');
+          expect(String(q.name ?? '').trim().length).toBeGreaterThan(5);
+          const ans = q.acceptedAnswer as Record<string, unknown> | undefined;
+          expect(ans?.['@type']).toBe('Answer');
+          expect(String(ans?.text ?? '').trim().length).toBeGreaterThan(15);
+        }
+      }
     }
 
     await assertZeroRuntimeErrors(telemetry);

@@ -4,7 +4,9 @@ import { DISCORD_INVITE_URL } from '../data/core';
 import {
   DISCORD_CHANNELS,
   EXTENSIONS_LIST,
+  EXTENSIONS_VS_FRONTS,
   IDENTITY_PILLARS,
+  ILLUSTRATIVE_DEMAND_EXAMPLE,
   INTERNAL_FRONTS,
   LINEAGE_STAGES,
   VISUAL_RULES,
@@ -17,9 +19,9 @@ const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guidelin
 ---
 
 <BaseLayout
-  title="Identidade, 6 Extensões & Rede Discord — Yuko"
-  description="Conheça os pilares Yukon, Oslo e Verona, a identidade monocromática, as 6 extensões públicas, as 6 frentes internas e o servidor Discord da Yuko."
-  ogImageAlt="Identidade Yukon, Oslo e Verona, 6 extensões públicas e rede Discord da Yuko"
+  title="6 Extensões, 6 Frentes, Identidade & Discord — Yuko"
+  description="Diferença entre as 6 extensões públicas e as 6 frentes internas da Yuko, pilares Yukon, Oslo e Verona e convite voluntário ao Discord."
+  ogImageAlt="Identidade Yukon, Oslo e Verona, 6 extensões públicas, 6 frentes internas e convite ao Discord da Yuko"
   activePath="/extensoes/"
   footerVariant="compact"
   nextHref="/ciclo/"
@@ -32,13 +34,13 @@ const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guidelin
         Identidade, Extensões &amp; <span class="accent-word">Rede</span>
       </h1>
       <p class="hero-lead">
-        Conheça os pilares da marca, a identidade visual monocromática, as 6 extensões públicas em implantação gradual, as 6 frentes internas e o servidor Discord de participação voluntária.
+        Conheça os pilares da marca, a identidade visual monocromática, a diferença entre as 6 extensões públicas em implantação gradual e as 6 frentes internas, e o convite voluntário ao servidor Discord.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
         <a href="#extensoes" class="btn btn-primary">6 Extensões</a>
         <a href="#fundamentos" class="btn btn-tonal">Fundamentos &amp; Identidade</a>
         <a href="#frentes" class="btn btn-tonal">6 Frentes</a>
-        <a href="#discord" class="btn btn-outline">Discord</a>
+        <a href="#discord" class="btn btn-outline">Convite ao Discord</a>
       </div>
     </div>
   </section>
@@ -98,12 +100,47 @@ const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guidelin
   <section id="extensoes" class="section">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Portas Públicas da Marca</div>
+        <div class="section-kicker">Portas Públicas vs. Engrenagens Internas</div>
         <h2 class="section-title">6 extensões como portas públicas da Yuko</h2>
         <p class="section-desc">
-          As 6 extensões são as portas públicas sob a marca Yuko — evoluem em implantação gradual, sem exigir equipe fixa.
+          As 6 extensões são as portas públicas e ferramentas da marca Yuko para microempresas e desenvolvedores — evoluem em implantação gradual, enquanto as 6 frentes internas organizam as disciplinas técnicas nos bastidores.
         </p>
       </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        {EXTENSIONS_VS_FRONTS.map((item) => (
+          <article class={item.tone === 'default' ? 'm3-card' : `m3-card ${item.tone}`}>
+            <span class="stage-step-badge">{item.badge}</span>
+            <div>
+              <h3 style="margin-bottom:8px">{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <article class="m3-card tonal-tertiary" style="margin-bottom:24px">
+        <span class="stage-step-badge">{ILLUSTRATIVE_DEMAND_EXAMPLE.badge}</span>
+        <div>
+          <h3 style="margin-bottom:8px">{ILLUSTRATIVE_DEMAND_EXAMPLE.title}</h3>
+          <p style="margin-bottom:10px">{ILLUSTRATIVE_DEMAND_EXAMPLE.scenario}</p>
+          <ul class="clean-list">
+            <li>
+              <span>
+                <strong>Pelas Extensões (portas públicas):</strong> {ILLUSTRATIVE_DEMAND_EXAMPLE.extensionsFlow}
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong>Pelas Frentes (bastidores técnicos):</strong> {ILLUSTRATIVE_DEMAND_EXAMPLE.frontsFlow}
+              </span>
+            </li>
+          </ul>
+          <p style="margin-top:10px;font-size:0.88rem">
+            <strong>Aviso de transparência:</strong> {ILLUSTRATIVE_DEMAND_EXAMPLE.disclaimer}
+          </p>
+        </div>
+      </article>
 
       <div class="grid-3">
         {EXTENSIONS_LIST.map((ext) => (
@@ -123,10 +160,10 @@ const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guidelin
   <section id="frentes" class="section">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Engrenagens nos Bastidores</div>
+        <div class="section-kicker">Disciplinas nos Bastidores</div>
         <h2 class="section-title">Seis frentes internas de atuação</h2>
         <p class="section-desc">
-          Se as extensões funcionam como portas de entrada da Yuko, as 6 frentes internas são as engrenagens disciplinares combinadas nos bastidores de cada projeto.
+          Diferente das extensões voltadas ao público, as 6 frentes internas são as disciplinas técnicas combinadas nos bastidores de cada projeto para sustentar qualidade, registro e LGPD.
         </p>
       </div>
 
@@ -156,18 +193,19 @@ const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guidelin
     </div>
   </section>
 
-  <!-- Comunidade & Discord -->
-  <section id="discord" class="section">
+  <!-- Convite Voluntário à Comunidade no Discord -->
+  <section id="discord" class="section" style="border-top:1px solid var(--md-outline-variant)">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Convivência Diária &amp; Autônoma</div>
-        <h2 class="section-title">Servidor Discord</h2>
+        <div class="section-kicker">Convite Voluntário à Comunidade · Sem Vínculo Contratual</div>
+        <h2 class="section-title">Convite voluntário à comunidade no Discord</h2>
         <p class="section-desc">
-          Nosso ponto de encontro no Discord reúne desenvolvedores voluntários e autônomos — sem vínculo empregatício ou societário — para trocar ideias, tirar dúvidas e tocar projetos ativos.
+          Separado da contratação bilateral de projetos (Termo v1.0), este espaço é um convite aberto e voluntário para desenvolvedores independentes e interessados trocarem conhecimento técnico e acompanharem frentes abertas sem vínculo empregatício ou societário.
         </p>
       </div>
 
       <div class="m3-card tonal-secondary">
+        <span class="stage-step-badge">convite voluntário · participação autônoma</span>
         <div class="grid-2">
           <div>
             <h3 style="margin-bottom:14px">Estrutura dos canais</h3>
@@ -197,8 +235,9 @@ const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guidelin
             rel="noopener noreferrer"
             class="btn btn-primary"
           >
-            Entrar no servidor do Discord ↗
+            Aceitar convite para o Discord ↗
           </a>
+          <a href="/ciclo/#triagem" class="btn btn-outline">Ver como funciona a triagem</a>
         </div>
       </div>
     </div>

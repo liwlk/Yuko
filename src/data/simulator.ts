@@ -224,3 +224,41 @@ export const SIMULATOR_DEV_PROFILES: Record<SimulatorDevRole, SimulatorDevProfil
       'Acompanha em produção após homologação e coordena transições via aviso na issue ou regra dos 5 dias úteis.',
   },
 };
+
+export interface SimulatorNextStepGuide {
+  panelAriaLabel: string;
+  localPrivacyNote: string;
+  nextStepBadge: string;
+  nextStepTitle: string;
+  nextStepDetail: string;
+  discordCtaLabel: string;
+  primaryBarAction: 'download' | 'copy';
+}
+
+export const SIMULATOR_NEXT_STEP_GUIDES: Record<
+  SimulatorPerspective,
+  SimulatorNextStepGuide
+> = {
+  empresa: {
+    panelAriaLabel: 'Resumo de solicitação gerado',
+    localPrivacyNote:
+      'Nenhum dado é enviado automaticamente: este resumo foi montado apenas no seu navegador, sob guarda anti-PII e proteção LGPD.',
+    nextStepBadge: 'Próximo passo principal · Microempresa',
+    nextStepTitle: 'Baixe ou copie o resumo para a triagem inicial',
+    nextStepDetail:
+      'Envie via Yuko Field / indicação ou apresente-se em Canais Institucionais e Gerais no Discord (o arquivo .txt completo segue apenas no canal dedicado após a triagem).',
+    discordCtaLabel: 'Abrir Discord (Recepção) ↗',
+    primaryBarAction: 'download',
+  },
+  desenvolvedor: {
+    panelAriaLabel: 'Ficha de atuação gerada',
+    localPrivacyNote:
+      'Nenhum dado é enviado automaticamente: esta ficha fica apenas no seu navegador, sem vínculo automático e sob guarda anti-PII.',
+    nextStepBadge: 'Próximo passo principal · Desenvolvedor',
+    nextStepTitle: 'Copie a ficha de ingresso e apresente-se no Discord',
+    nextStepDetail:
+      'Publique sua apresentação em Canais Institucionais e Gerais no Discord — atuação voluntária e autônoma, sem vínculo, com registro em issue e revisão por 2+ pares.',
+    discordCtaLabel: 'Apresentar-se no Discord ↗',
+    primaryBarAction: 'copy',
+  },
+};
