@@ -1,0 +1,109 @@
+name: Ingresso e Atuação — Desenvolvedor Independente
+description: Ficha estruturada alinhada à perspectiva Desenvolvedor do simulador para registro voluntário de atuação como Executor, Revisor (2+ pares) ou Responsável de Suporte.
+title: "[Desenvolvedor] "
+labels:
+  - "desenvolvedor"
+  - "rede"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Autonomia, Ausência de Vínculo e Guarda anti-PII (Manual v1.0 §1.2, §13.2–13.4):**
+        > A participação na comunidade Yuko é **voluntária e autônoma**, sem vínculo empregatício, societário ou responsabilidade solidária. Cada participante responde individualmente por seus atos profissionais.
+        > **NUNCA** publique CPF, endereço residencial, telefone pessoal, senhas ou chaves nesta issue.
+
+  - type: input
+    id: order_code
+    attributes:
+      label: Código do simulador (orderCode — opcional)
+      description: Código gerado na aba Desenvolvedor do simulador (ex. YK-PR-E1).
+      placeholder: "YK-PR-E1"
+    validations:
+      required: false
+
+  - type: input
+    id: participant_handle
+    attributes:
+      label: Participante (nome ou usuário no Discord)
+      description: Alinhado ao campo "Participante" da Ficha de Atuação gerada no simulador.
+      placeholder: "Ex.: @dev_exemplo"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: presentation_channel
+    attributes:
+      label: Canal de apresentação (Manual §6.2)
+      options:
+        - "Canais Institucionais e Gerais (Discord)"
+        - "Indicação de participante da rede"
+        - "Yuko Place / Repositórios coletivos"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dev_role
+    attributes:
+      label: Papel pretendido na célula (1 dev + 2+ pares · Manual §7.1–7.3)
+      description: Selecione o papel principal escolhido no simulador ou na frente de atuação.
+      options:
+        - "Executar — Desenvolvedor Executor / Lead (§7.1)"
+        - "Revisar 2+ — Desenvolvedor Revisor independente (§7.2)"
+        - "Apoiar — Responsável de Suporte pós-entrega (§7.3)"
+    validations:
+      required: true
+
+  - type: input
+    id: primary_stack
+    attributes:
+      label: Stack principal (Manual §10.4)
+      description: Linguagens, bancos relacionais ou ferramentas maduras que domina para executar ou revisar com segurança.
+      placeholder: "Ex.: TypeScript, Node.js, PostgreSQL"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: categories_interest
+    attributes:
+      label: Categorias e frentes de interesse (opcional)
+      options:
+        - label: "PR — Site & Presença"
+        - label: "AG — Agenda & Pedidos"
+        - label: "RT — Rotina Interna"
+        - label: "CX — Automações"
+        - label: "LG — Segurança & LGPD"
+        - label: "RG — Resgate de Sistema"
+
+  - type: textarea
+    id: availability_note
+    attributes:
+      label: Disponibilidade e contexto técnico
+      description: Alinhado ao campo "Disponibilidade / Interesse" do simulador (ex. janelas semanais, experiência em revisão de pares ou sustentação).
+      placeholder: "Ex.: Disponível para executar entregas enxutas ou atuar em revisão 2+ semanal."
+    validations:
+      required: true
+
+  - type: textarea
+    id: simulator_txt
+    attributes:
+      label: Resumo .txt da Ficha de Atuação (opcional)
+      description: Cole aqui o conteúdo da FICHA DE ATUAÇÃO NA REDE gerada localmente, se desejar anexar os metadados completos do simulador.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: governance_commitments
+    attributes:
+      label: Compromissos obrigatórios do Manual v1.0 (habilitação, 2+ pares, DoD e LGPD)
+      options:
+        - label: Declaro atuação voluntária e autônoma, sem vínculo empregatício, societário ou representação legal da Yuko, respondendo individualmente pelos meus atos profissionais (Manual §1.2 e §13.4).
+          required: true
+        - label: Comprometo-me com a revisão obrigatória por 2+ pares independentes (nenhuma entrega sai com 1 parecer só — Manual §7.2 e §8.4) e com a nomeação formal do Responsável de Suporte antes da conclusão (Manual §7.3 e §8.6).
+          required: true
+        - label: Comprometo-me com o DoD e Segurança (Manual §10.2–10.5) — repositório central, linter na raiz, commits semânticos (feat, fix, refactor, chore, docs) ligados à issue, consultas parametrizadas contra SQLi, escape contra XSS, HTTPS/TLS, Argon2/bcrypt, .env.example sem segredos no código e auditoria automatizada de dependências.
+          required: true
+        - label: Comprometo-me com a continuidade dupla (Manual §7.4) — aviso prévio na issue e push compulsório em afastamento programado (proibido reter código, dados ou credenciais locais), e ciência de vacância, revogação de acessos e reatribuição transitória após mais de 5 dias úteis de inércia injustificada.
+          required: true
+        - label: Comprometo-me com a guarda anti-PII e Regra de Ouro LGPD (Manual §13.2–13.3) — proibido usar dados reais de pessoas físicas em dev/staging (apenas dados sintéticos ou anonimizados) e proibido expor dados sensíveis nesta issue.
+          required: true

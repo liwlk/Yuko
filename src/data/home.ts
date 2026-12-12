@@ -71,7 +71,7 @@ export const HERO_METRICS: HeroMetric[] = [
 ];
 
 export const HERO_TRUST_SEALS: HeroTrustSeal[] = [
-  { label: 'Código e domínio da microempresa' },
+  { label: 'Código mediante quitação e domínio da empresa' },
   { label: '2+ revisores independentes' },
   { label: 'Testes com dados sintéticos (LGPD)' },
   { label: 'Desligamento assistido sem vendor lock-in' },
@@ -182,7 +182,7 @@ export const AUDIENCE_CARDS: AudienceCard[] = [
     badge: 'Microempresas Parceiras',
     title: 'Continuidade sem Caixa-Preta',
     description:
-      'Receba tecnologia simples sob sua titularidade, com Assinatura Mensal (e Termo Aditivo para módulos sob medida), sem dependência cara de fornecedor (sem lock-in) e com validação coletiva pela rede.',
+      'Receba tecnologia simples sob sua titularidade mediante quitação, com Assinatura Mensal (e Termo Aditivo para módulos sob medida), sem dependência cara de fornecedor (sem lock-in) e com validação coletiva pela rede.',
     bullets: [
       'Triagem honesta (Yuko Field — frente de escuta — ou acolhimento na rede): avaliamos viabilidade, criticidade e risco antes de iniciar',
       'Escopo enxuto e staging (ambiente de testes): validamos antes da homologação (aprovação final pela empresa); se falhar, volta ao executor',
@@ -245,7 +245,7 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
     id: 'faq-titularidade-saida',
     question: 'Quem é dono do domínio, servidor e código-fonte se a parceria terminar?',
     answer:
-      'Domínios, servidores e contas de terceiros permanecem sempre sob titularidade da microempresa. Mediante quitação regular, o código-fonte original feito sob medida pertence à empresa contratante, e bibliotecas compartilhadas da Yuko recebem licença gratuita, permanente e irrevogável para aquela solução. A rescisão ocorre sem multa punitiva com o aviso prévio combinado em contrato e inclui Desligamento Assistido (sem vendor lock-in): entrega de código compactado, esquema de banco, dados brutos, acessos, DNS e roteiro de transição.',
+      'Domínios, servidores e contas de terceiros permanecem sempre sob titularidade da microempresa. Mediante quitação regular, o código-fonte original feito sob medida pertence exclusivamente à empresa contratante (§9.1), enquanto bibliotecas e componentes comunitários adotam a licença MIT com uso gratuito, permanente e irrevogável para aquela solução (§9.2). A rescisão ocorre sem multa punitiva mediante o aviso prévio formal combinado em contrato (§8.1) e inclui Desligamento Assistido sem vendor lock-in (§8.3): entrega de código compactado, esquema de banco, dados brutos, acessos, DNS e roteiro de transição (material orientativo, não substitui assessoria jurídica, §12.1).',
     links: [
       { label: 'Titularidade e saída no Termo v1.0', href: '/manual/#termo' },
       { label: 'Arquitetura sem lock-in', href: '/governanca/#arquitetura' },
@@ -265,9 +265,9 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
     id: 'faq-triagem-prazos',
     question: 'Todo pedido enviado é aceito e existe prazo fixo de resposta na triagem?',
     answer:
-      'Não há aceite automático nem prazo fixo publicado para a primeira resposta (estamos em implantação gradual). Na triagem (§8.1), analisamos aderência à comunidade, criticidade operacional, capacidade disponível e risco técnico. Se o pedido estiver fora do escopo ou da capacidade atual, a equipe informa com transparência e oferece orientação técnica sobre caminhos possíveis.',
+      'Não há aceite automático nem SLA ou prazo fixo publicado para a primeira resposta nesta fase de implantação gradual (§1.3). Na triagem (§8.1), um pedido pode ser formalmente recusado por 4 critérios objetivos: (1) falta de aderência ao escopo enxuto ou ao Manual v1.0; (2) indisponibilidade voluntária da rede (sem Executor ou 2+ Revisores na stack); (3) criticidade operacional incompatível com a capacidade voluntária; ou (4) risco técnico elevado, dependência proprietária (lock-in) ou desconformidade com a LGPD. Em caso de recusa ou repriorização, a rede informa com transparência e oferece orientação técnica.',
     links: [
-      { label: 'Critérios de triagem', href: '/ciclo/#triagem' },
+      { label: 'Critérios de triagem e recusa', href: '/ciclo/#triagem' },
       { label: 'Glossário v1.0', href: '/manual/#glossario' },
     ],
   },
@@ -275,7 +275,7 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
     id: 'faq-entrada-sem-discord',
     question: 'Não uso Discord ou tenho dúvidas sobre privacidade no simulador: como proceder?',
     answer:
-      'O simulador roda 100% no seu navegador: nada é enviado a servidores externos, e você não deve inserir CPF, senhas ou dados pessoais de clientes. Para encaminhar o resumo (.txt ou copiado), existem dois caminhos oficiais (§8.1): apresentar-se nos Canais Institucionais e Gerais do Discord (que funciona direto no navegador) ou repassar o arquivo a quem lhe apresentou a rede via Yuko Field ou indicação de membro. Canais diretos adicionais (como e-mail ou formulário) fazem parte da evolução gradual da comunidade.',
+      'O simulador monta o resumo 100% no seu navegador sem envio automático, e você não deve inserir CPF, senhas ou dados pessoais de clientes. Após gerar o resumo local, há um canal complementar opcional via /api/triagem mediante marcação explícita de consentimento LGPD para emitir protocolo inicial (com guarda anti-PII), mantendo o fallback permanente: baixar o arquivo .txt ou copiar o texto para encaminhar via Yuko Field, indicação de participante ou nos Canais Institucionais e Gerais do Discord (§8.1).',
     links: [
       { label: 'Privacidade e LGPD', href: '/governanca/#privacidade' },
       { label: 'Canais na Rede Discord', href: '/extensoes/#discord' },
@@ -283,10 +283,11 @@ export const HOME_FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-entrada-desenvolvedores',
-    question: 'Como desenvolvedores independentes ingressam e atuam na rede?',
+    question: 'Como desenvolvedores independentes ingressam e são habilitados para revisão 2+ na rede?',
     answer:
-      'O ingresso é voluntário e gratuito pelos Canais Institucionais e Gerais do servidor da Yuko no Discord. Participantes escolhem atuar como Executor, Revisor (mínimo de 2+ pares por entrega) ou Suporte, seguindo o DoD (Critério de Pronto): repositório central sem código ou senhas locais, linter (verificador automático), commits semânticos (incluindo feat, fix, refactor, chore e docs), arquivo modelo .env.example, auditoria automatizada de dependências antes de encerrar testes e proibição de dados reais de clientes fora da produção.',
+      'O ingresso é voluntário e gratuito pelos Canais Institucionais e Gerais do servidor da Yuko no Discord (ou via envio da ficha no simulador). Participantes escolhem atuar como Executor, Revisor (mínimo de 2+ pares por entrega) ou Suporte, seguindo o DoD (Critério de Pronto §10.2–10.5): repositório central sem código ou senhas locais, linter (verificador automático), commits semânticos (incluindo feat, fix, refactor, chore e docs), arquivo modelo .env.example, auditoria automatizada de dependências antes de encerrar testes e proibição de dados reais de clientes fora da produção. Para atuar como revisor 2+, exige-se: domínio comprovado da stack, adesão ao Manual v1.0 e DoD, independência em relação ao Executor do projeto e validação técnica por pares.',
     links: [
+      { label: 'Critérios de papéis e revisão 2+', href: '/ciclo/#papeis' },
       { label: 'DoD e arquitetura', href: '/governanca/#arquitetura' },
       { label: 'Segurança de código e dependências', href: '/governanca/#seguranca' },
       { label: 'Ética e autonomia sem vínculo', href: '/governanca/#etica' },

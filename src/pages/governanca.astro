@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import GovernanceChecklist from '../components/GovernanceChecklist';
 import {
   CONFLICT_PRINCIPLE,
   DOD_ITEMS,
@@ -75,6 +76,10 @@ import {
           ))}
         </div>
       </div>
+
+      <p class="commercial-note">
+        <strong>Titularidade sob medida e licença MIT (Termo §9.1–9.2):</strong> o código-fonte original desenvolvido sob medida pertence à microempresa contratante mediante quitação, enquanto bibliotecas, modelos e componentes abertos da comunidade Yuko adotam a <strong>licença MIT</strong> (<code>LICENSE</code> na raiz do repositório), assegurando uso gratuito, permanente e sem <em>vendor lock-in</em>.
+      </p>
     </div>
   </section>
 
@@ -124,6 +129,8 @@ import {
           </article>
         ))}
       </div>
+
+      <GovernanceChecklist client:visible />
     </div>
   </section>
 

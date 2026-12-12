@@ -2,6 +2,7 @@
   "name": "yuko-web",
   "version": "2.0.0",
   "description": "Site institucional da Yuko em Astro, React, TypeScript, Tailwind CSS v4, Motion, GSAP e Lenis, seguindo o padrão Material You 3 Expressive.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.23.4",

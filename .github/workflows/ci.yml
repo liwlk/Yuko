@@ -164,3 +164,17 @@ jobs:
           else
             npx --yes vercel@latest deploy --prebuilt --yes --token="$VERCEL_TOKEN"
           fi
+
+      - name: Verify live production deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          for attempt in 1 2 3; do
+            if node scripts/verify-live.mjs --audit; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "verify-live attempt $attempt failed; retrying in 10s..." >&2
+              sleep 10
+            fi
+          done
+          exit 1
