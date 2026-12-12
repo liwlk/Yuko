@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { DISCORD_INVITE_URL } from './helpers/constants';
 import { assertZeroRuntimeErrors, attachTelemetry, gotoReady } from './helpers/telemetry';
 
 async function scrollAndHydrateSimulator(page: Page): Promise<Locator> {
@@ -565,5 +566,290 @@ test.describe('Tier 1–3 Order Simulator & Client Reception (Termo v1.0)', () =
     await expect(generateBtn).toBeFocused();
 
     await assertZeroRuntimeErrors(telemetry);
+  });
+
+  test('T3-SIM-TRIAGE-01: optional /api/triagem/ in .sim-what-next requires LGPD consent, triggers 0 network requests on summary generation, and handles 200 protocol-only & 200 forwarded with fallback intact', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      locale: 'pt-BR',
+      timezoneId: 'America/Sao_Paulo',
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+
+    try {
+      const page = await context.newPage();
+      const telemetry = await attachTelemetry(page);
+
+      const observedNetworkUrls: string[] = [];
+      page.on('request', (req) => {
+        const url = req.url();
+        if (!url.startsWith('data:') && !url.startsWith('blob:') && !url.startsWith('about:')) {
+          observedNetworkUrls.push(url);
+        }
+      });
+
+      const capturedPayloads: Array<{ method: string; body: Record<string, unknown> }> = [];
+      let nextMode: 'protocol-only' | 'forwarded' = 'protocol-only';
+
+      await page.route('**/api/triagem/', async (route) => {
+        const req = route.request();
+        const rawBody = req.postData() ?? '{}';
+        const parsedBody = JSON.parse(rawBody) as Record<string, unknown>;
+        capturedPayloads.push({ method: req.method(), body: parsedBody });
+
+        if (nextMode === 'protocol-only') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json; charset=utf-8',
+            headers: { 'Cache-Control': 'no-store' },
+            body: JSON.stringify({
+              ok: true,
+              protocolId: 'YK-TRI-20261212-PROT01',
+              mode: 'protocol-only',
+              message:
+                'Ficha validada com protocolo YK-TRI-20261212-PROT01. Nenhum encaminhamento externo automático está ativo neste ambiente.',
+            }),
+          });
+          return;
+        }
+
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json; charset=utf-8',
+          headers: { 'Cache-Control': 'no-store' },
+          body: JSON.stringify({
+            ok: true,
+            protocolId: 'YK-TRI-20261212-FWD002',
+            mode: 'forwarded',
+            message:
+              'Ficha validada e encaminhada para triagem com protocolo YK-TRI-20261212-FWD002.',
+          }),
+        });
+      });
+
+      await gotoReady(page, '/');
+      const sim = await scrollAndHydrateSimulator(page);
+
+      const textInputs = sim.locator(
+        'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])',
+      );
+      await textInputs.nth(0).fill('Ana · Padaria Central');
+      await sim.locator('textarea').first().fill('Vitrine institucional enxuta e horários.');
+
+      const netCountBeforeGenerate = observedNetworkUrls.length;
+      const extCountBeforeGenerate = telemetry.snapshotExternalRequestCount();
+
+      await sim.getByRole('button', { name: /gerar resumo para triagem/i }).click();
+
+      const whatNext = sim.locator('.sim-what-next');
+      await expect(whatNext).toBeVisible();
+      expect(
+        observedNetworkUrls.length,
+        'Initial summary generation must emit 0 network requests',
+      ).toBe(netCountBeforeGenerate);
+      expect(telemetry.snapshotExternalRequestCount()).toBe(extCountBeforeGenerate);
+      expect(capturedPayloads).toHaveLength(0);
+
+      const directTriage = whatNext.locator('.sim-direct-triage');
+      await expect(directTriage).toBeVisible();
+      await expect(directTriage).toContainText(/Envio direto opcional \(\/api\/triagem\)/i);
+
+      const consentCheckbox = directTriage.locator('input[type="checkbox"]');
+      const submitTriageBtn = directTriage.getByRole('button', {
+        name: /Enviar ficha via \/api\/triagem/i,
+      });
+      const liveRegion = directTriage.locator('[role="status"][aria-live="polite"]');
+
+      await expect(consentCheckbox).not.toBeChecked();
+      await expect(submitTriageBtn).toBeDisabled();
+
+      // Enable consent and submit -> 200 protocol-only
+      await consentCheckbox.check();
+      await expect(consentCheckbox).toBeChecked();
+      await expect(submitTriageBtn).toBeEnabled();
+
+      await submitTriageBtn.click();
+
+      await expect(liveRegion).toHaveClass(/is-success/);
+      await expect(liveRegion).toContainText('YK-TRI-20261212-PROT01');
+      await expect(liveRegion).toContainText(/protocolo validado/i);
+      await expect(liveRegion).toContainText(/Canais Institucionais e Gerais/i);
+      await expect(liveRegion).toContainText(/Yuko Field/i);
+
+      expect(capturedPayloads).toHaveLength(1);
+      expect(capturedPayloads[0]?.method).toBe('POST');
+      expect(capturedPayloads[0]?.body.profile).toBe('empresa');
+      expect(capturedPayloads[0]?.body.lgpdConsent).toBe(true);
+      expect(capturedPayloads[0]?.body.contactHint).toBe('Ana · Padaria Central');
+      expect(String(capturedPayloads[0]?.body.categoryCode ?? '')).toMatch(/^YK-/);
+      expect(String(capturedPayloads[0]?.body.summaryText ?? '')).toContain('SOLICITAÇÃO YUKO');
+
+      // Switch perspective to Desenvolvedor -> active triage state resets; test 200 forwarded
+      nextMode = 'forwarded';
+      await sim.getByRole('tab', { name: /desenvolvedor/i }).click();
+      await expect(liveRegion).not.toHaveClass(/is-success/);
+      await expect(submitTriageBtn).toBeEnabled();
+
+      await submitTriageBtn.click();
+
+      await expect(liveRegion).toHaveClass(/is-success/);
+      await expect(liveRegion).toContainText('YK-TRI-20261212-FWD002');
+      await expect(liveRegion).toContainText(/encaminhado para triagem/i);
+      await expect(liveRegion).toContainText(/sem prazo fixo publicado/i);
+
+      expect(capturedPayloads).toHaveLength(2);
+      expect(capturedPayloads[1]?.method).toBe('POST');
+      expect(capturedPayloads[1]?.body.profile).toBe('dev');
+      expect(capturedPayloads[1]?.body.lgpdConsent).toBe(true);
+      expect(String(capturedPayloads[1]?.body.summaryText ?? '')).toContain(
+        'FICHA DE ATUAÇÃO NA REDE',
+      );
+
+      // Verify permanent fallback (.txt + copy + Discord + Yuko Field) remains intact
+      const preText = (await sim.locator('pre:visible').first().textContent()) ?? '';
+      const downloadPromise = page.waitForEvent('download');
+      await sim.getByRole('button', { name: /baixar resumo \(\.txt\)/i }).click();
+      const download = await downloadPromise;
+      const downloaded = await readFile((await download.path()) as string, 'utf8');
+      expect(downloaded.trim()).toBe(preText.trim());
+
+      await sim.getByRole('button', { name: /copiar resumo/i }).click();
+      const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
+      expect(clipboardText.trim()).toBe(preText.trim());
+
+      await expect(whatNext.locator(`a[href="${DISCORD_INVITE_URL}"]`)).toBeVisible();
+      await expect(sim.locator('.sim-intake-guide')).toContainText(/Yuko Field/i);
+
+      expect(telemetry.snapshotExternalRequestCount()).toBe(extCountBeforeGenerate);
+      await assertZeroRuntimeErrors(telemetry);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('T3-SIM-TRIAGE-02: /api/triagem/ handles 400 PII_DETECTED and 502 FORWARD_FAILED with accessible aria-live feedback and preserves .txt + copy + Discord/Yuko Field fallback', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      locale: 'pt-BR',
+      timezoneId: 'America/Sao_Paulo',
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+
+    try {
+      const page = await context.newPage();
+      const telemetry = await attachTelemetry(page);
+
+      let attempt = 0;
+      await page.route('**/api/triagem/', async (route) => {
+        attempt += 1;
+        if (attempt === 1) {
+          await route.fulfill({
+            status: 400,
+            contentType: 'application/json; charset=utf-8',
+            headers: { 'Cache-Control': 'no-store' },
+            body: JSON.stringify({
+              ok: false,
+              code: 'PII_DETECTED',
+              message:
+                'Dados sensíveis ou credenciais detectados (CPF). Remova CPF, RG, cartão, senhas ou chaves de acesso antes de enviar pela triagem.',
+            }),
+          });
+          return;
+        }
+
+        await route.fulfill({
+          status: 502,
+          contentType: 'application/json; charset=utf-8',
+          headers: { 'Cache-Control': 'no-store' },
+          body: JSON.stringify({
+            ok: false,
+            code: 'FORWARD_FAILED',
+            protocolId: 'YK-TRI-20261212-ERR502',
+            message:
+              'Não foi possível encaminhar automaticamente agora (protocolo YK-TRI-20261212-ERR502).',
+          }),
+        });
+      });
+
+      await gotoReady(page, '/');
+      const sim = await scrollAndHydrateSimulator(page);
+
+      const extCountBefore = telemetry.snapshotExternalRequestCount();
+
+      await sim.getByRole('button', { name: /gerar resumo para triagem/i }).click();
+      const whatNext = sim.locator('.sim-what-next');
+      const directTriage = whatNext.locator('.sim-direct-triage');
+      const consentCheckbox = directTriage.locator('input[type="checkbox"]');
+      const submitTriageBtn = directTriage.getByRole('button', {
+        name: /Enviar ficha via \/api\/triagem/i,
+      });
+      const liveRegion = directTriage.locator('[role="status"][aria-live="polite"]');
+
+      await consentCheckbox.check();
+      await submitTriageBtn.click();
+
+      // 1. 400 PII_DETECTED feedback & fallback guidance
+      await expect(liveRegion).toHaveClass(/is-error/);
+      await expect(liveRegion).toContainText(/Envio direto não concluído \(PII_DETECTED\)/i);
+      await expect(liveRegion).toContainText(/Dados sensíveis ou credenciais detectados \(CPF\)/i);
+      await expect(liveRegion).toContainText(/Canais Institucionais e Gerais/i);
+      await expect(liveRegion).toContainText(/Yuko Field/i);
+
+      // Toggling checkbox resets previous error state cleanly
+      await consentCheckbox.uncheck();
+      await expect(submitTriageBtn).toBeDisabled();
+      await expect(liveRegion).not.toHaveClass(/is-error/);
+
+      // 2. Re-enable consent and submit -> 502 FORWARD_FAILED with protocolId preserved
+      await consentCheckbox.check();
+      await submitTriageBtn.click();
+
+      await expect(liveRegion).toHaveClass(/is-error/);
+      await expect(liveRegion).toContainText(/Envio direto não concluído \(FORWARD_FAILED\)/i);
+      await expect(liveRegion).toContainText('YK-TRI-20261212-ERR502');
+      await expect(liveRegion).toContainText(/Não foi possível encaminhar automaticamente agora/i);
+      await expect(liveRegion).toContainText(/Canais Institucionais e Gerais/i);
+      await expect(liveRegion).toContainText(/Yuko Field/i);
+
+      // 3. Fallback (.txt download, clipboard copy, Discord & Yuko Field) remains functional after errors
+      const preText = (await sim.locator('pre:visible').first().textContent()) ?? '';
+      const downloadPromise = page.waitForEvent('download');
+      await sim.getByRole('button', { name: /baixar resumo \(\.txt\)/i }).click();
+      const download = await downloadPromise;
+      const downloaded = await readFile((await download.path()) as string, 'utf8');
+      expect(downloaded.trim()).toBe(preText.trim());
+
+      await sim.getByRole('button', { name: /copiar resumo/i }).click();
+      const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
+      expect(clipboardText.trim()).toBe(preText.trim());
+
+      await expect(whatNext.locator(`a[href="${DISCORD_INVITE_URL}"]`)).toBeVisible();
+      await expect(whatNext.locator('.sim-next-step-highlight')).toContainText(/Yuko Field/i);
+
+      // Verify runtime cleanliness allowing only the 2 mocked 400/502 /api/triagem/ responses
+      expect(attempt).toBe(2);
+      expect(telemetry.snapshotExternalRequestCount()).toBe(extCountBefore);
+      expect(telemetry.pageErrors).toEqual([]);
+      expect(telemetry.localRequestFailures).toEqual([]);
+      expect(telemetry.externalRequestFailures).toEqual([]);
+      expect(telemetry.fontCdnRequests).toEqual([]);
+      expect(telemetry.cspConsoleViolations).toEqual([]);
+
+      const unexpectedHttpErrors = telemetry.httpErrors.filter(
+        (entry) =>
+          !(entry.url.includes('/api/triagem/') && (entry.status === 400 || entry.status === 502)),
+      );
+      expect(unexpectedHttpErrors).toEqual([]);
+
+      const unexpectedConsoleErrors = telemetry.consoleErrors.filter(
+        (msg) =>
+          !/Failed to load resource: the server responded with a status of (?:400|502)/i.test(msg),
+      );
+      expect(unexpectedConsoleErrors).toEqual([]);
+    } finally {
+      await context.close();
+    }
   });
 });

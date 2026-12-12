@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { DISCORD_INVITE_URL } from './helpers/constants';
-import { assertNoHorizontalOverflow } from './helpers/a11y';
+import { assertNoHorizontalOverflow, assertZeroAxeViolations } from './helpers/a11y';
 import { assertZeroRuntimeErrors, attachTelemetry, gotoReady } from './helpers/telemetry';
 
 async function scrollAndHydrateGlossary(page: Page): Promise<{
@@ -168,6 +168,12 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     await expect(triagem).toBeVisible();
     const triagemText = await triagem.innerText();
     expect(triagemText).toMatch(/Criticidade Operacional/i);
+    expect(triagemText).toMatch(/Crit[ée]rios Objetivos de Recusa na Triagem/i);
+    expect(triagemText).toMatch(/Ader[êe]ncia ao escopo e ao Manual/i);
+    expect(triagemText).toMatch(/Disponibilidade volunt[áa]ria da rede/i);
+    expect(triagemText).toMatch(/Criticidade incompat[íi]vel/i);
+    expect(triagemText).toMatch(/Risco t[ée]cnico ou LGPD/i);
+    expect(triagemText).toMatch(/n[ãa]o h[áa] SLA nem prazo fixo publicado/i);
     await expect(triagem.locator('a[href="/governanca/#privacidade"]').first()).toBeVisible();
 
     const registro = page.locator('#registro');
@@ -181,6 +187,11 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     const papeisText = await papeis.innerText();
     expect(papeisText).toMatch(/Pap[ée]is na Entrega/i);
     expect(papeisText).toMatch(/Protocolos de Continuidade/i);
+    expect(papeisText).toMatch(/Crit[ée]rios Objetivos de Entrada & Habilita[çc][ãa]o de Revisores 2\+/i);
+    expect(papeisText).toMatch(/Dom[íi]nio comprovado da stack/i);
+    expect(papeisText).toMatch(/Ades[ãa]o ao Manual v1\.0 e DoD/i);
+    expect(papeisText).toMatch(/Independ[êe]ncia em rela[çc][ãa]o ao Executor/i);
+    expect(papeisText).toMatch(/Valida[çc][ãa]o t[ée]cnica por pares/i);
     expect(papeisText).toMatch(/Executor/i);
     expect(papeisText).toMatch(/2\+\s*Revisores/i);
     expect(papeisText).toMatch(/Respons[áa]vel de Suporte/i);
@@ -215,6 +226,9 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     const arqText = await arquitetura.innerText();
     expect(arqText).toMatch(/\bchore\b/i);
     expect(arqText).toMatch(/auditoria.*depend[êe]ncia|depend[êe]ncias.*vulnerabilidades/i);
+    expect(arqText).toMatch(/licen[çc]a\s+MIT/i);
+    expect(arqText).toContain('LICENSE');
+    expect(arqText).toMatch(/mediante quita[çc][ãa]o/i);
 
     const stackCards = arquitetura.locator('article, [class*="stack"]').filter({
       has: page.locator('h3, h4, strong, dt'),
@@ -260,6 +274,7 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     expect(privText).toMatch(/Privacy by Design/i);
     expect(privText).not.toMatch(/Media[çc][ãa]o de Conflitos/i);
     expect(privText).not.toMatch(/\bzero\b/i);
+    await expect(privacidade.locator('#diagnostico-prontidao')).toBeVisible();
 
     const etica = page.locator('#etica');
     await expect(etica).toBeVisible();
@@ -271,6 +286,100 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     expect(eticaText).toMatch(/Autonomia sem V[íi]nculo/i);
 
     await assertZeroRuntimeErrors(telemetry);
+  });
+
+  test('T3-GOV-DIAG-01: GovernanceChecklist (#diagnostico-prontidao) toggles items, updates aria-live readiness, copies report, links /#simulador, triggers 0 external requests, and passes WCAG 2.2 AA', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      locale: 'pt-BR',
+      timezoneId: 'America/Sao_Paulo',
+      permissions: ['clipboard-read', 'clipboard-write'],
+    });
+
+    try {
+      const page = await context.newPage();
+      const telemetry = await attachTelemetry(page);
+      await gotoReady(page, '/governanca/');
+
+      const extBefore = telemetry.snapshotExternalRequestCount();
+
+      const diag = page.locator('#diagnostico-prontidao');
+      await diag.scrollIntoViewIfNeeded();
+      await expect(diag).toBeVisible();
+
+      const checkboxes = diag.locator('button[role="checkbox"]');
+      expect(await checkboxes.count()).toBe(8);
+
+      const scoreLive = diag.locator('.gov-diag-score-group[aria-live="polite"]');
+      const summaryLive = diag.locator('.gov-diag-summary[aria-live="polite"]');
+      const progressBar = diag.locator('[role="progressbar"]');
+
+      await expect(scoreLive).toContainText('0 de 8 itens (0%)');
+      await expect(scoreLive).toContainText(/Aten[çc][ãa]o priorit[áa]ria/i);
+      await expect(progressBar).toHaveAttribute('aria-valuenow', '0');
+      await expect(progressBar).toHaveAttribute('aria-valuemax', '8');
+
+      // Hydrate client:visible island via resilient click retry
+      await expect(async () => {
+        await checkboxes.nth(0).click();
+        await expect(checkboxes.nth(0)).toHaveAttribute('aria-checked', 'true', { timeout: 350 });
+      }).toPass({ timeout: 10_000 });
+
+      await expect(scoreLive).toContainText('1 de 8 itens (13%)');
+      await expect(progressBar).toHaveAttribute('aria-valuenow', '1');
+
+      // Toggle 2 more -> 3/8 (Base em construção)
+      await checkboxes.nth(1).click();
+      await checkboxes.nth(4).click();
+      await expect(scoreLive).toContainText('3 de 8 itens (38%)');
+      await expect(scoreLive).toContainText(/Base em constru[çc][ãa]o/i);
+      await expect(summaryLive).toContainText(/lacunas abertas/i);
+
+      // Copy diagnostic report & verify aria-live feedback + clipboard content
+      const copyBtn = diag.getByRole('button', { name: /Copiar diagn[óo]stico/i });
+      const copyFeedback = diag.locator('.gov-diag-feedback[aria-live="polite"]');
+      await copyBtn.click();
+      await expect(copyFeedback).toContainText(/Diagn[óo]stico copiado/i);
+      const clipboardText = await page.evaluate(() => navigator.clipboard.readText());
+      expect(clipboardText).toContain('Prontidão atual: 3 de 8 controles (38%)');
+      expect(clipboardText).toContain('Eixo 1 — Continuidade & Titularidade: 2/4');
+      expect(clipboardText).toContain('Eixo 2 — LGPD & Segurança: 1/4');
+      expect(clipboardText).toContain('/#simulador');
+
+      // Toggle remaining 5 items -> 8/8 (Prontidão completa)
+      for (const idx of [2, 3, 5, 6, 7]) {
+        await checkboxes.nth(idx).click();
+      }
+      await expect(scoreLive).toContainText('8 de 8 itens (100%)');
+      await expect(scoreLive).toContainText(/Prontid[ãa]o completa/i);
+      await expect(progressBar).toHaveAttribute('aria-valuenow', '8');
+      await expect(diag.locator('.gov-diag-gap-list')).toHaveCount(0);
+
+      // WCAG 2.2 AA audit on interactive GovernanceChecklist
+      await assertZeroAxeViolations(page, 'GovernanceChecklist (#diagnostico-prontidao)', {
+        include: ['#diagnostico-prontidao'],
+      });
+      await assertNoHorizontalOverflow(page, 'GovernanceChecklist desktop 1280x720');
+
+      // Clear button resets all 8 items back to 0%
+      await diag.getByRole('button', { name: /Limpar marca[çc][õo]es/i }).click();
+      await expect(scoreLive).toContainText('0 de 8 itens (0%)');
+      await expect(progressBar).toHaveAttribute('aria-valuenow', '0');
+
+      // Verify /#simulador CTA link & zero external requests
+      const simLink = diag.locator('a[href="/#simulador"]');
+      await expect(simLink).toBeVisible();
+      await expect(simLink).toContainText(/simulador/i);
+
+      expect(
+        telemetry.snapshotExternalRequestCount(),
+        'GovernanceChecklist must trigger 0 external requests',
+      ).toBe(extBefore);
+      await assertZeroRuntimeErrors(telemetry);
+    } finally {
+      await context.close();
+    }
   });
 
   test('T2-SUB-MANUAL-01: /manual/ uses semantic <dl> in #quadro (zero tables/mobile overflow) and Termo v1.0 card (#termo) with links in #origem', async ({
@@ -304,8 +413,13 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
 
     const termoCard = page.locator('#termo');
     await expect(termoCard).toBeVisible();
+    await expect(termoCard).toContainText(/licen[çc]a MIT/i);
+    await expect(termoCard).toContainText(/mediante quita[çc][ãa]o/i);
     await expect(termoCard.locator('a[href="/ciclo/#modelo-comercial"]')).toBeVisible();
     await expect(termoCard.locator('a[href="#glossario"]')).toBeVisible();
+
+    const glossarioSection = page.locator('#glossario');
+    await expect(glossarioSection).toContainText(/licen[çc]a MIT/i);
 
     await assertZeroRuntimeErrors(telemetry);
   });
