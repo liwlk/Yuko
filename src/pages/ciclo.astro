@@ -10,7 +10,9 @@ import {
   CYCLE_SUMMARY_POINTS,
   REGISTRY_COL_A,
   REGISTRY_COL_B,
+  REVIEWER_QUALIFICATION_CRITERIA,
   TRIAGE_PRIORITIZATION,
+  TRIAGE_REFUSAL_CRITERIA,
   TRIAGE_VIABILITY,
 } from '../data/pages';
 ---
@@ -132,8 +134,22 @@ import {
           </div>
         </div>
 
+        <div class="triage-refusal-block">
+          <h3 class="subsection-title" style="margin-bottom:14px">
+            Critérios Objetivos de Recusa na Triagem (§8.1)
+          </h3>
+          <div class="grid-2">
+            {TRIAGE_REFUSAL_CRITERIA.map((criterion) => (
+              <article class="fundamentos-subcard">
+                <h4>{criterion.title}</h4>
+                <p>{criterion.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
         <p class="triage-disclaimer">
-          <strong>Transparência na recusa e prazos (§8.1):</strong> pedidos fora da capacidade ou do escopo enxuto da comunidade podem ser formalmente recusados ou repriorizados com orientação técnica. Não há prazo fixo publicado para resposta inicial.
+          <strong>Transparência na recusa e ausência de SLA fixo (§1.3 &amp; §8.1):</strong> pedidos fora desses 4 critérios objetivos são formalmente recusados ou repriorizados com orientação técnica. Nesta fase de implantação gradual (§1.3), não há SLA nem prazo fixo publicado para resposta inicial.
         </p>
 
         <p class="triage-disclaimer">
@@ -213,6 +229,18 @@ import {
         </div>
       </div>
 
+      <div class="papeis-subsection">
+        <h3 class="subsection-title">Critérios Objetivos de Entrada &amp; Habilitação de Revisores 2+</h3>
+        <div class="grid-2">
+          {REVIEWER_QUALIFICATION_CRITERIA.map((criterion) => (
+            <article class="m3-card papeis-card">
+              <h4>{criterion.title}</h4>
+              <p>{criterion.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
       <p class="commercial-note">
         <strong>Governança entre pares e mediação ética:</strong> divergências técnicas ou de continuidade seguem a{' '}
         <a href={CYCLE_GOVERNANCE_LINKS.etica.href}>Mediação em 3 Passos e Autonomia sem Vínculo</a>, apoiadas pelos critérios de{' '}
@@ -259,7 +287,7 @@ import {
       </div>
 
       <p class="commercial-note">
-        <strong>Nota de transparência comercial e governança:</strong> valores numéricos em reais, janelas específicas de resposta pós-entrega e eventuais prazos complementares são ajustados diretamente entre as partes no contrato bilateral do projeto, preservando sempre o Desligamento Assistido sem multa punitiva e sem vendor lock-in. Consulte também{' '}
+        <strong>Nota de transparência comercial e governança:</strong> valores numéricos em reais, janelas específicas de resposta pós-entrega e eventuais prazos complementares são ajustados diretamente entre as partes no contrato bilateral do projeto, preservando a titularidade do código sob medida mediante quitação (§9.1), licença MIT em bibliotecas comunitárias (§9.2) e Desligamento Assistido mediante aviso prévio formal (§8.1), sem multa punitiva e sem vendor lock-in. Este material orientativo não substitui assessoria jurídica especializada (§12.1). Consulte também{' '}
         <a href={CYCLE_GOVERNANCE_LINKS.privacidade.href}>Privacidade &amp; LGPD (Controladora × Operadores)</a>,{' '}
         <a href={CYCLE_GOVERNANCE_LINKS.etica.href}>Autonomia sem Vínculo</a>, a síntese do{' '}
         <a href="/manual/#termo">Termo v1.0 no Manual</a> e o <a href="/manual/#glossario">Glossário oficial</a>.

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import {
   DISCORD_INVITE_URL,
   SIMULATOR_DEV_PROFILES,
+  SIMULATOR_DIRECT_TRIAGE_CONFIG,
   SIMULATOR_NEXT_STEP_GUIDES,
   SIMULATOR_PERSPECTIVE_OPTIONS,
   SIMULATOR_SOLUTIONS,
@@ -19,6 +20,24 @@ export interface YukoOrderSimulatorProps {
 }
 
 type ComplexityLevelNumber = 1 | 2 | 3 | 4;
+
+type TriageSubmitState =
+  | { status: 'idle' }
+  | { status: 'submitting' }
+  | {
+      status: 'success';
+      protocolId: string;
+      mode: 'forwarded' | 'protocol-only';
+      apiMessage?: string;
+      forSummary: string;
+    }
+  | {
+      status: 'error';
+      errorMessage: string;
+      errorCode?: string;
+      protocolId?: string;
+      forSummary: string;
+    };
 
 interface EstimateResult {
   daysMin: number;
@@ -294,14 +313,14 @@ function buildOrderSummaryText(params: {
     'Continuidade dupla (§7.4): (1) Afastamento programado com aviso prévio na issue e push compulsório de branches, tarefas e decisões (proibido manter código, credenciais ou dados locais); (2) Inércia por mais de 5 dias úteis sem justificativa gera vacância, revogação de acessos e reatribuição transitória.';
 
   const commercialOwnershipLine =
-    'Modelo comercial & titularidade (Termo v1.0): contrato bilateral entre Prestador Executor e Microempresa; domínios, servidores, dados e código sob medida pertencem à microempresa; correção de defeitos durante assinatura ativa (§6.1) e Desligamento Assistido sem vendor lock-in (§8.3).';
+    'Modelo comercial & titularidade (Termo v1.0): contrato bilateral entre Prestador Executor e Microempresa; domínios, servidores e dados pertencem à microempresa e o código sob medida mediante quitação (§9.1), com bibliotecas comunitárias em licença MIT (§9.2); correção de defeitos durante assinatura ativa (§6.1) e Desligamento Assistido mediante aviso prévio formal, sem vendor lock-in (§8.1, §8.3). Nota orientativa (§12.1).';
 
   const triageLine =
-    'Triagem (§8.1): analisamos aderência, criticidade operacional, capacidade e risco técnico. Pedidos fora de capacidade podem ser recusados ou repriorizados com orientação. Sem prazo fixo publicado para resposta inicial.';
+    'Triagem (§8.1): analisamos aderência ao escopo/Manual, disponibilidade voluntária da rede, criticidade incompatível e risco técnico/LGPD. Pedidos fora desses critérios podem ser recusados ou repriorizados com orientação. Sem prazo fixo publicado para resposta inicial (§1.3).';
 
   const intakeDiscordLine = `Entrada no Discord: ${solution.intakeChannel}`;
   const intakeFieldLine =
-    'Sem Discord (§8.1): também acolhemos demandas via Yuko Field ou indicação de participante da rede (copie este texto ou baixe o .txt).';
+    'Sem Discord (§8.1): também acolhemos demandas via Yuko Field, indicação de participante ou envio opcional pós-resumo em /api/triagem (copie este texto ou baixe o .txt).';
 
   const governanceLine =
     'Enquadramento institucional (§1.2–1.3): comunidade técnica em implantação gradual; participação voluntária e autônoma, sem vínculo empregatício ou societário nem responsabilidade solidária (valores em R$ são combinados diretamente entre as partes).';
@@ -518,6 +537,8 @@ export default function YukoOrderSimulator({
   const [briefNote, setBriefNote] = useState<string>('');
   const [orderGenerated, setOrderGenerated] = useState<boolean>(false);
   const [copiedRecently, setCopiedRecently] = useState<boolean>(false);
+  const [lgpdSendConsent, setLgpdSendConsent] = useState<boolean>(false);
+  const [triageState, setTriageState] = useState<TriageSubmitState>({ status: 'idle' });
 
   const perspectiveRefs = useRef<Record<SimulatorPerspective, HTMLButtonElement | null>>({
     empresa: null,
@@ -729,6 +750,7 @@ export default function YukoOrderSimulator({
 
   const handleGenerateOrder = () => {
     setOrderGenerated(true);
+    setTriageState({ status: 'idle' });
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent('yuko:toast', {
@@ -739,6 +761,91 @@ export default function YukoOrderSimulator({
       );
     }
   };
+
+  const handleDirectTriageSubmit = async () => {
+    if (!lgpdSendConsent || triageState.status === 'submitting') return;
+    const summarySnapshot = orderSummaryText;
+    const trimmedContact = contactName.trim();
+
+    setTriageState({ status: 'submitting' });
+
+    try {
+      const response = await fetch(SIMULATOR_DIRECT_TRIAGE_CONFIG.endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          profile: perspective === 'desenvolvedor' ? 'dev' : 'empresa',
+          summaryText: summarySnapshot,
+          categoryCode: orderCode,
+          lgpdConsent: true,
+          ...(trimmedContact ? { contactHint: trimmedContact } : {}),
+        }),
+      });
+
+      let parsed: {
+        ok?: boolean;
+        protocolId?: string;
+        mode?: string;
+        message?: string;
+        code?: string;
+      } | null = null;
+
+      try {
+        parsed = (await response.json()) as {
+          ok?: boolean;
+          protocolId?: string;
+          mode?: string;
+          message?: string;
+          code?: string;
+        };
+      } catch {
+        parsed = null;
+      }
+
+      if (!response.ok || !parsed?.ok || !parsed.protocolId) {
+        const apiError =
+          parsed?.message?.trim() ||
+          (response.status === 400
+            ? 'Os dados informados não passaram na validação de triagem (/api/triagem).'
+            : 'O envio direto via /api/triagem não está disponível no momento.');
+        setTriageState({
+          status: 'error',
+          errorMessage: apiError,
+          errorCode: parsed?.code,
+          protocolId: parsed?.protocolId,
+          forSummary: summarySnapshot,
+        });
+        return;
+      }
+
+      const mode: 'forwarded' | 'protocol-only' =
+        parsed.mode === 'forwarded' ? 'forwarded' : 'protocol-only';
+
+      setTriageState({
+        status: 'success',
+        protocolId: parsed.protocolId,
+        mode,
+        apiMessage: parsed.message?.trim() || undefined,
+        forSummary: summarySnapshot,
+      });
+    } catch {
+      setTriageState({
+        status: 'error',
+        errorMessage:
+          'Não foi possível conectar ao canal /api/triagem devido a uma falha de rede ou indisponibilidade temporária.',
+        forSummary: summarySnapshot,
+      });
+    }
+  };
+
+  const activeTriageState: TriageSubmitState =
+    triageState.status === 'idle' || triageState.status === 'submitting'
+      ? triageState
+      : triageState.forSummary === orderSummaryText
+        ? triageState
+        : { status: 'idle' };
 
   const networkSignalValue =
     perspective === 'desenvolvedor'
@@ -753,6 +860,7 @@ export default function YukoOrderSimulator({
   const nameInputId = `sim-name-${uid}`;
   const metaInputId = `sim-meta-${uid}`;
   const noteInputId = `sim-note-${uid}`;
+  const consentCheckboxId = `sim-triage-consent-${uid}`;
 
   const isDevPerspective = perspective === 'desenvolvedor';
 
@@ -1107,9 +1215,11 @@ export default function YukoOrderSimulator({
               <span className="sim-commercial-badge">{estimate.commercialBadge}</span>
               <p className="sim-commercial-text">{estimate.commercialNote}</p>
               <p className="sim-commercial-text">
-                Titularidade &amp; saída: domínios, dados e código sob medida pertencem à
-                microempresa; correção de defeitos durante assinatura ativa (§6.1) e Desligamento
-                Assistido sem vendor lock-in (§8.3).
+                Titularidade &amp; saída: domínios e dados permanecem com a empresa, e o código
+                sob medida passa à sua titularidade mediante quitação (§9.1); bibliotecas
+                comunitárias adotam licença MIT (§9.2); correção de defeitos durante assinatura
+                ativa (§6.1) e Desligamento Assistido com aviso prévio formal, sem vendor lock-in
+                (§8.1, §8.3).
               </p>
             </div>
 
@@ -1180,6 +1290,8 @@ export default function YukoOrderSimulator({
                       className="sim-order-close"
                       onClick={() => {
                         setOrderGenerated(false);
+                        setLgpdSendConsent(false);
+                        setTriageState({ status: 'idle' });
                         generateBtnRef.current?.focus();
                       }}
                       aria-label="Fechar resumo gerado"
@@ -1229,6 +1341,108 @@ export default function YukoOrderSimulator({
                       {SIMULATOR_NEXT_STEP_GUIDES[perspective].discordCtaLabel}
                     </a>
                   </div>
+
+                  <div className="sim-direct-triage">
+                    <div className="sim-direct-triage-head">
+                      <strong className="sim-direct-triage-title">
+                        {SIMULATOR_DIRECT_TRIAGE_CONFIG.sectionTitle}
+                      </strong>
+                      <span className="sim-direct-triage-badge">
+                        {SIMULATOR_DIRECT_TRIAGE_CONFIG.sectionBadge}
+                      </span>
+                    </div>
+
+                    <p className="sim-direct-triage-desc">
+                      {SIMULATOR_DIRECT_TRIAGE_CONFIG.introText}
+                    </p>
+
+                    <label htmlFor={consentCheckboxId} className="sim-triage-consent">
+                      <input
+                        id={consentCheckboxId}
+                        type="checkbox"
+                        className="sim-triage-checkbox"
+                        checked={lgpdSendConsent}
+                        onChange={(e) => {
+                          setLgpdSendConsent(e.target.checked);
+                          if (activeTriageState.status === 'error') {
+                            setTriageState({ status: 'idle' });
+                          }
+                        }}
+                      />
+                      <span>{SIMULATOR_DIRECT_TRIAGE_CONFIG.consentLabel}</span>
+                    </label>
+
+                    <div className="sim-direct-triage-actions">
+                      <button
+                        type="button"
+                        className="btn btn-tonal sim-direct-triage-btn"
+                        disabled={!lgpdSendConsent || activeTriageState.status === 'submitting'}
+                        onClick={() => void handleDirectTriageSubmit()}
+                      >
+                        {activeTriageState.status === 'submitting'
+                          ? SIMULATOR_DIRECT_TRIAGE_CONFIG.submittingLabel
+                          : SIMULATOR_DIRECT_TRIAGE_CONFIG.submitLabel}
+                      </button>
+                    </div>
+
+                    <div
+                      className={`sim-triage-status${
+                        activeTriageState.status === 'success'
+                          ? ' is-success'
+                          : activeTriageState.status === 'error'
+                            ? ' is-error'
+                            : activeTriageState.status === 'submitting'
+                              ? ' is-pending'
+                              : ''
+                      }`}
+                      aria-live="polite"
+                      role="status"
+                    >
+                      {activeTriageState.status === 'submitting' && (
+                        <p className="sim-triage-status-copy">
+                          Validando e registrando solicitação no canal /api/triagem...
+                        </p>
+                      )}
+                      {activeTriageState.status === 'success' && (
+                        <>
+                          <p className="sim-triage-status-title">
+                            Protocolo: <code>{activeTriageState.protocolId}</code>{' '}
+                            <span>
+                              (
+                              {activeTriageState.mode === 'forwarded'
+                                ? 'encaminhado para triagem'
+                                : 'protocolo validado'}
+                              )
+                            </span>
+                          </p>
+                          <p className="sim-triage-status-copy">
+                            {activeTriageState.apiMessage ? `${activeTriageState.apiMessage} ` : ''}
+                            {activeTriageState.mode === 'forwarded'
+                              ? SIMULATOR_DIRECT_TRIAGE_CONFIG.forwardedHint
+                              : SIMULATOR_DIRECT_TRIAGE_CONFIG.protocolOnlyHint}
+                          </p>
+                        </>
+                      )}
+                      {activeTriageState.status === 'error' && (
+                        <>
+                          <p className="sim-triage-status-title">
+                            Envio direto não concluído
+                            {activeTriageState.errorCode ? ` (${activeTriageState.errorCode})` : ''}
+                            {activeTriageState.protocolId ? (
+                              <>
+                                {' '}
+                                · Protocolo: <code>{activeTriageState.protocolId}</code>
+                              </>
+                            ) : null}
+                          </p>
+                          <p className="sim-triage-status-copy">
+                            {activeTriageState.errorMessage}{' '}
+                            {SIMULATOR_DIRECT_TRIAGE_CONFIG.fallbackHint}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <pre className="sim-preview-pre">{orderSummaryText}</pre>
@@ -1239,13 +1453,14 @@ export default function YukoOrderSimulator({
               <p>
                 <strong>Como encaminhar:</strong> via{' '}
                 <strong>Canais Institucionais e Gerais</strong> no Discord (envie o .txt apenas no
-                canal dedicado após triagem) ou, sem Discord, por <strong>Yuko Field</strong> /
-                indicação (canais extras em implantação gradual).
+                canal dedicado após triagem), por <strong>Yuko Field</strong> / indicação ou, após
+                gerar o resumo, pelo envio direto opcional em <strong>/api/triagem</strong>.
               </p>
               <p className="sim-triage-note">
                 <strong>Triagem &amp; guarda anti-PII (§8.1):</strong> avaliamos aderência,
-                criticidade e capacidade, sem prazo fixo publicado. Não inclua dados pessoais reais
-                — veja <a href="/governanca/#privacidade">Privacidade &amp; LGPD</a>.
+                disponibilidade voluntária, criticidade e risco técnico/LGPD, sem prazo fixo
+                publicado. Não inclua dados pessoais reais — veja{' '}
+                <a href="/governanca/#privacidade">Privacidade &amp; LGPD</a>.
               </p>
             </div>
 

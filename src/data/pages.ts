@@ -472,6 +472,29 @@ export const TRIAGE_PRIORITIZATION: IdentityItem[] = [
   },
 ];
 
+export const TRIAGE_REFUSAL_CRITERIA: IdentityItem[] = [
+  {
+    title: 'Aderência ao escopo e ao Manual',
+    description:
+      'Recusamos pedidos fora do escopo enxuto da comunidade ou incompatíveis com os critérios objetivos do Manual v1.0 (§8.1).',
+  },
+  {
+    title: 'Disponibilidade voluntária da rede',
+    description:
+      'Sem Executor e 2+ Revisores voluntários disponíveis na stack necessária, o pedido não é assumido e recebe orientação transparente.',
+  },
+  {
+    title: 'Criticidade incompatível',
+    description:
+      'Demandas com exigência emergencial contínua ou SLA rígido incompatível com a implantação gradual voluntária (§1.3) não são admitidas.',
+  },
+  {
+    title: 'Risco técnico ou LGPD',
+    description:
+      'Dependências proprietárias instáveis, vendor lock-in ou exposição de dados incompatível com Privacy by Design e LGPD (§13.3) inviabilizam a entrada.',
+  },
+];
+
 export const TRIAGE_CRITERIA: IdentityItem[] = [...TRIAGE_VIABILITY, ...TRIAGE_PRIORITIZATION];
 
 export const CYCLE_ROLES: RoleItem[] = [
@@ -484,7 +507,7 @@ export const CYCLE_ROLES: RoleItem[] = [
   {
     title: 'Desenvolvedores Revisores (2+ Revisores)',
     description:
-      'Pelo menos 2 colegas independentes conferem segurança, LGPD e aderência ao combinado; nenhuma entrega sai com apenas 1 parecer.',
+      'Pelo menos 2 colegas independentes do Executor, habilitados por domínio da stack, adesão ao Manual v1.0 e DoD (§10.2–10.5) e validação por pares, conferem segurança, LGPD e aderência ao combinado.',
     tone: 'tonal-primary',
   },
   {
@@ -492,6 +515,29 @@ export const CYCLE_ROLES: RoleItem[] = [
     description:
       'Profissional nomeado na homologação para acompanhar a estabilização pós-entrega, orientar o uso e coordenar transições no período combinado.',
     tone: 'tonal-secondary',
+  },
+];
+
+export const REVIEWER_QUALIFICATION_CRITERIA: IdentityItem[] = [
+  {
+    title: 'Domínio comprovado da stack',
+    description:
+      'Experiência prática verificável nas tecnologias maduras adotadas pelo projeto antes de habilitar pareceres técnicos.',
+  },
+  {
+    title: 'Adesão ao Manual v1.0 e DoD (§10.2–10.5)',
+    description:
+      'Compromisso objetivo com repositório central, linter na raiz, commits semânticos, prevenção a SQLi/XSS, .env.example, auditoria de dependências e Regra de Ouro LGPD.',
+  },
+  {
+    title: 'Independência em relação ao Executor',
+    description:
+      'Os 2+ revisores devem ser independentes de quem escreveu o código da entrega, vedada a autoaprovação.',
+  },
+  {
+    title: 'Validação técnica por pares',
+    description:
+      'Habilitação construída por contribuições revisadas e avaliação técnica conduzida por pares da rede, sem vínculo empregatício.',
   },
 ];
 
@@ -547,10 +593,10 @@ export const COMMERCIAL_TERM_HIGHLIGHTS: CommercialHighlight[] = [
     tone: 'default',
   },
   {
-    title: 'Titularidade & Desligamento Assistido sem Lock-in',
+    title: 'Titularidade, MIT & Desligamento Assistido',
     description:
-      'Domínios, servidores, dados e marca ficam sob titularidade da microempresa; código original sob medida pertence à empresa mediante quitação e bibliotecas comunitárias têm licença gratuita permanente. Rescisão sem multa punitiva com entrega integral de código, banco, credenciais, DNS e roteiro de transição.',
-    code: 'termo v1.0 · §5.2, §8.3, §9.1–9.2',
+      'Domínios, servidores, dados e marca ficam sob titularidade da microempresa; código original sob medida pertence exclusivamente à empresa mediante quitação (§9.1) e bibliotecas comunitárias adotam licença MIT com uso gratuito permanente (§9.2). Rescisão sem multa punitiva mediante aviso prévio formal (§8.1), com entrega integral de código, banco, credenciais, DNS e roteiro (material orientativo, não substitui assessoria jurídica, §12.1).',
+    code: 'termo v1.0 · §5.2, §8.1–8.3, §9.1–9.2, §12.1',
     tone: 'tonal-secondary',
   },
 ];
@@ -741,10 +787,10 @@ export const MANUAL_ORIGINS: ManualOriginCard[] = [
     id: 'termo',
     title: '4. Termo v1.0 — Modelo Comercial & Titularidade',
     tone: 'tonal-secondary',
-    code: 'termo v1.0 · §2–9',
+    code: 'termo v1.0 · §2–12',
     paragraphs: [
       'Minuta-padrão bilateral entre Prestador Executor e Microempresa: mensalidade paga diretamente ao Contratado cobre solução-base, manutenção corretiva contínua, atualizações leves combinadas e retaguarda; demandas sob medida seguem via Termo Aditivo.',
-      'Domínios, servidores, dados e código-fonte original sob medida permanecem sob titularidade da empresa mediante quitação, bibliotecas comunitárias recebem licença gratuita permanente e o Desligamento Assistido ocorre sem multa nem vendor lock-in.',
+      'Domínios, servidores, dados e código-fonte original sob medida permanecem sob titularidade exclusiva da empresa mediante quitação (§9.1); bibliotecas e componentes comunitários adotam a licença MIT com uso gratuito permanente (§9.2). A rescisão exige aviso prévio formal combinado em contrato (§8.1) e garante Desligamento Assistido sem multa nem vendor lock-in (§8.3). Material orientativo: não substitui assessoria jurídica especializada (§12.1).',
     ],
     links: [
       {
@@ -755,7 +801,7 @@ export const MANUAL_ORIGINS: ManualOriginCard[] = [
       {
         label: 'Termos Oficiais no Glossário (#glossario)',
         href: '#glossario',
-        description: 'consulte Assinatura Mensal, Desligamento Assistido e Chancela Coletiva.',
+        description: 'consulte Assinatura Mensal, Licença MIT e Desligamento Assistido.',
       },
     ],
   },
@@ -777,7 +823,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: 'Assinatura Mensal & Termo Aditivo (Termo v1.0)',
     definition:
-      'Modelo comercial bilateral pago diretamente ao Contratado para solução-base, manutenção corretiva contínua e retaguarda metodológica, com Termo Aditivo para módulos complexos sob medida.',
+      'Modelo comercial bilateral pago diretamente ao Contratado para solução-base, manutenção corretiva contínua e retaguarda metodológica, com Termo Aditivo para módulos complexos sob medida. Não substitui assessoria jurídica (§12.1).',
     category: 'governanca',
     tone: 'secondary',
   },
@@ -829,7 +875,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: 'Desligamento Assistido (Sem Lock-in)',
     definition:
-      'Encerramento contratual sem multa punitiva nem retenção tecnológica, com entrega integral de código-fonte, esquemas de banco, dados brutos, credenciais, DNS e roteiro técnico.',
+      'Encerramento contratual mediante aviso prévio formal (§8.1), sem multa punitiva nem retenção tecnológica, com entrega integral de código-fonte, esquemas de banco, dados brutos, credenciais, DNS e roteiro técnico.',
     category: 'governanca',
   },
   {
@@ -841,7 +887,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: 'Desenvolvedores Revisores (2+ Pares)',
     definition:
-      'Pelo menos dois colegas independentes que conferem segurança, LGPD e aderência ao combinado; nenhuma entrega vai ao ar com apenas um parecer.',
+      'Pelo menos dois colegas independentes do Executor, habilitados por domínio da stack, adesão ao Manual v1.0 e DoD (§10.2–10.5) e validação técnica por pares; nenhuma entrega vai ao ar com apenas um parecer.',
     category: 'papeis',
   },
   {
@@ -867,6 +913,13 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     definition:
       'Padrão de mensagens de mudança no código usando prefixos claros (feat, fix, refactor, chore, docs) vinculados à issue do projeto para manter rastreabilidade entre pares.',
     category: 'engenharia',
+  },
+  {
+    term: 'Licença MIT & Titularidade (Termo §9.1–9.2)',
+    definition:
+      'Bibliotecas e componentes comunitários adotam a licença permissiva MIT (com uso gratuito, permanente e irrevogável nos projetos da rede, §9.2), preservando a titularidade exclusiva da microempresa sobre o código-fonte original sob medida mediante quitação (§9.1).',
+    category: 'governanca',
+    tone: 'secondary',
   },
   {
     term: 'Linhagem NYX → Expliance → Yuko',
@@ -897,7 +950,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     term: 'Revisão por Pares (Peer Review)',
     definition:
-      'Conferência obrigatória por pelo menos dois desenvolvedores independentes para validar legibilidade, segurança, LGPD e cumprimento do escopo antes da homologação.',
+      'Conferência obrigatória por pelo menos dois desenvolvedores independentes do Executor — habilitados por domínio comprovado da stack, adesão ao Manual v1.0 e DoD (§10.2–10.5) e validação técnica por pares — para validar legibilidade, segurança, LGPD e cumprimento do escopo antes da homologação.',
     category: 'engenharia',
   },
   {

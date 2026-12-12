@@ -235,6 +235,19 @@ export interface SimulatorNextStepGuide {
   primaryBarAction: 'download' | 'copy';
 }
 
+export interface SimulatorDirectTriageConfig {
+  endpoint: string;
+  sectionTitle: string;
+  sectionBadge: string;
+  introText: string;
+  consentLabel: string;
+  submitLabel: string;
+  submittingLabel: string;
+  forwardedHint: string;
+  protocolOnlyHint: string;
+  fallbackHint: string;
+}
+
 export const SIMULATOR_NEXT_STEP_GUIDES: Record<
   SimulatorPerspective,
   SimulatorNextStepGuide
@@ -261,4 +274,22 @@ export const SIMULATOR_NEXT_STEP_GUIDES: Record<
     discordCtaLabel: 'Apresentar-se no Discord ↗',
     primaryBarAction: 'copy',
   },
+};
+
+export const SIMULATOR_DIRECT_TRIAGE_CONFIG: SimulatorDirectTriageConfig = {
+  endpoint: '/api/triagem/',
+  sectionTitle: 'Envio direto opcional (/api/triagem)',
+  sectionBadge: 'Opcional · Privacy by Design',
+  introText:
+    'Caso queira registrar um protocolo antes de entrar no Discord ou falar com a frente Yuko Field, você pode enviar este resumo apenas após marcar o consentimento abaixo.',
+  consentLabel:
+    'Declaro ciência de que este resumo e o contato opcional não incluem dados pessoais sensíveis (CPF, RG, senhas ou dados de clientes) e autorizo o envio voluntário via /api/triagem conforme a LGPD.',
+  submitLabel: 'Enviar ficha via /api/triagem',
+  submittingLabel: 'Enviando ficha via /api/triagem...',
+  forwardedHint:
+    'Ficha encaminhada para triagem inicial (sem prazo fixo publicado na implantação gradual, §1.3). Guarde o protocolo e mantenha o arquivo .txt como registro.',
+  protocolOnlyHint:
+    'Protocolo validado sem encaminhamento automático externo ativo no momento. Apresente este protocolo junto ao arquivo .txt ou texto copiado nos Canais Institucionais e Gerais do Discord ou via Yuko Field.',
+  fallbackHint:
+    'Use o fallback permanente: baixe o arquivo .txt ou copie o resumo acima e encaminhe nos Canais Institucionais e Gerais do Discord ou via Yuko Field.',
 };
