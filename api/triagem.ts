@@ -4,7 +4,7 @@ import {
   validateTriagePayload,
   type TriageApiErrorCode,
   type TriageDeliveryMode,
-} from '../src/lib/triage-validation';
+} from '../src/lib/triage-validation.js';
 
 const WEBHOOK_TIMEOUT_MS = 4000;
 
@@ -199,7 +199,7 @@ export default {
     }
 
     const bodyRead = await readJsonBodyWithLimit(request, MAX_TRIAGE_BODY_BYTES);
-    if (!bodyRead.ok) {
+    if ('code' in bodyRead) {
       return jsonResponse(
         {
           ok: false,
@@ -211,7 +211,7 @@ export default {
     }
 
     const validation = validateTriagePayload(bodyRead.data);
-    if (!validation.ok) {
+    if ('code' in validation) {
       return jsonResponse(
         {
           ok: false,
