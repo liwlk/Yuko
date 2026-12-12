@@ -102,6 +102,9 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     await expect(extensoes).toBeVisible();
     const extensoesText = await extensoes.innerText();
     expect(extensoesText).toMatch(/implanta[çc][ãa]o gradual/i);
+    expect(extensoesText).toMatch(/portas p[úu]blicas/i);
+    expect(extensoesText).toMatch(/frentes internas/i);
+    expect(extensoesText).toMatch(/Exemplo ilustrativo de demanda/i);
     for (const extName of ['Yuko Field', 'Yuko Dev', 'Yuko Make', 'Yuko Place', 'Yuko Work', 'Yuko Inline']) {
       expect(extensoesText).toContain(extName);
     }
@@ -113,6 +116,7 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     const discord = page.locator('#discord');
     await expect(discord).toBeVisible();
     const discordText = await discord.innerText();
+    expect(discordText).toMatch(/Convite volunt[áa]rio/i);
     expect(discordText).toMatch(/Institucionais e Gerais/i);
     expect(discordText).toMatch(/Conhecimento T[ée]cnico/i);
     expect(discordText).toMatch(/Tempor[áa]rios de Projetos Ativos/i);
@@ -127,11 +131,15 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     await assertZeroRuntimeErrors(telemetry);
   });
 
-  test('T2-SUB-CICLO-01: /ciclo/ removes 1.-6. double numbering, restores Criticidade Operacional, splits #papeis, and publishes Termo v1.0', async ({
+  test('T2-SUB-CICLO-01: /ciclo/ removes 1.-6. double numbering, exposes top summary, restores Criticidade Operacional, splits #papeis, links /governanca/#... & /manual/#..., and publishes Termo v1.0', async ({
     page,
   }) => {
     const telemetry = await attachTelemetry(page);
     await gotoReady(page, '/ciclo/');
+
+    const subHero = page.locator('main#conteudo > section:first-of-type');
+    await expect(subHero).toContainText(/Resumo em 3 pontos/i);
+    await expect(subHero).toContainText(/Executor \+ 2\+ Revisores/i);
 
     const cicloHeroLeadEl = page.locator('.hero-lead');
     const heroLead = await (
@@ -153,11 +161,14 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     expect(etapasText).toMatch(/etapa\s*01/i);
     expect(etapasText).toMatch(/etapa\s*06/i);
     expect(etapasText).toMatch(/executor/i);
+    await expect(etapas.locator('a[href="/governanca/#arquitetura"]').first()).toBeVisible();
+    await expect(etapas.locator('a[href="/governanca/#seguranca"]').first()).toBeVisible();
 
     const triagem = page.locator('#triagem');
     await expect(triagem).toBeVisible();
     const triagemText = await triagem.innerText();
     expect(triagemText).toMatch(/Criticidade Operacional/i);
+    await expect(triagem.locator('a[href="/governanca/#privacidade"]').first()).toBeVisible();
 
     const registro = page.locator('#registro');
     await expect(registro).toBeVisible();
@@ -175,6 +186,7 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     expect(papeisText).toMatch(/Respons[áa]vel de Suporte/i);
     expect(papeisText).toMatch(/5\s+dias\s+[úu]teis/i);
     expect(papeisText).not.toMatch(/regra d[eo]s 5 dias(?!\s+[úu]teis)/i);
+    await expect(papeis.locator('a[href="/governanca/#etica"]').first()).toBeVisible();
 
     const modelo = page.locator('#modelo-comercial');
     await expect(modelo).toBeVisible();
@@ -185,6 +197,9 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     expect(modeloText).toMatch(/Desligamento Assistido/i);
     expect(modeloText).toMatch(/lock-in/i);
     expect(modeloText).not.toMatch(/\[R\$\]|\[X\]|\[Y\]|\[30\]|\[48\]|\[valor/i);
+    await expect(modelo.locator('a[href="/manual/#termo"]').first()).toBeVisible();
+    await expect(modelo.locator('a[href="/manual/#glossario"]').first()).toBeVisible();
+    await expect(modelo.locator('a[href="/governanca/#privacidade"]').first()).toBeVisible();
 
     await assertZeroRuntimeErrors(telemetry);
   });
@@ -258,12 +273,16 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     await assertZeroRuntimeErrors(telemetry);
   });
 
-  test('T2-SUB-MANUAL-01: /manual/ uses semantic <dl> in #quadro (zero tables/mobile overflow) and Termo v1.0 card in #origem', async ({
+  test('T2-SUB-MANUAL-01: /manual/ uses semantic <dl> in #quadro (zero tables/mobile overflow) and Termo v1.0 card (#termo) with links in #origem', async ({
     page,
   }) => {
     const telemetry = await attachTelemetry(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoReady(page, '/manual/');
+
+    const subHero = page.locator('main#conteudo > section:first-of-type');
+    await expect(subHero.locator('a[href="#termo"]')).toBeVisible();
+    await expect(subHero.locator('a[href="#glossario"]')).toBeVisible();
 
     const quadro = page.locator('#quadro');
     await expect(quadro).toBeVisible();
@@ -282,6 +301,11 @@ test.describe('Tier 1–3 Subpages Conformity (/extensoes/, /ciclo/, /governanca
     expect(origemText).toMatch(/Implanta[çc][ãa]o Gradual/i);
     expect(origemText).toMatch(/Termo v1\.0/i);
     expect(origemText).not.toMatch(/Guia R[áa]pido de Navega[çc][ãa]o|palco de continuidade/i);
+
+    const termoCard = page.locator('#termo');
+    await expect(termoCard).toBeVisible();
+    await expect(termoCard.locator('a[href="/ciclo/#modelo-comercial"]')).toBeVisible();
+    await expect(termoCard.locator('a[href="#glossario"]')).toBeVisible();
 
     await assertZeroRuntimeErrors(telemetry);
   });

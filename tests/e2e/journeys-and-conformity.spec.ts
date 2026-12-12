@@ -284,7 +284,7 @@ test.describe('Tier 4 Real-World User Journeys & Strict dist/ Policy Conformity 
       THEME_COLOR_MAP.terracota.dark,
     );
 
-    await page.locator('header nav').getByRole('link', { name: 'Ciclo' }).click();
+    await page.locator('header nav').getByRole('link', { name: 'Como funciona' }).click();
     await expect(page).toHaveURL(/\/ciclo\/$/);
     await expect(page.locator('html')).toHaveAttribute('data-seed', 'terracota');
     await page.reload({ waitUntil: 'load' });

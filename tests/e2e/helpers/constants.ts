@@ -55,7 +55,7 @@ export const THEME_COLOR_MAP: Record<SeedId, Record<ModeId, string>> = {
 export const NAV_ITEMS = [
   { label: 'Início', href: '/' },
   { label: 'Extensões & Rede', href: '/extensoes/' },
-  { label: 'Ciclo', href: '/ciclo/' },
+  { label: 'Como funciona', href: '/ciclo/' },
   { label: 'Qualidade & LGPD', href: '/governanca/' },
   { label: 'Manual v1.0', href: '/manual/' },
 ] as const;
