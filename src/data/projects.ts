@@ -68,23 +68,19 @@ export const HUB_PROJECTS: HubProject[] = [
   },
   {
     id: 'sprint-01',
-    title: 'Sprint #01 — Em aberto',
+    title: 'Sprint #01 — Yuko Sprint Kit (v1.0)',
     category: 'sprint',
-    categoryLabel: 'Sprint Aberta',
-    status: 'ideia',
-    statusLabel: 'Recebendo ideias',
+    categoryLabel: 'Sprint #01 · MIT',
+    status: 'publicado',
+    statusLabel: 'v1.0 · Ferramenta web aberta',
     extension: 'Work',
-    license: 'MIT (ao publicar)',
+    license: 'MIT',
     summary:
-      'Espaço reservado para o primeiro experimento colaborativo de 7 a 14 dias da nova fase — template aberto, automação de IA ou utilitário comunitário.',
-    note: 'Não listamos projetos fictícios. A primeira entrega será registrada aqui assim que sair do #mural-de-ideias.',
+      'Kit 100% client-side para abrir sprints de 7 a 14 dias: gerador de post para #mural-de-ideias e GitHub Issue, detector local Zero Segredos e templates MIT (README, LICENSE, .env.example e SECURITY).',
+    note: 'Zero backend, zero tokens e zero hospedagem extra — roda direto no navegador dentro do portal Yuko.',
     links: [
-      { label: 'Propor no Discord ↗', href: DISCORD_INVITE_URL, external: true },
-      {
-        label: 'Template no GitHub ↗',
-        href: `${GITHUB_REPO_URL}/issues/new/choose`,
-        external: true,
-      },
+      { label: 'Abrir Sprint Kit →', href: '/sprint-kit/' },
+      { label: 'Código no GitHub ↗', href: GITHUB_REPO_URL, external: true },
     ],
   },
 ];

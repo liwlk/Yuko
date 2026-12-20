@@ -21,6 +21,8 @@ test.describe('Subpáginas: Projetos, Extensões e Manual v1.0', () => {
     await page.getByRole('button', { name: 'Sprints' }).click();
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText('Sprint #01');
+    await expect(cards.first()).toContainText('Yuko Sprint Kit');
+    await expect(cards.first().locator('a[href="/sprint-kit/"]')).toBeVisible();
 
     await page.getByRole('button', { name: 'Todos' }).click();
     await expect(cards).toHaveCount(3);

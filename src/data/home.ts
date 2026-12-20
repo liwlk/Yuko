@@ -224,7 +224,7 @@ export const HOME_QUICK_LINKS: HomeQuickLink[] = [
     kicker: 'Hub de Projetos',
     title: 'Explore projetos e associados',
     description:
-      'Filtre o que é sprint aberta, código comunitário MIT ou projeto associado com operação própria — como a DK Dimos.',
+      'Filtre o Yuko Sprint Kit (Sprint #01), código comunitário MIT ou projetos associados com operação própria — como a DK Dimos.',
     href: '/projetos/',
     ctaLabel: 'Abrir /projetos/ →',
     tone: 'tonal-primary',
