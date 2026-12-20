@@ -101,8 +101,8 @@ export const EXTENSIONS: ExtensionItem[] = [
   {
     name: 'Yuko Inline',
     tag: 'IA & Automação',
-    role: 'Inteligência artificial aplicada, workflows contínuos, bots e ferramentas práticas.',
-    examples: 'Agentes de IA, prompts, bots de Discord, fluxos n8n e scripts em linha.',
+    role: 'Inteligência artificial aplicada, workflows contínuos e ferramentas práticas.',
+    examples: 'Agentes de IA, prompts, fluxos n8n e scripts em linha.',
     tone: 'tonal-secondary',
   },
   {
@@ -132,7 +132,7 @@ export const FOCUS_SCOPES: FocusScopeItem[] = [
   {
     title: 'IA & Automação',
     description:
-      'Uso prático de agentes, coding assistido por IA, workflows, bots e prompts que resolvem tarefas reais no dia a dia.',
+      'Uso prático de agentes, coding assistido por IA, workflows e prompts que resolvem tarefas reais no dia a dia.',
     tag: 'Yuko Inline',
   },
   {
@@ -171,7 +171,7 @@ export const REFERENCE_STRATEGY: StrategyPillar[] = [
   {
     title: 'Pontes entre servidores',
     description:
-      'Parcerias leves com outras bolhas do Discord BR — noites de jogos, criação conjunta de bots e troca orgânica de projetos abertos.',
+      'Parcerias leves com outras bolhas do Discord BR — noites de jogos, sprints abertas e troca orgânica de projetos abertos.',
     tag: 'Yuko Field',
   },
   {
@@ -299,7 +299,7 @@ export const MANUAL_ORIGINS: ManualSectionCard[] = [
     title: 'Licença MIT, Segurança, LGPD e Conduta',
     tone: 'default',
     bullets: [
-      'Licença MIT como padrão para código, bots e templates comunitários da Yuko; projetos associados mantêm titularidade própria.',
+      'Licença MIT como padrão para código, automações e templates comunitários da Yuko; projetos associados mantêm titularidade própria.',
       'Zero segredos: proibido expor ou versionar tokens (GitHub, Vercel, Discord), chaves de API ou senhas. Use .env.example vazio.',
       'Dados sintéticos (LGPD — Lei nº 13.709/2018): nunca utilizar dados pessoais reais em desenvolvimento, testes ou demos públicas.',
       'Classificação simples antes de expor: Público, Interno, Restrito e Sensível.',

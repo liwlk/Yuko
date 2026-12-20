@@ -21,7 +21,6 @@ test.describe('Subpáginas: Projetos, Extensões e Manual v1.0', () => {
     await page.getByRole('button', { name: 'Sprints' }).click();
     await expect(cards).toHaveCount(1);
     await expect(cards.first()).toContainText('Sprint #01');
-    await expect(cards.first()).toContainText('Yuko Bot');
 
     await page.getByRole('button', { name: 'Todos' }).click();
     await expect(cards).toHaveCount(3);

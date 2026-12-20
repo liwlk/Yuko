@@ -68,19 +68,23 @@ export const HUB_PROJECTS: HubProject[] = [
   },
   {
     id: 'sprint-01',
-    title: 'Sprint #01 — Yuko Bot (v0.1.0)',
+    title: 'Sprint #01 — Em aberto',
     category: 'sprint',
-    categoryLabel: 'Sprint #01 · MIT',
-    status: 'publicado',
-    statusLabel: 'v0.1.0 · Repositório aberto',
-    extension: 'Inline',
-    license: 'MIT',
+    categoryLabel: 'Sprint Aberta',
+    status: 'ideia',
+    statusLabel: 'Recebendo ideias',
+    extension: 'Work',
+    license: 'MIT (ao publicar)',
     summary:
-      'Bot minimalista da Yuko no Discord (TypeScript, Node.js 22, discord.js v14) com 3 comandos essenciais: /yuko, /sprint nova e /sobre.',
-    note: 'Sem banco de dados, apenas intents mínimas, .env.example vazio e revisão anti-vazamento de segredos.',
+      'Espaço reservado para o primeiro experimento colaborativo de 7 a 14 dias da nova fase — template aberto, automação de IA ou utilitário comunitário.',
+    note: 'Não listamos projetos fictícios. A primeira entrega será registrada aqui assim que sair do #mural-de-ideias.',
     links: [
-      { label: 'Código no GitHub ↗', href: 'https://github.com/liwlk/yuko-bot', external: true },
-      { label: 'Testar no Discord ↗', href: DISCORD_INVITE_URL, external: true },
+      { label: 'Propor no Discord ↗', href: DISCORD_INVITE_URL, external: true },
+      {
+        label: 'Template no GitHub ↗',
+        href: `${GITHUB_REPO_URL}/issues/new/choose`,
+        external: true,
+      },
     ],
   },
 ];
