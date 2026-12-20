@@ -12,7 +12,7 @@ body:
     id: nome
     attributes:
       label: Nome curto da ideia
-      placeholder: "Ex.: Bot simples de boas-vindas para o Discord"
+      placeholder: "Ex.: Template aberto ou automação de IA para a comunidade"
     validations:
       required: true
   - type: dropdown
@@ -21,7 +21,7 @@ body:
       label: Extensão principal
       options:
         - "Yuko Dev (Código & Templates MIT)"
-        - "Yuko Inline (IA, Bots & Automações)"
+        - "Yuko Inline (IA, Workflows & Automações)"
         - "Yuko Make (Design, UI & Redes)"
         - "Yuko Place (Comunidade & Jogos)"
         - "Yuko Work (Infra / Fluxo de Sprint)"

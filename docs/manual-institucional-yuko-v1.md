@@ -110,7 +110,7 @@ Para organizar o ecossistema sem fragmentar o nome **Yuko**, mantêm-se **6 exte
 |---|---|---|
 | **Yuko Place** | Convivência diária, cultura gamer, calls, networking e senso de pertencimento. | Servidor Discord, salas de voz, jogatinas, memes, achados do dia e eventos internos. |
 | **Yuko Dev** | Engenharia aberta, código limpo, arquitetura e cultura de repositório. | Repositórios MIT no GitHub, templates web, bibliotecas pequenas, revisões entre pares. |
-| **Yuko Inline** | Inteligência artificial aplicada, automações, workflows e ferramentas de fluxo. | Agentes de IA, prompts úteis, bots de Discord, automações n8n, scripts e CLI. |
+| **Yuko Inline** | Inteligência artificial aplicada, automações, workflows e ferramentas de fluxo. | Agentes de IA, prompts úteis, automações n8n, scripts e CLI. |
 | **Yuko Make** | Criação visual, design de interfaces, conteúdo e presença digital. | Design systems, UI/UX, identidade visual, vídeos curtos, cortes de calls e posts *build in public*. |
 | **Yuko Work** | Execução colaborativa temporária em sprints e missões com início, entrega e fechamento. | Sprints de 1–2 semanas, protótipos em equipe, hackathons internos e entregas do mural de ideias. |
 | **Yuko Field** | Pontes externas, colabs entre comunidades, criadores e projetos associados. | Parcerias com outros servidores Discord, eventos cruzados e acolhimento de iniciativas como a DK Dimos. |
@@ -125,16 +125,16 @@ A ambição da Yuko é tornar-se uma **comunidade de referência no Brasil conec
 
 ### 6.1 Regra 70/30 (Convivência × Execução Pública)
 - **70% Convivência e Retenção:** um servidor que só tem canais sérios esvazia rápido. Conversa diária, jogos, humor, compartilhamento de referências e calls abertas fazem as pessoas voltarem.
-- **30% Execução Pública:** é o que constrói reputação fora da bolha. A meta sustentável é concluir e publicar **ao menos 1 artefato pequeno por ciclo (a cada 2 a 4 semanas)** — um bot, um template, uma automação de IA, um experimento interativo ou um guia prático.
+- **30% Execução Pública:** é o que constrói reputação fora da bolha. A meta sustentável é concluir e publicar **ao menos 1 artefato pequeno por ciclo (a cada 2 a 4 semanas)** — um template, uma automação de IA, um experimento interativo ou um guia prático.
 
 ### 6.2 Estratégia "Hub, não Ilha"
 1. **GitHub como vitrine técnica:** manter repositórios pequenos, bem documentados e sob licença **MIT**. Todo repositório útil atua como porta de entrada orgânica para o servidor Discord.
 2. **Build in Public nas redes (X/Twitter, TikTok/Reels, YouTube, LinkedIn):** mostrar o processo real de construção — *"montamos isso em um fim de semana"*, *"template grátis"*, *"comparativo direto de ferramenta de IA"*, cortes naturais de calls.
-3. **Pontes com outros servidores e bolhas do Discord BR:** priorizar colabs leves (noites de jogos conjuntas, construção compartilhada de bots, divulgação cruzada de projetos abertos) em vez de anúncios frios.
+3. **Pontes com outros servidores e bolhas do Discord BR:** priorizar colabs leves (noites de jogos conjuntas, sprints abertas, divulgação cruzada de projetos abertos) em vez de anúncios frios.
 4. **Vitrine de projetos associados:** dar visibilidade organizada ao que os membros estão construindo (como a DK Dimos e projetos autorais), reforçando a percepção de que a Yuko reúne gente que tira coisas do papel.
 
 ### 6.3 Escopos de Foco Atual
-- **Inteligência Artificial & Automação:** agentes, coding assistido por IA, workflows, bots e ferramentas práticas.
+- **Inteligência Artificial & Automação:** agentes, coding assistido por IA, workflows e ferramentas práticas.
 - **Desenvolvimento & Open Source:** web moderna, scripts, utilitários e cultura de engenharia enxuta.
 - **Design, Conteúdo & Redes Sociais:** UI/UX, branding minimalista, edição e distribuição em público.
 - **Cultura Gamer & Discord BR:** ponto de encontro natural, retenção diária e origem histórica da comunidade.

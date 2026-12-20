@@ -79,7 +79,7 @@ export const SPACE_CARDS: PillarCard[] = [
     bullets: [
       'Convivência diária em chamadas, jogos e canais técnicos enxutos',
       'Sprints curtas de 7 a 14 dias nascidas no #mural-de-ideias',
-      'Código, templates e bots comunitários sob licença MIT no GitHub',
+      'Código, templates e automações comunitárias sob licença MIT no GitHub',
       'Reputação construída publicando artefatos úteis, não promessas',
     ],
     ctaLabel: 'Entrar no Discord ↗',
@@ -117,7 +117,7 @@ export const SPRINT_STAGES: SprintStage[] = [
     kicker: 'Yuko Work',
     title: 'Ideia no mural',
     summary:
-      'Qualquer membro propõe uma ferramenta, experimento de IA, bot ou melhoria em poucas linhas no fórum #mural-de-ideias.',
+      'Qualquer membro propõe uma ferramenta, experimento de IA, template ou melhoria em poucas linhas no fórum #mural-de-ideias.',
     detail: 'Tags simples separam o que está em Ideia, Buscando apoio, Em build ou Lançado.',
     outputLabel: 'Post objetivo no fórum',
   },
@@ -164,7 +164,7 @@ export const HOME_PILLARS: HomeFocusCard[] = [
     kicker: 'Yuko Inline & Dev',
     title: 'IA aplicada & código aberto',
     description:
-      'Agentes, automações, workflows, bots de Discord, templates web e utilitários enxutos publicados sob licença MIT para qualquer pessoa usar e aprender.',
+      'Agentes, automações, workflows, templates web e utilitários enxutos publicados sob licença MIT para qualquer pessoa usar e aprender.',
     tone: 'tonal-primary',
     tag: 'GitHub · MIT',
   },
@@ -224,7 +224,7 @@ export const HOME_QUICK_LINKS: HomeQuickLink[] = [
     kicker: 'Hub de Projetos',
     title: 'Explore projetos e associados',
     description:
-      'Filtre o que é sprint, código comunitário MIT ou projeto associado com operação própria — como a DK Dimos.',
+      'Filtre o que é sprint aberta, código comunitário MIT ou projeto associado com operação própria — como a DK Dimos.',
     href: '/projetos/',
     ctaLabel: 'Abrir /projetos/ →',
     tone: 'tonal-primary',
