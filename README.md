@@ -17,7 +17,8 @@ Alinhado ao [Manual Institucional da Yuko — v1.0](./docs/manual-institucional-
 ## Rotas Principais
 
 - **`/`** — Visão geral da comunidade, modelo de hub (Yuko × DK Dimos), Regra `70/30`, sprints em 5 passos, escopos em foco e FAQ.
-- **`/projetos/`** — Catálogo interativo (`Todos | Open Source | Sprints | Associados`) destacando projetos reais, espaço em aberto para a `Sprint #01` e a **DK Dimos** com selo `Projeto Associado`.
+- **`/projetos/`** — Catálogo interativo (`Todos | Open Source | Sprints | Associados`) destacando projetos reais, o **Yuko Sprint Kit (`Sprint #01`)** e a **DK Dimos** com selo `Projeto Associado`.
+- **`/sprint-kit/`** — Ferramenta 100% client-side para abrir sprints de 7 a 14 dias: gerador de post para `#mural-de-ideias` e GitHub Issue, detector local **Zero Segredos** e templates **MIT** (`README.md`, `LICENSE`, `.env.example`, `SECURITY.md`).
 - **`/extensoes/`** — Pilares **Yukon / Oslo / Verona**, as **6 extensões** (`Place`, `Dev`, `Inline`, `Make`, `Work`, `Field`), estratégia *Hub, não Ilha* e arquitetura do Discord.
 - **`/manual/`** — Síntese do Manual Institucional v1.0, quadro de controle, linhagem, modelo de hub, regras de MIT/segurança/LGPD e glossário filtrável.
 - **`/404.html`** — Página de erro PT-BR (`noindex, nofollow`).
@@ -46,6 +47,7 @@ Yuko/
 │   │   ├── HeroSculpture.tsx
 │   │   ├── ProjectHubGrid.tsx        # Catálogo filtrável do Hub
 │   │   ├── SplitButton.tsx
+│   │   ├── SprintKitBuilder.tsx      # Gerador client-side do Yuko Sprint Kit
 │   │   ├── ThemeControls.tsx
 │   │   ├── TopBar.astro
 │   │   ├── YukoCycleStage.tsx        # Ciclo interativo de 5 passos (Yuko Work)
@@ -57,10 +59,12 @@ Yuko/
 │   │   ├── projects.ts               # Catálogo real do hub (DK Dimos, Portal Yuko, Sprint #01)
 │   │   └── yuko.ts                   # Barrel export
 │   ├── layouts/BaseLayout.astro
-│   ├── pages/                        # index, projetos, extensoes, manual, 404, robots.txt
+│   ├── lib/
+│   │   └── sprint-kit.ts             # Lógica pura, detector Zero Segredos e templates MIT
+│   ├── pages/                        # index, projetos, sprint-kit, extensoes, manual, 404, robots.txt
 │   ├── scripts/                      # lenis-manager, scroll-choreography, theme-favicon
-│   └── styles/                       # global, tokens, shell, sections-home, sections-subpages
-├── tests/e2e/                        # Suíte Playwright + Axe
+│   └── styles/                       # global, tokens, shell, sections-home, sections-subpages, sprint-kit
+├── tests/e2e/                        # Suíte Playwright + Axe (inclui sprint-kit.spec.ts)
 ├── LICENSE                           # MIT
 └── vercel.json                       # Redirects 308, cache e CSP estrito
 ```

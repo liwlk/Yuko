@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SprintKitBuilder from '../components/SprintKitBuilder';
+import '../styles/sprint-kit.css';
+---
+
+<BaseLayout
+  title="Sprint Kit — Yuko"
+  description="Monte propostas de sprint de 7 a 14 dias com verificação local Zero Segredos, post pronto para o #mural-de-ideias, GitHub Issue e templates MIT."
+  ogImageAlt="Sprint Kit da Yuko — Propostas enxutas, Zero Segredos e Templates MIT"
+  activePath="/projetos/"
+  footerVariant="compact"
+  nextHref="/projetos/"
+  nextLabel="Voltar para Projetos →"
+>
+  <section class="sub-hero">
+    <div class="container">
+      <div class="section-kicker">Yuko Work · Ferramenta Aberta</div>
+      <h1 class="sub-hero-title">
+        Sprint <span class="accent-word">Kit</span>
+      </h1>
+      <p class="hero-lead">
+        Prepare uma proposta enxuta de 7 a 14 dias no navegador: gere o post para o
+        <code>#mural-de-ideias</code>, a Issue no GitHub e os 4 arquivos base sob licença MIT, com
+        checagem local de zero segredos antes de compartilhar.
+      </p>
+      <div class="hero-actions" style="margin-bottom:0">
+        <a href="#construtor" class="btn btn-primary">Montar proposta</a>
+        <a href="/projetos/" class="btn btn-outline">← Voltar para Projetos</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="construtor" class="section" style="padding-top:16px" aria-labelledby="construtorHeading">
+    <div class="container">
+      <h2 id="construtorHeading" class="sr-only">
+        Construtor interativo de propostas de sprint
+      </h2>
+      <SprintKitBuilder client:load />
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px" aria-labelledby="principiosKitHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Combinados rápidos</div>
+        <h2 id="principiosKitHeading" class="section-title">Antes de publicar sua sprint</h2>
+      </div>
+
+      <div class="grid-3 sk-notes-grid">
+        <article class="m3-card sk-note-card">
+          <h3>Regra 70/30</h3>
+          <p>
+            70% do espaço é comunidade, conversa leve e jogos. Os 30% de construção miram entregas
+            pequenas e reais em 7–14 dias — sem cobrança ou burocracia.
+          </p>
+        </article>
+
+        <article class="m3-card tonal-primary sk-note-card">
+          <h3>Licença MIT</h3>
+          <p>
+            Os templates geram <code>README.md</code>, <code>LICENSE</code> MIT,{' '}
+            <code>.env.example</code> vazio e <code>SECURITY.md</code> prontos para repositórios
+            abertos da comunidade.
+          </p>
+        </article>
+
+        <article class="m3-card tonal-secondary sk-note-card">
+          <h3>Dados sintéticos (LGPD)</h3>
+          <p>
+            Compartilhe apenas exemplos fictícios em canais públicos e Issues. Nunca cole tokens,
+            chaves de API, senhas ou dados pessoais reais.
+          </p>
+        </article>
+      </div>
+
+      <div class="hero-actions" style="margin-top:24px; margin-bottom:0">
+        <a href="/projetos/" class="btn btn-outline btn-sm">← Voltar para o Hub de Projetos</a>
+        <a href="/manual/#regras" class="btn btn-tonal btn-sm">Ler regras no Manual v1.0</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
