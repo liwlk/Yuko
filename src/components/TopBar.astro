@@ -1,5 +1,5 @@
 ---
-import { COLOR_SEEDS, NAV_ITEMS } from '../data/core';
+import { COLOR_SEEDS, DISCORD_INVITE_URL, NAV_ITEMS } from '../data/core';
 import ThemeControls from './ThemeControls';
 import YukoMark from './YukoMark.astro';
 
@@ -33,7 +33,14 @@ const normalizedPath =
     </nav>
 
     <div class="bar-actions">
-      <a href="/#simulador" class="btn btn-primary btn-sm topbar-cta">Simular pedido</a>
+      <a
+        href={DISCORD_INVITE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary btn-sm topbar-cta"
+      >
+        Entrar no Discord ↗
+      </a>
       <ThemeControls client:load transition:persist="yuko-theme-controls" seeds={COLOR_SEEDS} />
     </div>
   </header>

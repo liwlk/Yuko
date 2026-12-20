@@ -2,22 +2,29 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": true,
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/api/triagem/",
-      "destination": "/api/triagem"
+      "source": "/ciclo",
+      "destination": "/projetos/",
+      "permanent": true
+    },
+    {
+      "source": "/ciclo/",
+      "destination": "/projetos/",
+      "permanent": true
+    },
+    {
+      "source": "/governanca",
+      "destination": "/manual/#regras",
+      "permanent": true
+    },
+    {
+      "source": "/governanca/",
+      "destination": "/manual/#regras",
+      "permanent": true
     }
   ],
   "headers": [
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    },
     {
       "source": "/_astro/(.*)",
       "headers": [

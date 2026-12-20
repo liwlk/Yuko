@@ -192,7 +192,7 @@ export default function HeroSculpture() {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           role="img"
-          aria-label="Diagrama da parceria assistida na Yuko: emblema de quatro pétalas conectando Executor, 2+ Revisores e Repositório & Suporte"
+          aria-label="Diagrama da Yuko v1.0: emblema oficial conectando Comunidade, Laboratório e Hub & Projetos Associados"
         >
           <defs>
             <linearGradient
@@ -265,7 +265,7 @@ export default function HeroSculpture() {
             </g>
           </g>
 
-          {/* Nó 1: Executor */}
+          {/* Nó 1: Comunidade */}
           <g transform="translate(24 72)">
             <g className="hero-node-executor">
               <rect
@@ -279,21 +279,21 @@ export default function HeroSculpture() {
               <rect
                 x="14"
                 y="13"
-                width="40"
+                width="48"
                 height="20"
                 rx="10"
                 fill="var(--md-primary-container)"
               />
               <text
-                x="34"
+                x="38"
                 y="27"
                 textAnchor="middle"
                 fill="var(--md-on-primary-container)"
                 fontFamily="var(--font-mono)"
-                fontSize="12"
+                fontSize="11.5"
                 fontWeight="700"
               >
-                01
+                PLACE
               </text>
               <circle cx="146" cy="23" r="4.5" fill="var(--md-primary)" />
               <text
@@ -304,7 +304,7 @@ export default function HeroSculpture() {
                 fontSize="16"
                 fontWeight="700"
               >
-                Executor
+                Comunidade
               </text>
               <text
                 x="14"
@@ -314,12 +314,12 @@ export default function HeroSculpture() {
                 fontSize="12.5"
                 fontWeight="500"
               >
-                Escopo no repositório
+                Discord, jogos e calls
               </text>
             </g>
           </g>
 
-          {/* Nó 2: 2+ Revisores */}
+          {/* Nó 2: Laboratório */}
           <g transform="translate(368 58)">
             <g className="hero-node-reviewers">
               <rect
@@ -344,10 +344,10 @@ export default function HeroSculpture() {
                 y="27"
                 fill="var(--md-on-tertiary-container)"
                 fontFamily="var(--font-mono)"
-                fontSize="12"
+                fontSize="11.5"
                 fontWeight="700"
               >
-                PARES
+                MIT
               </text>
               <text
                 x="14"
@@ -357,7 +357,7 @@ export default function HeroSculpture() {
                 fontSize="16"
                 fontWeight="700"
               >
-                2+ Revisores
+                Laboratório
               </text>
               <text
                 x="14"
@@ -368,12 +368,12 @@ export default function HeroSculpture() {
                 fontWeight="500"
                 opacity="0.9"
               >
-                Parecer e staging
+                IA, código e sprints
               </text>
             </g>
           </g>
 
-          {/* Nó 3: Repositório & Suporte */}
+          {/* Nó 3: Hub & Projetos Associados */}
           <g transform="translate(130 296)">
             <g className="hero-node-support">
               <rect
@@ -400,7 +400,7 @@ export default function HeroSculpture() {
                 fontSize="16"
                 fontWeight="700"
               >
-                Repositório &amp; Suporte
+                Hub &amp; Projetos Associados
               </text>
               <text
                 x="62"
@@ -411,16 +411,16 @@ export default function HeroSculpture() {
                 fontWeight="500"
                 opacity="0.9"
               >
-                Histórico central e troca assistida
+                Ex.: DK Dimos com operação própria
               </text>
             </g>
           </g>
         </svg>
       </figure>
       <div className="hero-art-caption">
-        <span>Parceria assistida · Executor, 2+ revisores e suporte</span>
+        <span>Yuko v1.0 · Comunidade, laboratório e hub</span>
         <a href="/extensoes/" className="studio-badge">
-          Yuko Dev &amp; Make
+          6 Extensões
         </a>
       </div>
     </div>

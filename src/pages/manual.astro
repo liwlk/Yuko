@@ -12,38 +12,38 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
 ---
 
 <BaseLayout
-  title="Manual Institucional v1.0, Termo v1.0 & Glossário — Yuko"
-  description="Acesse o Manual Institucional v1.0 da Yuko, a síntese do Termo v1.0, o quadro de controle, ressalvas jurídicas, linhagem e o glossário filtrável."
-  ogImageAlt="Manual Institucional v1.0 da Yuko, resumo do Termo v1.0 e glossário pesquisável"
+  title="Manual Institucional v1.0 & Glossário — Yuko"
+  description="Leia a síntese do Manual Institucional da Yuko — v1.0 (Edição Inaugural): natureza, linhagem, modelo de hub com DK Dimos, licença MIT, segurança e glossário."
+  ogImageAlt="Manual Institucional v1.0 da Yuko e glossário pesquisável"
   activePath="/manual/"
   footerVariant="compact"
-  nextHref="/"
-  nextLabel="Voltar ao Início →"
+  nextHref="/projetos/"
+  nextLabel="Explorar Projetos →"
 >
   <section class="sub-hero">
     <div class="container">
-      <div class="section-kicker">Documentação de Referência · v1.0</div>
+      <div class="section-kicker">Edição Inaugural · Refundação v1.0</div>
       <h1 class="sub-hero-title">
         Manual Institucional da <span class="accent-word">Yuko</span> — v1.0
       </h1>
       <p class="hero-lead">
-        Boas-vindas à documentação de referência da Yuko: confira o quadro de controle, avisos legais, a trajetória NYX → Expliance → Yuko, a síntese do Termo v1.0 e o glossário filtrável para o dia a dia.
+        Documento público de referência da nova fase da Yuko: comunidade brasileira, laboratório de construção digital e hub de projetos associados. Direto ao ponto, sem burocracia imaginária.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
-        <a href="#termo" class="btn btn-primary">Termo v1.0</a>
-        <a href="#glossario" class="btn btn-tonal">Glossário</a>
-        <a href="#quadro" class="btn btn-tonal">Quadro de Controle</a>
-        <a href="#origem" class="btn btn-outline">Ressalvas &amp; Linhagem</a>
+        <a href="#quadro" class="btn btn-primary">Quadro de Controle</a>
+        <a href="#hub" class="btn btn-tonal">Hub &amp; DK Dimos</a>
+        <a href="#regras" class="btn btn-tonal">MIT &amp; Segurança</a>
+        <a href="#glossario" class="btn btn-outline">Glossário</a>
       </div>
     </div>
   </section>
 
   <!-- Quadro de Controle -->
-  <section id="quadro" class="section" style="padding-top:24px">
+  <section id="quadro" class="section" style="padding-top:24px" aria-labelledby="quadroHeading">
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">Ficha do Documento</div>
-        <h2 class="section-title">Quadro de Controle do Documento</h2>
+        <h2 id="quadroHeading" class="section-title">Quadro de Controle</h2>
       </div>
 
       <div class="control-table-wrap">
@@ -59,12 +59,12 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
     </div>
   </section>
 
-  <!-- Ressalvas, Linhagem & Termo v1.0 -->
-  <section id="origem" class="section">
+  <!-- Premissa, Linhagem, Hub e Regras -->
+  <section id="origem" class="section" aria-labelledby="origemHeading">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">História, Regras Gerais &amp; Termo v1.0</div>
-        <h2 class="section-title">Ressalvas Jurídicas, Linhagem &amp; Modelo Bilateral</h2>
+        <div class="section-kicker">Diretrizes Fundamentais</div>
+        <h2 id="origemHeading" class="section-title">Premissa, Origem, Hub &amp; Regras</h2>
       </div>
 
       <div class="grid-2">
@@ -75,6 +75,13 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
               {card.paragraphs?.map((paragraph) => (
                 <p>{paragraph}</p>
               ))}
+              {card.bullets && card.bullets.length > 0 && (
+                <ul class="clean-list" style="margin-top:8px">
+                  {card.bullets.map((bullet) => (
+                    <li><span>{bullet}</span></li>
+                  ))}
+                </ul>
+              )}
               {card.lineage?.map((entry) => (
                 <p>
                   <strong>{entry.label}:</strong> {entry.text}
@@ -85,7 +92,11 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
                   {card.links.map((link) => (
                     <li>
                       <span>
-                        <a href={link.href}>
+                        <a
+                          href={link.href}
+                          target={link.href.startsWith('http') ? '_blank' : undefined}
+                          rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        >
                           <strong>{link.label}</strong>
                         </a>{' '}
                         — {link.description}
@@ -102,18 +113,18 @@ const glossaryTerms = GLOSSARY_TERMS.map((item) => ({
     </div>
   </section>
 
-  <!-- Glossário Institucional -->
-  <section id="glossario" class="section">
+  <!-- Glossário -->
+  <section id="glossario" class="section" aria-labelledby="glossarioHeading">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Dicionário da Yuko</div>
-        <h2 class="section-title">Termos oficiais do Manual v1.0 &amp; Termo v1.0</h2>
+        <div class="section-kicker">Dicionário da Comunidade</div>
+        <h2 id="glossarioHeading" class="section-title">Glossário da Yuko v1.0</h2>
         <p class="section-desc">
-          Pesquise ou filtre por categoria qualquer termo técnico ou institucional — da chancela coletiva, licença MIT e Termo v1.0 à Regra de Ouro da LGPD.
+          Pesquise ou filtre por categoria os termos usados no dia a dia da comunidade, do lab, do modelo de hub e das regras de segurança.
         </p>
       </div>
 
-      <GlossaryExplorer client:visible terms={glossaryTerms} />
+      <GlossaryExplorer client:idle terms={glossaryTerms} />
     </div>
   </section>
 </BaseLayout>

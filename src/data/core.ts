@@ -1,4 +1,5 @@
 export const DISCORD_INVITE_URL = 'https://discord.gg/a3kSmBDxp3';
+export const GITHUB_REPO_URL = 'https://github.com/liwlk/Yuko';
 
 export type SeedId = 'oslo' | 'terracota' | 'botanico' | 'oceanico' | 'ameixa';
 export type ModeId = 'light' | 'dark';
@@ -34,13 +35,12 @@ export interface ColorSeed {
 }
 
 export const DEFAULT_DESCRIPTION =
-  'Sistemas sob medida para microempresas em implantação gradual: desenvolvedores independentes com revisão 2+, repositório central, LGPD e suporte combinado.';
+  'Comunidade brasileira e laboratório independente de construção digital. Desenvolvedores, IA, design, jogos e projetos associados como a DK Dimos.';
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Início', href: '/' },
-  { label: 'Extensões & Rede', href: '/extensoes/' },
-  { label: 'Como funciona', href: '/ciclo/' },
-  { label: 'Qualidade & LGPD', href: '/governanca/' },
+  { label: 'Projetos', href: '/projetos/' },
+  { label: 'Extensões', href: '/extensoes/' },
   { label: 'Manual v1.0', href: '/manual/' },
 ];
 
@@ -53,10 +53,9 @@ export const COLOR_SEEDS: ColorSeed[] = [
 ];
 
 export const SPLIT_SHORTCUTS: NavItem[] = [
-  { label: 'Extensões & Frentes', href: '/extensoes/' },
-  { label: 'Papéis & Continuidade', href: '/ciclo/#papeis' },
-  { label: 'Qualidade & LGPD', href: '/governanca/' },
-  { label: 'Termo v1.0 (Modelo)', href: '/manual/#termo' },
-  { label: 'Glossário Institucional', href: '/manual/#glossario' },
-  { label: 'Entrar no Discord ↗', href: DISCORD_INVITE_URL, external: true },
+  { label: 'Hub de Projetos & DK Dimos', href: '/projetos/' },
+  { label: 'As 6 Extensões', href: '/extensoes/' },
+  { label: 'Como funcionam as Sprints', href: '/projetos/#sprints' },
+  { label: 'Manual Institucional v1.0', href: '/manual/' },
+  { label: 'Repositório no GitHub ↗', href: GITHUB_REPO_URL, external: true },
 ];

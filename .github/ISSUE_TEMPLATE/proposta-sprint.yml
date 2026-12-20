@@ -1,0 +1,49 @@
+name: Proposta de Sprint (Yuko Work)
+description: Proponha uma missão curta (7–14 dias) ou ferramenta aberta sob licença MIT para construir junto no hub.
+title: "[Sprint] "
+labels: ["sprint"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use este modelo para propor uma entrega curta no **Yuko Work**.
+        **Segurança:** não inclua tokens, senhas, chaves de API ou dados pessoais reais.
+  - type: input
+    id: nome
+    attributes:
+      label: Nome curto da ideia
+      placeholder: "Ex.: Bot simples de boas-vindas para o Discord"
+    validations:
+      required: true
+  - type: dropdown
+    id: extensao
+    attributes:
+      label: Extensão principal
+      options:
+        - "Yuko Dev (Código & Templates MIT)"
+        - "Yuko Inline (IA, Bots & Automações)"
+        - "Yuko Make (Design, UI & Redes)"
+        - "Yuko Place (Comunidade & Jogos)"
+        - "Yuko Work (Infra / Fluxo de Sprint)"
+        - "Yuko Field (Pontes & Colabs)"
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: O que queremos construir e por quê?
+      placeholder: "Descreva em poucas linhas o problema e a primeira versão funcional."
+    validations:
+      required: true
+  - type: textarea
+    id: escopo
+    attributes:
+      label: Escopo enxuto (7 a 14 dias)
+      placeholder: "- Item 1\n- Item 2\n- Critério de pronto (README, zero segredos, licença MIT)"
+    validations:
+      required: true
+  - type: input
+    id: discord
+    attributes:
+      label: Seu @ no Discord (opcional)
+      placeholder: "Ex.: @usuario"

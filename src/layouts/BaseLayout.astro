@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import TopBar from '../components/TopBar.astro';
 import Footer from '../components/Footer.astro';
-import { DEFAULT_DESCRIPTION, DISCORD_INVITE_URL } from '../data/core';
+import { DEFAULT_DESCRIPTION, DISCORD_INVITE_URL, GITHUB_REPO_URL } from '../data/core';
 
 export interface Props {
   title: string;
@@ -28,7 +28,7 @@ const {
   nextHref,
   nextLabel,
   footerSummary,
-  ogImageAlt = 'Símbolo e marca Yuko — Parceria Assistida entre Desenvolvedores Independentes e Microempresas',
+  ogImageAlt = 'Yuko — Comunidade, Laboratório Digital e Hub de Projetos',
   noindex = false,
   faqItems,
 } = Astro.props;
@@ -42,7 +42,7 @@ const normalizedCanonicalPath =
       ? resolvedPath
       : `${resolvedPath}/`;
 const canonicalUrl = new URL(normalizedCanonicalPath, `${siteOrigin}/`).toString();
-const ogImageUrl = new URL('/assets/og-yuko-v2.png', `${siteOrigin}/`).toString();
+const ogImageUrl = new URL('/assets/og-yuko.png', `${siteOrigin}/`).toString();
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -53,7 +53,8 @@ const structuredData = {
       name: 'Yuko',
       url: `${siteOrigin}/`,
       logo: `${siteOrigin}/assets/apple-touch-icon.png`,
-      sameAs: ['https://github.com/liwlk/Yuko', DISCORD_INVITE_URL],
+      description: DEFAULT_DESCRIPTION,
+      sameAs: [GITHUB_REPO_URL, DISCORD_INVITE_URL],
     },
     {
       '@type': 'WebSite',

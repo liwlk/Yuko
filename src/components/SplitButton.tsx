@@ -181,7 +181,12 @@ export default function SplitButton({ mainLabel, mainHref, items }: SplitButtonP
       className="split-btn"
       onBlur={handleContainerFocusOut}
     >
-      <a href={mainHref} className="btn btn-primary split-btn-main">
+      <a
+        href={mainHref}
+        target={/^https?:\/\//.test(mainHref) ? '_blank' : undefined}
+        rel={/^https?:\/\//.test(mainHref) ? 'noopener noreferrer' : undefined}
+        className="btn btn-primary split-btn-main"
+      >
         {mainLabel}
       </a>
 

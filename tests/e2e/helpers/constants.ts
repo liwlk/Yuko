@@ -4,9 +4,8 @@ export const GITHUB_REPO_URL = 'https://github.com/liwlk/Yuko' as const;
 
 export const CANONICAL_ROUTES = [
   '/',
+  '/projetos/',
   '/extensoes/',
-  '/ciclo/',
-  '/governanca/',
   '/manual/',
 ] as const;
 
@@ -54,17 +53,15 @@ export const THEME_COLOR_MAP: Record<SeedId, Record<ModeId, string>> = {
 
 export const NAV_ITEMS = [
   { label: 'Início', href: '/' },
-  { label: 'Extensões & Rede', href: '/extensoes/' },
-  { label: 'Como funciona', href: '/ciclo/' },
-  { label: 'Qualidade & LGPD', href: '/governanca/' },
+  { label: 'Projetos', href: '/projetos/' },
+  { label: 'Extensões', href: '/extensoes/' },
   { label: 'Manual v1.0', href: '/manual/' },
 ] as const;
 
 export const PAGE_ANCHORS: Record<CanonicalRoute, readonly string[]> = {
-  '/': ['atuacao', 'continuidade', 'pilares', 'simulador', 'duvidas', 'manual'],
-  '/extensoes/': ['fundamentos', 'extensoes', 'frentes', 'discord'],
-  '/ciclo/': ['etapas', 'triagem', 'registro', 'papeis', 'modelo-comercial'],
-  '/governanca/': ['arquitetura', 'seguranca', 'privacidade', 'etica'],
+  '/': ['espaco', 'ritmo', 'sprints', 'pilares', 'duvidas', 'comecar'],
+  '/projetos/': ['catalogo', 'sprints', 'associar'],
+  '/extensoes/': ['pilares', 'extensoes', 'estrategia', 'discord'],
   '/manual/': ['quadro', 'origem', 'glossario'],
 };
 
@@ -72,10 +69,11 @@ export const REQUIRED_HEAD_ASSETS = [
   '/favicon.ico',
   '/assets/favicon.svg',
   '/assets/apple-touch-icon.png',
-  '/assets/og-yuko-v2.png',
+  '/assets/og-yuko.png',
 ] as const;
 
 export const FORBIDDEN_LEGACY_ASSETS = [
   '/assets/yuko-logo.jpg',
   '/assets/og-preview.png',
+  '/assets/og-yuko-v2.png',
 ] as const;

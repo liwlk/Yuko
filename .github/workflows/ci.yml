@@ -50,9 +50,8 @@ jobs:
           node --input-type=module -e "import { readFileSync } from 'node:fs'; JSON.parse(readFileSync('vercel.json', 'utf8'));"
           required_files=(
             "dist/index.html"
+            "dist/projetos/index.html"
             "dist/extensoes/index.html"
-            "dist/ciclo/index.html"
-            "dist/governanca/index.html"
             "dist/manual/index.html"
             "dist/404.html"
             "dist/robots.txt"

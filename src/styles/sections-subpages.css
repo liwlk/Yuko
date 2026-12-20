@@ -970,3 +970,234 @@
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Yuko v1.0 — Regra 70/30, Ciclo de Sprints & Hub de Projetos
+   ========================================================================== */
+.ratio-bar-card {
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-ui);
+  border-radius: var(--shape-xl);
+  padding: 20px;
+}
+
+.ratio-bar-track {
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  gap: 12px;
+}
+
+.ratio-segment {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+  border-radius: var(--shape-lg);
+}
+
+.ratio-segment strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.2;
+}
+
+.ratio-segment span {
+  font-size: 0.94rem;
+  opacity: 0.9;
+}
+
+.ratio-social {
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-outline-ui);
+}
+
+.ratio-build {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+/* Ciclo de Sprints em 5 passos (YukoCycleStage) */
+.cycle-stage-card {
+  display: grid;
+  gap: 18px;
+}
+
+.cycle-stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cycle-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--shape-lg);
+  border: 1px solid var(--md-outline-ui);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  cursor: pointer;
+  min-height: 76px;
+  transition: background var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+}
+
+.cycle-tab:hover {
+  background: var(--md-surface-container-high);
+}
+
+.cycle-tab.is-active {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border-color: var(--md-primary);
+}
+
+.cycle-tab-step {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.cycle-tab-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.cycle-stage-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+  padding: 28px;
+  border-radius: var(--shape-xl);
+  border: 1px solid var(--md-outline-ui);
+  background: var(--md-surface-container-low);
+}
+
+.cycle-panel-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  margin: 0 0 10px;
+}
+
+.cycle-panel-summary {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--md-on-surface);
+}
+
+.cycle-panel-detail {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--md-on-surface-variant);
+}
+
+.cycle-panel-output {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--shape-lg);
+  background: var(--md-surface-container-highest);
+  border: 1px solid var(--md-outline-variant);
+}
+
+.cycle-panel-output strong {
+  font-size: 1.05rem;
+  color: var(--md-on-surface);
+}
+
+.cycle-panel-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Hub de Projetos (ProjectHubGrid) */
+.hub-explorer {
+  display: grid;
+  gap: 18px;
+}
+
+.hub-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hub-project-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.hub-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hub-project-note {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--md-on-surface-variant);
+}
+
+.hub-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.hub-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--md-on-surface-variant);
+}
+
+@media (max-width: 900px) {
+  .ratio-bar-track {
+    grid-template-columns: 1fr;
+  }
+  .cycle-stage-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cycle-stage-panel {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cycle-stage-tabs {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-motion="calm"] .cycle-tab {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cycle-tab {
+    transition: none !important;
+  }
+}
