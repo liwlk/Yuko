@@ -1,4 +1,4 @@
-import { DISCORD_INVITE_URL } from './core';
+import { DISCORD_INVITE_URL, GITHUB_REPO_URL, type CardTone } from './core';
 
 export interface HeroMetric {
   value: string;
@@ -9,34 +9,7 @@ export interface HeroTrustSeal {
   label: string;
 }
 
-export interface GovernanceSummaryLink {
-  badge: string;
-  title: string;
-  description: string;
-  href: string;
-  ctaLabel: string;
-}
-
-export interface ContinuityStageItem {
-  index: number;
-  kicker: string;
-  stageLabel: string;
-  title: string;
-  body: string;
-  stageSummary: string;
-  ctaLabel?: string;
-  ctaHref?: string;
-}
-
-export interface HomePillar {
-  variant: 'arch' | 'xl' | 'soft';
-  href: string;
-  title: string;
-  description: string;
-  tag: string;
-}
-
-export interface AudienceCard {
+export interface PillarCard {
   id: string;
   badge: string;
   title: string;
@@ -44,253 +17,235 @@ export interface AudienceCard {
   bullets: string[];
   ctaLabel: string;
   ctaHref: string;
-  ctaVariant: 'outline' | 'primary';
+  ctaVariant: 'primary' | 'outline';
   ctaExternal?: boolean;
-  featured: boolean;
   secondaryCtaLabel?: string;
   secondaryCtaHref?: string;
-  secondaryExternal?: boolean;
+  secondaryCtaExternal?: boolean;
+  featured?: boolean;
 }
 
-export interface FaqLink {
-  label: string;
-  href: string;
+export interface SprintStage {
+  step: string;
+  kicker: string;
+  title: string;
+  summary: string;
+  detail: string;
+  outputLabel: string;
 }
 
-export interface FaqItem {
-  id: string;
+export interface HomeFocusCard {
+  kicker: string;
+  title: string;
+  description: string;
+  tone: CardTone;
+  tag: string;
+}
+
+export interface HomeFaqItem {
   question: string;
   answer: string;
-  links?: readonly FaqLink[];
+}
+
+export interface HomeQuickLink {
+  kicker: string;
+  title: string;
+  description: string;
+  href: string;
+  ctaLabel: string;
+  tone: CardTone;
+  external?: boolean;
 }
 
 export const HERO_METRICS: HeroMetric[] = [
-  { value: '6 Etapas', label: 'Fluxo sem caixa-preta, da triagem ao suporte' },
-  { value: '2+ Revisores', label: 'Nenhuma entrega passa com 1 parecer só' },
-  { value: '5 dias úteis', label: 'Aviso prévio ou troca assistida sem travar' },
+  { value: '6', label: 'extensões organizadoras' },
+  { value: '70/30', label: 'convivência e execução' },
+  { value: 'MIT', label: 'padrão aberto no GitHub' },
 ];
 
 export const HERO_TRUST_SEALS: HeroTrustSeal[] = [
-  { label: 'Código mediante quitação e domínio da empresa' },
-  { label: '2+ revisores independentes' },
-  { label: 'Testes com dados sintéticos (LGPD)' },
-  { label: 'Desligamento assistido sem vendor lock-in' },
+  { label: 'Sem prospecção B2B na Yuko' },
+  { label: 'Zero segredos versionados' },
+  { label: 'Hub com autonomia de associados' },
 ];
 
-export const HOME_GOVERNANCE_LINKS: GovernanceSummaryLink[] = [
+export const SPACE_CARDS: PillarCard[] = [
   {
-    badge: 'Arquitetura · DoD',
-    title: 'Código simples, sem lock-in',
+    id: 'cardComunidade',
+    badge: 'Convivência & Lab',
+    title: 'Yuko — Comunidade & Laboratório Digital',
     description:
-      'Tecnologias maduras, linter, commits semânticos e repositório central sob titularidade da empresa.',
-    href: '/governanca/#arquitetura',
-    ctaLabel: 'Ver DoD e arquitetura →',
-  },
-  {
-    badge: 'Segurança · §10.5',
-    title: 'Defesa contra SQLi, XSS e segredos',
-    description:
-      'HTTPS/TLS, Argon2/bcrypt, arquivo .env.example e auditoria automatizada de dependências.',
-    href: '/governanca/#seguranca',
-    ctaLabel: 'Ver padrões de segurança →',
-  },
-  {
-    badge: 'LGPD · §13.3',
-    title: 'Controladora, Operador e dados sintéticos',
-    description:
-      'A microempresa decide o uso dos dados; desenvolvimento e staging usam apenas dados fictícios.',
-    href: '/governanca/#privacidade',
-    ctaLabel: 'Ver regras de LGPD →',
-  },
-  {
-    badge: 'Ética · §1.2',
-    title: 'Mediação técnica e autonomia',
-    description:
-      'Convivência voluntária no Discord sem vínculo empregatício e mediação de conflitos em 3 passos.',
-    href: '/governanca/#etica',
-    ctaLabel: 'Ver mediação e ética →',
-  },
-];
-
-export const CONTINUITY_STAGES: ContinuityStageItem[] = [
-  {
-    index: 0,
-    kicker: '01 · Triagem & Escopo',
-    stageLabel: 'Escuta clara, sem caixa-preta',
-    title: 'Da escuta ao combinado escrito',
-    body: 'Via Yuko Field (frente de campo) ou acolhimento na rede, avaliamos viabilidade, criticidade operacional e risco antes de fechar um escopo enxuto e legível.',
-    stageSummary: 'Etapas 1–2 · Triagem com critérios objetivos antes da construção',
-  },
-  {
-    index: 1,
-    kicker: '02 · Casa Central',
-    stageLabel: 'Código sempre no repositório central',
-    title: 'Sem código local nem lock-in caro',
-    body: 'Construímos no repositório central, com tecnologias maduras. Rejeitamos arquiteturas pesadas, nuvem cara e senhas ou código salvos apenas no computador local.',
-    stageSummary: 'Etapa 3 · Repositório central compartilhado, sem lock-in e sem código local',
-  },
-  {
-    index: 2,
-    kicker: '03 · Pares & Staging',
-    stageLabel: '2+ revisores e teste antes do ar',
-    title: '2+ pareceres e staging obrigatório',
-    body: 'Ninguém aprova com 1 parecer só: 2+ pares revisam segurança e LGPD. Se falhar no staging (ambiente de testes), volta direto ao executor.',
-    stageSummary: 'Etapas 4–5 · Peer Review (revisão por 2+ pares) e testes em staging antes do aceite',
-  },
-  {
-    index: 3,
-    kicker: '04 · Troca Segura',
-    stageLabel: 'Passagem de bastão organizada',
-    title: 'Suporte nomeado e 5 dias úteis',
-    body: 'Após homologação há Suporte nomeado. Com aviso na issue (registro da tarefa) ou inércia por mais de 5 dias úteis, acessos são revogados e outro par assume.',
-    stageSummary: 'Etapa 6 · Aviso na issue ou inércia por mais de 5 dias úteis gera troca assistida',
-    ctaLabel: 'Ver papéis e continuidade →',
-    ctaHref: '/ciclo/#papeis',
-  },
-];
-
-export const HOME_PILLARS: HomePillar[] = [
-  {
-    variant: 'arch',
-    href: '/extensoes/',
-    title: 'Extensões & Rede Discord',
-    description:
-      'Seis portas públicas — Field (campo), Make (criação), Dev (engenharia), Work (entrega), Place (espaço comunitário) e Inline (automações) — integradas às frentes internas e à convivência voluntária e autônoma no Discord.',
-    tag: 'Ver 6 extensões e Discord →',
-  },
-  {
-    variant: 'xl',
-    href: '/ciclo/',
-    title: 'Ciclo de Entrega Assistida',
-    description:
-      'Fluxo em seis etapas sem caixa-preta: triagem, escopo sintético, construção no repositório central, revisão por 2+ pares, testes em staging (ambiente de testes) com retorno ao executor e suporte nomeado.',
-    tag: 'Explorar as 6 etapas →',
-  },
-  {
-    variant: 'soft',
-    href: '/governanca/',
-    title: 'Simplicidade, Segurança & LGPD',
-    description:
-      'Tecnologias maduras sem dependência de nuvem (lock-in), defesa contra SQLi e XSS (injeção e scripts maliciosos), HTTPS/TLS, Argon2/bcrypt e sem segredos no código. Na LGPD, une Controladora, Operador e dados sintéticos em testes.',
-    tag: 'Ver padrões e LGPD →',
-  },
-];
-
-export const AUDIENCE_CARDS: AudienceCard[] = [
-  {
-    id: 'cardMicroempresa',
-    badge: 'Microempresas Parceiras',
-    title: 'Continuidade sem Caixa-Preta',
-    description:
-      'Receba tecnologia simples sob sua titularidade mediante quitação, com Assinatura Mensal (e Termo Aditivo para módulos sob medida), sem dependência cara de fornecedor (sem lock-in) e com validação coletiva pela rede.',
+      'Casa aberta no Discord para conversar, jogar, trocar referências de IA e código, e tirar experimentos curtos do papel com gente real — sem burocracia corporativa.',
     bullets: [
-      'Triagem honesta (Yuko Field — frente de escuta — ou acolhimento na rede): avaliamos viabilidade, criticidade e risco antes de iniciar',
-      'Escopo enxuto e staging (ambiente de testes): validamos antes da homologação (aprovação final pela empresa); se falhar, volta ao executor',
-      'Chancela de 2+ revisores e Suporte nomeado: nenhuma entrega vai ao ar com 1 parecer só e há desligamento assistido sem retenção de código ou dados',
-      'LGPD na prática: sua empresa atua como Controladora (quem define o uso dos dados); dados reais são proibidos em desenvolvimento e staging',
-    ],
-    ctaLabel: 'Preparar pedido no simulador',
-    ctaHref: '#simulador',
-    ctaVariant: 'primary',
-    featured: false,
-    secondaryCtaLabel: 'Ver Ciclo e Modelo',
-    secondaryCtaHref: '/ciclo/',
-    secondaryExternal: false,
-  },
-  {
-    id: 'cardDesenvolvedor',
-    badge: 'Desenvolvedores Independentes',
-    title: 'Autonomia sem Isolamento',
-    description:
-      'Troque a sustentação solitária pela convivência diária, voluntária e autônoma no Discord — mantendo sua autonomia profissional sem vínculo empregatício ou societário.',
-    bullets: [
-      'DoD (Critério de Pronto) objetivo: linter (verificador automático) na raiz, commits semânticos (padronizados) ligados à issue (registro da tarefa), HTTPS/TLS, Argon2/bcrypt e checagem contra SQLi/XSS e segredos no código',
-      'Peer Review (revisão por pares) e LGPD: atue como Executor, Revisor (2+ pares) ou Suporte; opere sob instrução da Controladora usando apenas dados sintéticos',
-      'Sem código preso no computador local: repositório central obrigatório e sincronização contínua por push (envio de branches, tarefas e decisões, sem senhas no PC)',
-      'Afastamento programado ou 5 dias úteis: avise na issue ao precisar sair; inércia por mais de 5 dias úteis gera revogação de acessos e reatribuição transitória',
+      'Convivência diária em chamadas, jogos e canais técnicos enxutos',
+      'Sprints curtas de 7 a 14 dias nascidas no #mural-de-ideias',
+      'Código, templates e bots comunitários sob licença MIT no GitHub',
+      'Reputação construída publicando artefatos úteis, não promessas',
     ],
     ctaLabel: 'Entrar no Discord ↗',
     ctaHref: DISCORD_INVITE_URL,
     ctaVariant: 'primary',
     ctaExternal: true,
-    featured: false,
-    secondaryCtaLabel: 'Ver padrões & DoD',
-    secondaryCtaHref: '/governanca/',
-    secondaryExternal: false,
+    secondaryCtaLabel: 'Ver projetos do hub',
+    secondaryCtaHref: '/projetos/',
+    featured: true,
+  },
+  {
+    id: 'cardAssociado',
+    badge: 'Projeto Associado',
+    title: 'DK Dimos — Sites & Infraestrutura Digital',
+    description:
+      'Exemplo real do modelo de hub: a DK Dimos atua de forma independente na formulação de sites e infraestrutura digital de alta performance para microempresas.',
+    bullets: [
+      'Marca, atendimento, precificação e contratos próprios da DK Dimos',
+      'Espaço isolado na categoria PARCEIROS dentro do Discord da Yuko',
+      'Deixa a comunidade livre para focar em código aberto, IA e cultura',
+      'Novos projetos associados seguem as mesmas regras de separação',
+    ],
+    ctaLabel: 'Conhecer no Discord ↗',
+    ctaHref: DISCORD_INVITE_URL,
+    ctaVariant: 'outline',
+    ctaExternal: true,
+    secondaryCtaLabel: 'Regras de associação',
+    secondaryCtaHref: '/manual/#hub',
   },
 ];
 
-export const HOME_FAQ_ITEMS: FaqItem[] = [
+export const SPRINT_STAGES: SprintStage[] = [
   {
-    id: 'faq-modelo-comercial',
-    question: 'Como funciona a cobrança e por que não há valores fixos em R$ no site?',
-    answer:
-      'Pelo Termo v1.0, o atendimento segue o modelo de Assinatura Mensal (Mensalidade-Base), paga diretamente à pessoa desenvolvedora contratada (Pix, boleto ou transferência), cobrindo implantação da solução-base, manutenção preventiva e corretiva, atualizações leves combinadas e apoio com domínio e HTTPS. Demandas complexas ou módulos sob medida entram por Termo Aditivo com orçamento próprio. Como cada escopo varia e o acordo é bilateral, o site não publica tabela fixa em reais.',
-    links: [
-      { label: 'Modelo comercial no Ciclo', href: '/ciclo/#modelo-comercial' },
-      { label: 'Resumo do Termo v1.0', href: '/manual/#termo' },
-    ],
+    step: '01',
+    kicker: 'Yuko Work',
+    title: 'Ideia no mural',
+    summary:
+      'Qualquer membro propõe uma ferramenta, experimento de IA, bot ou melhoria em poucas linhas no fórum #mural-de-ideias.',
+    detail: 'Tags simples separam o que está em Ideia, Buscando apoio, Em build ou Lançado.',
+    outputLabel: 'Post objetivo no fórum',
   },
   {
-    id: 'faq-contrato-bilateral',
-    question: 'Quem assina o contrato e qual é o papel jurídico da Yuko?',
-    answer:
-      'O contrato é estritamente bilateral entre a Microempresa (Contratante) e a pessoa desenvolvedora executora (Contratada). A Yuko é uma comunidade técnica em implantação gradual que oferece chancela metodológica, revisão por 2+ pares, auditoria do manual e mediação técnica amigável — não figura como fornecedora jurídica nem assume solidariedade civil, trabalhista, societária ou tributária. Desenvolvedores atuam de forma voluntária e autônoma, sem vínculo empregatício.',
-    links: [
-      { label: 'Resumo do Termo v1.0', href: '/manual/#termo' },
-      { label: 'Mediação ética e autonomia', href: '/governanca/#etica' },
-    ],
+    step: '02',
+    kicker: 'Formação',
+    title: 'Grupo rápido',
+    summary:
+      'Quem se interessa entra no tópico, define quem puxa a frente e abre um canal temporário junto com o repositório.',
+    detail: 'Sem processos pesados: só o suficiente para todo mundo saber o que precisa sair.',
+    outputLabel: 'Canal temporário + repo',
   },
   {
-    id: 'faq-titularidade-saida',
-    question: 'Quem é dono do domínio, servidor e código-fonte se a parceria terminar?',
-    answer:
-      'Domínios, servidores e contas de terceiros permanecem sempre sob titularidade da microempresa. Mediante quitação regular, o código-fonte original feito sob medida pertence exclusivamente à empresa contratante (§9.1), enquanto bibliotecas e componentes comunitários adotam a licença MIT com uso gratuito, permanente e irrevogável para aquela solução (§9.2). A rescisão ocorre sem multa punitiva mediante o aviso prévio formal combinado em contrato (§8.1) e inclui Desligamento Assistido sem vendor lock-in (§8.3): entrega de código compactado, esquema de banco, dados brutos, acessos, DNS e roteiro de transição (material orientativo, não substitui assessoria jurídica, §12.1).',
-    links: [
-      { label: 'Titularidade e saída no Termo v1.0', href: '/manual/#termo' },
-      { label: 'Arquitetura sem lock-in', href: '/governanca/#arquitetura' },
-    ],
+    step: '03',
+    kicker: 'Execução',
+    title: 'Build curto',
+    summary:
+      'Ciclo enxuto de 7 a 14 dias focado em colocar uma versão real e testável no ar em vez de planejar indefinidamente.',
+    detail: 'Usamos apenas dados fictícios/sintéticos durante desenvolvimento e testes.',
+    outputLabel: 'Versão funcional',
   },
   {
-    id: 'faq-suporte-continuidade',
-    question: 'Como funciona o suporte após o lançamento e o que acontece se quem desenvolveu precisar sair?',
-    answer:
-      'Durante toda a vigência da assinatura mensal ativa, a correção de defeitos técnicos e inconformidades não tem cobrança extra, seguindo os canais e janelas combinados no contrato bilateral. Como o código fica em repositório central desde o início, se o responsável precisar se afastar com aviso na issue (registro da tarefa) ou permanecer inerte por mais de 5 dias úteis, os acessos são revogados e outro par da rede assume a continuidade de forma assistida.',
-    links: [
-      { label: 'Papéis e troca assistida', href: '/ciclo/#papeis' },
-      { label: 'Glossário v1.0', href: '/manual/#glossario' },
-    ],
+    step: '04',
+    kicker: 'Qualidade',
+    title: 'Revisão leve',
+    summary:
+      'Um ou dois pares conferem se o projeto funciona, se o README explica como usar e se não há tokens ou credenciais expostas.',
+    detail: 'Crítica sempre técnica e respeitosa, voltada ao código e à clareza.',
+    outputLabel: 'Validação sem segredos',
   },
   {
-    id: 'faq-triagem-prazos',
-    question: 'Todo pedido enviado é aceito e existe prazo fixo de resposta na triagem?',
-    answer:
-      'Não há aceite automático nem SLA ou prazo fixo publicado para a primeira resposta nesta fase de implantação gradual (§1.3). Na triagem (§8.1), um pedido pode ser formalmente recusado por 4 critérios objetivos: (1) falta de aderência ao escopo enxuto ou ao Manual v1.0; (2) indisponibilidade voluntária da rede (sem Executor ou 2+ Revisores na stack); (3) criticidade operacional incompatível com a capacidade voluntária; ou (4) risco técnico elevado, dependência proprietária (lock-in) ou desconformidade com a LGPD. Em caso de recusa ou repriorização, a rede informa com transparência e oferece orientação técnica.',
-    links: [
-      { label: 'Critérios de triagem e recusa', href: '/ciclo/#triagem' },
-      { label: 'Glossário v1.0', href: '/manual/#glossario' },
-    ],
+    step: '05',
+    kicker: 'Vitrine',
+    title: 'Publicação e fechamento',
+    summary:
+      'Entrega publicada no GitHub (padrão MIT), registrada no hub do site, compartilhada em público e canal temporário arquivado.',
+    detail: 'Créditos de autoria preservados para cada participante da sprint.',
+    outputLabel: 'Artefato aberto no ar',
+  },
+];
+
+export const HOME_PILLARS: HomeFocusCard[] = [
+  {
+    kicker: 'Yuko Inline & Dev',
+    title: 'IA aplicada & código aberto',
+    description:
+      'Agentes, automações, workflows, bots de Discord, templates web e utilitários enxutos publicados sob licença MIT para qualquer pessoa usar e aprender.',
+    tone: 'tonal-primary',
+    tag: 'GitHub · MIT',
   },
   {
-    id: 'faq-entrada-sem-discord',
-    question: 'Não uso Discord ou tenho dúvidas sobre privacidade no simulador: como proceder?',
-    answer:
-      'O simulador monta o resumo 100% no seu navegador sem envio automático, e você não deve inserir CPF, senhas ou dados pessoais de clientes. Após gerar o resumo local, há um canal complementar opcional via /api/triagem mediante marcação explícita de consentimento LGPD para emitir protocolo inicial (com guarda anti-PII), mantendo o fallback permanente: baixar o arquivo .txt ou copiar o texto para encaminhar via Yuko Field, indicação de participante ou nos Canais Institucionais e Gerais do Discord (§8.1).',
-    links: [
-      { label: 'Privacidade e LGPD', href: '/governanca/#privacidade' },
-      { label: 'Canais na Rede Discord', href: '/extensoes/#discord' },
-    ],
+    kicker: 'Yuko Place',
+    title: 'Cultura Discord & jogos',
+    description:
+      'A retenção real vem de convivência diária: partidas, calls abertas, referências e networking leve entre pessoas que também gostam de criar.',
+    tone: 'default',
+    tag: '70% Convivência',
   },
   {
-    id: 'faq-entrada-desenvolvedores',
-    question: 'Como desenvolvedores independentes ingressam e são habilitados para revisão 2+ na rede?',
+    kicker: 'Yuko Make & Field',
+    title: 'Design, redes & pontes',
+    description:
+      'Identidade minimalista, build in public em formatos curtos e colabs com outros servidores e projetos associados sem anúncios frios.',
+    tone: 'tonal-secondary',
+    tag: 'Hub, não Ilha',
+  },
+];
+
+export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
+  {
+    question: 'A Yuko é uma agência ou empresa de desenvolvimento?',
     answer:
-      'O ingresso é voluntário e gratuito pelos Canais Institucionais e Gerais do servidor da Yuko no Discord (ou via envio da ficha no simulador). Participantes escolhem atuar como Executor, Revisor (mínimo de 2+ pares por entrega) ou Suporte, seguindo o DoD (Critério de Pronto §10.2–10.5): repositório central sem código ou senhas locais, linter (verificador automático), commits semânticos (incluindo feat, fix, refactor, chore e docs), arquivo modelo .env.example, auditoria automatizada de dependências antes de encerrar testes e proibição de dados reais de clientes fora da produção. Para atuar como revisor 2+, exige-se: domínio comprovado da stack, adesão ao Manual v1.0 e DoD, independência em relação ao Executor do projeto e validação técnica por pares.',
-    links: [
-      { label: 'Critérios de papéis e revisão 2+', href: '/ciclo/#papeis' },
-      { label: 'DoD e arquitetura', href: '/governanca/#arquitetura' },
-      { label: 'Segurança de código e dependências', href: '/governanca/#seguranca' },
-      { label: 'Ética e autonomia sem vínculo', href: '/governanca/#etica' },
-    ],
+      'Não. A Yuko é uma comunidade brasileira e laboratório independente de construção digital em formato de hub. Ela não vende serviços nem prospecta clientes — iniciativas comerciais como a DK Dimos operam como projetos associados com marca, atendimento e contratos próprios.',
+  },
+  {
+    question: 'Preciso saber programar para entrar no Discord?',
+    answer:
+      'Não. Além de desenvolvedores, o servidor reúne pessoas ligadas a design, vídeo, redes sociais, IA, automação e jogos. Você pode só conversar, jogar e acompanhar o que está sendo construído.',
+  },
+  {
+    question: 'Como funciona um projeto associado como a DK Dimos?',
+    answer:
+      'Projetos associados são iniciativas independentes mantidas por membros ou parceiros. Eles ganham espaço isolado na categoria PARCEIROS do Discord e cartão próprio em /projetos/, sem falar em nome da Yuko nem vincular a comunidade a obrigações comerciais.',
+  },
+  {
+    question: 'O que significa a Regra 70/30?',
+    answer:
+      'Cerca de 70% da energia diária da comunidade vai para convivência, jogos, calls e troca leve — o que mantém o servidor vivo. Os outros 30% viram execução pública em ciclos curtos (um artefato aberto a cada 2 a 4 semanas).',
+  },
+  {
+    question: 'Como proponho uma ideia ou sprint temporária?',
+    answer:
+      'Basta abrir um tópico no fórum #mural-de-ideias no Discord ou usar o template Proposta de Sprint no GitHub. Se mais alguém se interessar, abrimos um canal temporário para executar em 7 a 14 dias.',
+  },
+  {
+    question: 'Qual licença é usada nos projetos da Yuko?',
+    answer:
+      'Projetos comunitários criados diretamente sob a bandeira Yuko adotam preferencialmente licença MIT. Projetos associados (como a DK Dimos) e obras pessoais divulgadas em #showcase preservam a titularidade definida por seus autores.',
+  },
+];
+
+export const HOME_QUICK_LINKS: HomeQuickLink[] = [
+  {
+    kicker: 'Hub de Projetos',
+    title: 'Explore projetos e associados',
+    description:
+      'Filtre o que é sprint aberta, código comunitário MIT ou projeto associado com operação própria — como a DK Dimos.',
+    href: '/projetos/',
+    ctaLabel: 'Abrir /projetos/ →',
+    tone: 'tonal-primary',
+  },
+  {
+    kicker: 'Ecossistema',
+    title: 'Conheça as 6 extensões',
+    description:
+      'Entenda como Place, Dev, Inline, Make, Work e Field organizam a comunidade sem criar burocracia desnecessária.',
+    href: '/extensoes/',
+    ctaLabel: 'Ver extensões →',
+    tone: 'default',
+  },
+  {
+    kicker: 'Código Aberto',
+    title: 'Repositório oficial no GitHub',
+    description:
+      'Acompanhe o código deste portal, templates de sprint e futuros utilitários abertos publicados sob licença MIT.',
+    href: GITHUB_REPO_URL,
+    ctaLabel: 'Abrir GitHub ↗',
+    tone: 'tonal-secondary',
+    external: true,
   },
 ];

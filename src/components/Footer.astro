@@ -1,5 +1,5 @@
 ---
-import { DISCORD_INVITE_URL, NAV_ITEMS } from '../data/core';
+import { DISCORD_INVITE_URL, GITHUB_REPO_URL, NAV_ITEMS } from '../data/core';
 import YukoMark from './YukoMark.astro';
 
 export interface Props {
@@ -23,41 +23,33 @@ const normalizedPath =
 
 const PAGE_ANCHORS: Record<string, Array<{ href: string; label: string }>> = {
   '/': [
-    { href: '#atuacao', label: 'Parceria Assistida' },
-    { href: '#continuidade', label: 'Continuidade na Prática' },
-    { href: '#pilares', label: 'Pilares da rede' },
-    { href: '#simulador', label: 'Simulador' },
+    { href: '#espaco', label: 'Comunidade & Hub' },
+    { href: '#ritmo', label: 'Regra 70/30' },
+    { href: '#sprints', label: 'Ciclo de Sprints' },
+    { href: '#pilares', label: 'Frentes em Foco' },
     { href: '#duvidas', label: 'Dúvidas Frequentes' },
-    { href: '#manual', label: 'Manual & Discord' },
+    { href: '#comecar', label: 'Discord & GitHub' },
+  ],
+  '/projetos/': [
+    { href: '#catalogo', label: 'Catálogo do Hub' },
+    { href: '#sprints', label: 'Sprints em 5 Passos' },
+    { href: '#associar', label: 'Projetos Associados' },
   ],
   '/extensoes/': [
-    { href: '#fundamentos', label: 'Fundamentos & Identidade' },
+    { href: '#pilares', label: 'Yukon, Oslo & Verona' },
     { href: '#extensoes', label: '6 Extensões' },
-    { href: '#frentes', label: '6 Frentes' },
-    { href: '#discord', label: 'Discord' },
-  ],
-  '/ciclo/': [
-    { href: '#etapas', label: '6 Etapas' },
-    { href: '#triagem', label: 'Critérios de Triagem' },
-    { href: '#registro', label: 'Ficha do Projeto' },
-    { href: '#papeis', label: 'Papéis' },
-    { href: '#modelo-comercial', label: 'Modelo Comercial' },
-  ],
-  '/governanca/': [
-    { href: '#arquitetura', label: 'Qualidade & Arquitetura' },
-    { href: '#seguranca', label: 'Segurança' },
-    { href: '#privacidade', label: 'Privacidade & LGPD' },
-    { href: '#etica', label: 'Mediação & Autonomia' },
+    { href: '#estrategia', label: 'Focos & Referência' },
+    { href: '#discord', label: 'Estrutura Discord' },
   ],
   '/manual/': [
     { href: '#quadro', label: 'Quadro de Controle' },
-    { href: '#origem', label: 'Ressalvas & Termo v1.0' },
+    { href: '#origem', label: 'Premissa, Hub & Regras' },
     { href: '#glossario', label: 'Glossário' },
   ],
   '/404/': [
     { href: '#inicio-pagina', label: 'Topo da página' },
-    { href: '/#atuacao', label: 'Parceria Assistida' },
-    { href: '/#simulador', label: 'Simulador' },
+    { href: '/', label: 'Página Inicial' },
+    { href: '/projetos/', label: 'Hub de Projetos' },
     { href: '/manual/', label: 'Manual v1.0' },
   ],
 };
@@ -71,8 +63,8 @@ const resolvedAnchors =
 
 const defaultSummary =
   variant === 'monument'
-    ? 'Comunidade técnica brasileira em implantação gradual que une desenvolvedores independentes (atuação voluntária e autônoma, sem vínculo empregatício ou societário) e microempresas em parceria assistida: validação por 2+ pares, repositório central sem lock-in e continuidade organizada.'
-    : 'Comunidade técnica em implantação gradual que une desenvolvedores independentes (sem vínculo empregatício ou societário) e microempresas em parceria assistida, com revisão por 2+ pares, repositório central e continuidade.';
+    ? 'Comunidade brasileira e laboratório independente de construção digital em formato de hub de projetos. Convivência diária no Discord, código aberto sob licença MIT e projetos associados independentes como a DK Dimos.'
+    : 'Comunidade brasileira e laboratório digital em formato de hub: Discord ativo, código aberto MIT e projetos associados com operação própria (como a DK Dimos).';
 
 const resolvedSummary = summary ?? defaultSummary;
 const isMonument = variant === 'monument';
@@ -98,10 +90,10 @@ const isMonument = variant === 'monument';
 
       <div class="footer-cols">
         <div>
-          <div class="footer-col-title">{isMonument ? 'Navegação' : 'Subpáginas'}</div>
+          <div class="footer-col-title">{isMonument ? 'Navegação' : 'Páginas'}</div>
           <nav
             class="footer-col-links"
-            aria-label={isMonument ? 'Navegação institucional' : 'Subpáginas'}
+            aria-label={isMonument ? 'Navegação institucional' : 'Páginas do portal'}
           >
             {NAV_ITEMS.map((item) => (
               <a
@@ -117,6 +109,13 @@ const isMonument = variant === 'monument';
               rel="noopener noreferrer"
             >
               Discord Oficial ↗
+            </a>
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub (MIT) ↗
             </a>
           </nav>
         </div>
@@ -136,7 +135,7 @@ const isMonument = variant === 'monument';
       <div class="footer-monument">
         <div class="footer-monument-head">
           <span class="footer-ref-kicker">
-            Comunidade Técnica Brasileira · Chancela Coletiva
+            Comunidade &amp; Laboratório Digital · Licença MIT
           </span>
           <div class="footer-monument-logo" aria-hidden="true">
             <YukoMark size={32} />
@@ -147,17 +146,21 @@ const isMonument = variant === 'monument';
 
         <div class="footer-monument-sub">
           <span class="footer-monument-tagline">
-            Trabalho individual validado coletivamente · Sem caixa-preta, sem isolamento
+            Menos burocracia imaginária · Mais conversa real, código aberto e projetos no ar
           </span>
         </div>
       </div>
     )}
 
     <div class="footer-inner">
-      <span><strong>Yuko</strong> · Manual Institucional v1.0</span>
+      <span><strong>Yuko</strong> · Manual Institucional v1.0 · MIT</span>
       <div class="footer-links">
         {isMonument ? (
-          <a href="#inicio-pagina">Topo</a>
+          <>
+            <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">Discord ↗</a>
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="#inicio-pagina">Topo</a>
+          </>
         ) : (
           <>
             {NAV_ITEMS.map((item) => (

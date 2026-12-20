@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectHubGrid from '../components/ProjectHubGrid';
+import YukoCycleStage from '../components/YukoCycleStage';
+import {
+  ASSOCIATION_CRITERIA,
+  DISCORD_INVITE_URL,
+  GITHUB_REPO_URL,
+  HUB_PROJECTS,
+  SPRINT_STAGES,
+} from '../data/yuko';
+---
+
+<BaseLayout
+  title="Hub de Projetos, Sprints & Associados — Yuko"
+  description="Explore os projetos abertos sob licença MIT, as sprints em aberto e os projetos associados independentes da Yuko — incluindo a DK Dimos."
+  ogImageAlt="Hub de Projetos da Yuko — Open Source, Sprints e Projetos Associados"
+  activePath="/projetos/"
+  footerVariant="compact"
+  nextHref="/extensoes/"
+  nextLabel="Ver 6 Extensões →"
+>
+  <section class="sub-hero">
+    <div class="container">
+      <div class="section-kicker">Hub de Desenvolvimento · v1.0</div>
+      <h1 class="sub-hero-title">
+        Projetos, <span class="accent-word">sprints</span> &amp; associados
+      </h1>
+      <p class="hero-lead">
+        O que está no ar, o que está em aberto para construir junto e os projetos independentes que orbitam o hub — como a DK Dimos, com operação, atendimento e contratos próprios.
+      </p>
+      <div class="hero-actions" style="margin-bottom:0">
+        <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
+        <a href="#sprints" class="btn btn-tonal">Como funcionam as sprints</a>
+        <a
+          href={`${GITHUB_REPO_URL}/issues/new/choose`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline"
+        >
+          Propor ideia no GitHub ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo do Hub -->
+  <section id="catalogo" class="section" style="padding-top:24px" aria-labelledby="catalogoHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Vitrine Real</div>
+        <h2 id="catalogoHeading" class="section-title">Catálogo do Hub</h2>
+        <p class="section-desc">
+          Sem projetos fictícios: listamos apenas iniciativas reais e espaços oficialmente abertos. Projetos associados carregam selo próprio para deixar clara a separação entre marcas.
+        </p>
+      </div>
+
+      <ProjectHubGrid client:visible projects={HUB_PROJECTS} />
+    </div>
+  </section>
+
+  <!-- Ciclo de Sprints -->
+  <section id="sprints" class="section" aria-labelledby="sprintsPageHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Yuko Work</div>
+        <h2 id="sprintsPageHeading" class="section-title">Ciclo leve em 5 passos</h2>
+        <p class="section-desc">
+          Qualquer membro pode propor uma tarefa em comum de 7 a 14 dias. O foco é tirar uma versão real do papel, revisar entre pares sem burocracia e publicar aberto.
+        </p>
+      </div>
+
+      <YukoCycleStage client:visible stages={SPRINT_STAGES} />
+    </div>
+  </section>
+
+  <!-- Projetos Associados -->
+  <section id="associar" class="section" aria-labelledby="associarHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Yuko Field · Parcerias</div>
+        <h2 id="associarHeading" class="section-title">Como associar um projeto ao hub</h2>
+        <p class="section-desc">
+          Projetos independentes mantidos por membros ou parceiros podem ocupar espaço próprio na categoria PARCEIROS do Discord e aparecer identificados aqui no portal.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="m3-card">
+          <div>
+            <h3 style="margin-bottom:10px">Critérios essenciais</h3>
+            <ul class="clean-list">
+              {ASSOCIATION_CRITERIA.map((criterion) => (
+                <li><span>{criterion}</span></li>
+              ))}
+            </ul>
+          </div>
+          <span class="card-code">Autonomia total · Separação entre marcas</span>
+        </article>
+
+        <article class="m3-card tonal-secondary">
+          <div>
+            <div class="section-kicker" style="margin-bottom:6px">Referência ativa</div>
+            <h3 style="margin-bottom:10px">DK Dimos no ecossistema</h3>
+            <p>
+              A DK Dimos foca na formulação de sites e infraestrutura digital de alta performance para microempresas. Toda prospecção, precificação, atendimento e contrato pertencem à DK Dimos — deixando a Yuko dedicada à comunidade e à construção aberta.
+            </p>
+          </div>
+          <div class="hero-actions" style="margin-top:auto; margin-bottom:0">
+            <a
+              href={DISCORD_INVITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-sm"
+            >
+              Entrar no Discord ↗
+            </a>
+            <a href="/manual/#hub" class="btn btn-outline btn-sm">Ler no Manual v1.0</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,244 +1,181 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { DISCORD_INVITE_URL } from '../data/core';
 import {
+  BRAND_PILLARS,
   DISCORD_CHANNELS,
-  EXTENSIONS_LIST,
-  EXTENSIONS_VS_FRONTS,
-  IDENTITY_PILLARS,
-  ILLUSTRATIVE_DEMAND_EXAMPLE,
-  INTERNAL_FRONTS,
-  LINEAGE_STAGES,
-  VISUAL_RULES,
-} from '../data/pages';
-
-const frontColA = INTERNAL_FRONTS.slice(0, 3);
-const frontColB = INTERNAL_FRONTS.slice(3);
-const channelItems = DISCORD_CHANNELS.filter((item) => item.kind === 'channel');
-const guidelineItems = DISCORD_CHANNELS.filter((item) => item.kind === 'guideline');
+  DISCORD_INVITE_URL,
+  DISCORD_ROLES,
+  EXTENSIONS,
+  FOCUS_SCOPES,
+  REFERENCE_STRATEGY,
+} from '../data/yuko';
 ---
 
 <BaseLayout
-  title="6 Extensões, 6 Frentes, Identidade & Discord — Yuko"
-  description="Diferença entre as 6 extensões públicas e as 6 frentes internas da Yuko, pilares Yukon, Oslo e Verona e convite voluntário ao Discord."
-  ogImageAlt="Identidade Yukon, Oslo e Verona, 6 extensões públicas, 6 frentes internas e convite ao Discord da Yuko"
+  title="As 6 Extensões, Estratégia & Discord — Yuko"
+  description="Conheça as 6 extensões da Yuko (Place, Dev, Inline, Make, Work e Field), os pilares Yukon/Oslo/Verona, a estratégia Hub não Ilha e a estrutura do Discord."
+  ogImageAlt="As 6 extensões e arquitetura do servidor Discord da Yuko"
   activePath="/extensoes/"
   footerVariant="compact"
-  nextHref="/ciclo/"
-  nextLabel="Avançar para Ciclo & Papéis →"
+  nextHref="/manual/"
+  nextLabel="Ler Manual v1.0 →"
 >
   <section class="sub-hero">
     <div class="container">
-      <div class="section-kicker">Identidade, Portas Públicas &amp; Comunidade</div>
+      <div class="section-kicker">Ecossistema · v1.0</div>
       <h1 class="sub-hero-title">
-        Identidade, Extensões &amp; <span class="accent-word">Rede</span>
+        Seis extensões, uma só <span class="accent-word">comunidade</span>
       </h1>
       <p class="hero-lead">
-        Conheça os pilares da marca, a identidade visual monocromática, a diferença entre as 6 extensões públicas em implantação gradual e as 6 frentes internas, e o convite voluntário ao servidor Discord.
+        Sem fragmentar a marca nem criar burocracia: seis frentes modulares organizam convivência, código aberto, IA, design, sprints temporárias e projetos associados.
       </p>
       <div class="hero-actions" style="margin-bottom:0">
-        <a href="#extensoes" class="btn btn-primary">6 Extensões</a>
-        <a href="#fundamentos" class="btn btn-tonal">Fundamentos &amp; Identidade</a>
-        <a href="#frentes" class="btn btn-tonal">6 Frentes</a>
-        <a href="#discord" class="btn btn-outline">Convite ao Discord</a>
+        <a href="#extensoes" class="btn btn-primary">Ver as 6 extensões</a>
+        <a href="#discord" class="btn btn-tonal">Estrutura do Discord</a>
+        <a href="#estrategia" class="btn btn-outline">Hub, não Ilha</a>
       </div>
     </div>
   </section>
 
-  <!-- Fundamentos, Diretrizes Visuais e Trajetória Histórica -->
-  <section id="fundamentos" class="section" style="padding-top:24px">
+  <!-- Pilares Yukon / Oslo / Verona -->
+  <section id="pilares" class="section" style="padding-top:24px" aria-labelledby="pilaresBrandHeading">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Fundamentos &amp; Identidade</div>
-        <h2 class="section-title">Pilares da marca, diretrizes visuais e origem</h2>
+        <div class="section-kicker">Identidade</div>
+        <h2 id="pilaresBrandHeading" class="section-title">Yukon, Oslo &amp; Verona</h2>
         <p class="section-desc">
-          Valores conceituais, padrão monocromático de alto contraste e a trajetória histórica de maturação que originou a Yuko.
+          O nome nasce de Yukon (Canadá), a estética segue o minimalismo monocromático de Oslo e o cuidado com registro vem de Verona.
         </p>
       </div>
 
-      <div class="lab-panel">
-        <div class="fundamentos-group">
-          <h3>Pilares da Marca (Yukon, Oslo &amp; Verona)</h3>
-          <div class="grid-3">
-            {IDENTITY_PILLARS.map((pillar) => (
-              <div class="fundamentos-subcard">
-                <h4>{pillar.title}</h4>
-                <p>{pillar.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="fundamentos-group">
-          <h3>Diretrizes Visuais &amp; Marca Monocromática</h3>
-          <div class="grid-3">
-            {VISUAL_RULES.map((rule) => (
-              <div class="fundamentos-subcard">
-                <h4>{rule.title}</h4>
-                <p>{rule.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="fundamentos-group fundamentos-lineage">
-          <h3>Trajetória Histórica de Maturação (NYX → Expliance → Yuko)</h3>
-          <div class="grid-3">
-            {LINEAGE_STAGES.map((stage) => (
-              <div class="fundamentos-subcard">
-                <h4>{stage.title}</h4>
-                <p>{stage.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+      <div class="grid-3">
+        {BRAND_PILLARS.map((pillar) => (
+          <article class={pillar.tone === 'default' ? 'm3-card' : `m3-card ${pillar.tone}`}>
+            <div>
+              <div class="section-kicker" style="margin-bottom:6px">{pillar.origin}</div>
+              <h3 style="margin-bottom:8px">{pillar.name}</h3>
+              <p>{pillar.text}</p>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- Sistema de Extensões -->
-  <section id="extensoes" class="section">
+  <!-- 6 Extensões -->
+  <section id="extensoes" class="section" aria-labelledby="extensoesHeading">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Portas Públicas vs. Engrenagens Internas</div>
-        <h2 class="section-title">6 extensões como portas públicas da Yuko</h2>
+        <div class="section-kicker">Sistema Modular</div>
+        <h2 id="extensoesHeading" class="section-title">As 6 Extensões da Yuko</h2>
         <p class="section-desc">
-          As 6 extensões são as portas públicas e ferramentas da marca Yuko para microempresas e desenvolvedores — evoluem em implantação gradual, enquanto as 6 frentes internas organizam as disciplinas técnicas nos bastidores.
+          Nenhuma extensão precisa operar lotada o tempo todo: elas funcionam como prateleiras organizadoras ativadas conforme o interesse real dos membros.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {EXTENSIONS.map((ext) => (
+          <article class={ext.tone === 'default' ? 'm3-card' : `m3-card ${ext.tone}`}>
+            <div>
+              <span class="studio-badge">{ext.tag}</span>
+              <h3 style="margin-top:12px; margin-bottom:8px">{ext.name}</h3>
+              <p>{ext.role}</p>
+            </div>
+            <span class="card-code">{ext.examples}</span>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Escopos & Estratégia para Virar Referência -->
+  <section id="estrategia" class="section" aria-labelledby="estrategiaHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Estratégia · Referência</div>
+        <h2 id="estrategiaHeading" class="section-title">Focos atuais &amp; estratégia “Hub, não Ilha”</h2>
+        <p class="section-desc">
+          Estar presente nos ambientes certos publicando artefatos úteis — sem tentar abraçar tudo antes da hora.
         </p>
       </div>
 
       <div class="grid-2" style="margin-bottom:20px">
-        {EXTENSIONS_VS_FRONTS.map((item) => (
-          <article class={item.tone === 'default' ? 'm3-card' : `m3-card ${item.tone}`}>
-            <span class="stage-step-badge">{item.badge}</span>
+        {FOCUS_SCOPES.map((item) => (
+          <article class="m3-card">
             <div>
-              <h3 style="margin-bottom:8px">{item.title}</h3>
+              <span class="card-code">{item.tag}</span>
+              <h3 style="margin-top:10px; margin-bottom:8px">{item.title}</h3>
               <p>{item.description}</p>
             </div>
           </article>
         ))}
       </div>
 
-      <article class="m3-card tonal-tertiary" style="margin-bottom:24px">
-        <span class="stage-step-badge">{ILLUSTRATIVE_DEMAND_EXAMPLE.badge}</span>
-        <div>
-          <h3 style="margin-bottom:8px">{ILLUSTRATIVE_DEMAND_EXAMPLE.title}</h3>
-          <p style="margin-bottom:10px">{ILLUSTRATIVE_DEMAND_EXAMPLE.scenario}</p>
-          <ul class="clean-list">
-            <li>
-              <span>
-                <strong>Pelas Extensões (portas públicas):</strong> {ILLUSTRATIVE_DEMAND_EXAMPLE.extensionsFlow}
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong>Pelas Frentes (bastidores técnicos):</strong> {ILLUSTRATIVE_DEMAND_EXAMPLE.frontsFlow}
-              </span>
-            </li>
-          </ul>
-          <p style="margin-top:10px;font-size:0.88rem">
-            <strong>Aviso de transparência:</strong> {ILLUSTRATIVE_DEMAND_EXAMPLE.disclaimer}
-          </p>
-        </div>
-      </article>
-
-      <div class="grid-3">
-        {EXTENSIONS_LIST.map((ext) => (
-          <article class={ext.tone === 'default' ? 'm3-card' : `m3-card ${ext.tone}`}>
+      <div class="grid-2">
+        {REFERENCE_STRATEGY.map((pillar) => (
+          <article class="m3-card tonal-secondary">
             <div>
-              <h3 style="margin-bottom:8px">{ext.name}</h3>
-              <p>{ext.description}</p>
+              <div class="section-kicker" style="margin-bottom:6px">{pillar.tag}</div>
+              <h3 style="margin-bottom:8px">{pillar.title}</h3>
+              <p>{pillar.description}</p>
             </div>
-            <span class="card-code">{ext.code}</span>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- As Seis Frentes de Atuação -->
-  <section id="frentes" class="section">
+  <!-- Discord -->
+  <section id="discord" class="section" aria-labelledby="discordHeading">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Disciplinas nos Bastidores</div>
-        <h2 class="section-title">Seis frentes internas de atuação</h2>
+        <div class="section-kicker">Yuko Place · Servidor Oficial</div>
+        <h2 id="discordHeading" class="section-title">Arquitetura enxuta e governança horizontal</h2>
         <p class="section-desc">
-          Diferente das extensões voltadas ao público, as 6 frentes internas são as disciplinas técnicas combinadas nos bastidores de cada projeto para sustentar qualidade, registro e LGPD.
+          Poucos canais ativos (regra de demanda de 2 semanas) e papéis simples ligados ao que cada pessoa faz — sem rótulos hierárquicos teatrais.
         </p>
       </div>
 
-      <div class="lab-panel">
-        <div class="grid-2">
-          <ul class="clean-list">
-            {frontColA.map((front) => (
-              <li>
-                <span>
-                  <strong>{front.title}</strong> — {front.description}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <ul class="clean-list">
-            {frontColB.map((front) => (
-              <li>
-                <span>
-                  <strong>{front.title}</strong> — {front.description}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Convite Voluntário à Comunidade no Discord -->
-  <section id="discord" class="section" style="border-top:1px solid var(--md-outline-variant)">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">Convite Voluntário à Comunidade · Sem Vínculo Contratual</div>
-        <h2 class="section-title">Convite voluntário à comunidade no Discord</h2>
-        <p class="section-desc">
-          Separado da contratação bilateral de projetos (Termo v1.0), este espaço é um convite aberto e voluntário para desenvolvedores independentes e interessados trocarem conhecimento técnico e acompanharem frentes abertas sem vínculo empregatício ou societário.
-        </p>
-      </div>
-
-      <div class="m3-card tonal-secondary">
-        <span class="stage-step-badge">convite voluntário · participação autônoma</span>
-        <div class="grid-2">
-          <div>
-            <h3 style="margin-bottom:14px">Estrutura dos canais</h3>
-            <ul class="clean-list">
-              {channelItems.map((item) => (
-                <li>
-                  <span>
-                    <strong>{item.title}:</strong> {item.description}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {guidelineItems.map((item) => (
+      <div class="grid-3" style="margin-bottom:24px">
+        {DISCORD_ROLES.map((item) => (
+          <article class="m3-card">
             <div>
-              <h3 style="margin-bottom:8px">{item.title}</h3>
+              <h3 style="margin-bottom:6px">{item.role}</h3>
               <p>{item.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="control-table-wrap">
+        <dl class="control-dl">
+          {DISCORD_CHANNELS.map((group) => (
+            <div class="control-dl-row">
+              <dt>
+                {group.category}
+                <span style="display:block; font-size:0.78rem; font-weight:500; opacity:0.8; margin-top:2px">
+                  {group.visibility}
+                </span>
+              </dt>
+              <dd>
+                <strong>{group.channels}</strong>
+                <span style="display:block; margin-top:4px">{group.purpose}</span>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
+      </div>
 
-        <div class="hero-actions" style="margin-top:8px;margin-bottom:0">
-          <a
-            href={DISCORD_INVITE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-primary"
-          >
-            Aceitar convite para o Discord ↗
-          </a>
-          <a href="/ciclo/#triagem" class="btn btn-outline">Ver como funciona a triagem</a>
-        </div>
+      <div class="hero-actions" style="margin-top:24px; margin-bottom:0">
+        <a
+          href={DISCORD_INVITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          Entrar no servidor Discord ↗
+        </a>
+        <a href="/projetos/" class="btn btn-tonal">Ver Projetos &amp; DK Dimos</a>
       </div>
     </div>
   </section>

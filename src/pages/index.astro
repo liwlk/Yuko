@@ -2,69 +2,69 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SplitButton from '../components/SplitButton';
 import HeroSculpture from '../components/HeroSculpture';
-import YukoContinuityStage from '../components/YukoContinuityStage';
-import YukoOrderSimulator from '../components/YukoOrderSimulator';
+import YukoCycleStage from '../components/YukoCycleStage';
 import {
-  AUDIENCE_CARDS,
-  CONTINUITY_STAGES,
   DISCORD_INVITE_URL,
+  GITHUB_REPO_URL,
   HERO_METRICS,
   HERO_TRUST_SEALS,
   HOME_FAQ_ITEMS,
-  HOME_GOVERNANCE_LINKS,
   HOME_PILLARS,
+  HOME_QUICK_LINKS,
+  SPACE_CARDS,
   SPLIT_SHORTCUTS,
+  SPRINT_STAGES,
 } from '../data/yuko';
 ---
 
 <BaseLayout
-  title="Yuko — Software com Respaldo Coletivo para Microempresas e Desenvolvedores"
-  description="Software sob medida para microempresas sem caixa-preta: comunidade em implantação gradual com revisão de 2+ pares, repositório central, LGPD e suporte."
-  ogImageAlt="Símbolo e marca Yuko — Software com respaldo coletivo para microempresas e desenvolvedores independentes"
+  title="Yuko — Comunidade, Laboratório Digital & Hub de Projetos"
+  description="Comunidade brasileira e laboratório independente de construção digital. Desenvolvedores, IA, design, jogos e projetos associados como a DK Dimos."
+  ogImageAlt="Yuko — Comunidade, Laboratório Digital e Hub de Projetos"
   activePath="/"
   footerVariant="monument"
   faqItems={HOME_FAQ_ITEMS}
 >
-  <!-- 1. Hero Section -->
+  <!-- 1. Hero -->
   <section class="hero" aria-labelledby="heroHeading">
     <div class="container hero-grid">
       <div>
         <div class="studio-badge hero-kicker">
-          Comunidade técnica brasileira · Em implantação gradual
+          Comunidade &amp; Laboratório Digital · v1.0
         </div>
 
         <h1 id="heroHeading" class="hero-title">
-          Software com <span class="accent-word">respaldo</span> coletivo, sem caixa-preta.
+          Construa, teste e <span class="accent-word">compartilhe</span> no seu ritmo.
         </h1>
 
         <p class="hero-lead">
-          Sua microempresa ganha um sistema sob medida sem ficar presa a uma única pessoa: desenvolvedores independentes constroem com código centralizado sob seu controle, conferido por 2+ profissionais e suporte combinado — comunidade em implantação gradual.
+          A Yuko é um hub brasileiro independente onde desenvolvedores, criadores, entusiastas de IA e jogadores convivem no Discord, tocam sprints curtas sob licença MIT e acolhem projetos associados com autonomia própria — como a DK Dimos.
         </p>
 
         <div class="hero-actions">
           <SplitButton
             client:load
-            mainLabel="Simular pedido"
-            mainHref="#simulador"
+            mainLabel="Entrar no Discord ↗"
+            mainHref={DISCORD_INVITE_URL}
             items={SPLIT_SHORTCUTS}
           />
 
-          <a href="/ciclo/" class="btn btn-tonal">Entender o Ciclo e Modelo</a>
+          <a href="/projetos/" class="btn btn-tonal">Explorar Projetos</a>
         </div>
 
-        <div class="hero-audience-bar" role="group" aria-label="Atalhos por perfil">
-          <span class="hero-audience-label">Comece pelo seu perfil:</span>
+        <div class="hero-audience-bar" role="group" aria-label="Atalhos rápidos">
+          <span class="hero-audience-label">Comece por aqui:</span>
           <div class="hero-audience-links">
-            <a href="#cardMicroempresa" class="btn btn-outline hero-audience-btn">
-              Sou microempresa <span aria-hidden="true">→</span>
+            <a href="#cardComunidade" class="btn btn-outline hero-audience-btn">
+              Comunidade &amp; Lab <span aria-hidden="true">→</span>
             </a>
-            <a href="#cardDesenvolvedor" class="btn btn-outline hero-audience-btn">
-              Sou desenvolvedor <span aria-hidden="true">→</span>
+            <a href="#cardAssociado" class="btn btn-outline hero-audience-btn">
+              Projeto associado: DK Dimos <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
 
-        <div class="hero-metrics" aria-label="Indicadores estruturais da Yuko">
+        <div class="hero-metrics" aria-label="Destaques estruturais da Yuko">
           {HERO_METRICS.map((metric) => (
             <div class="metric-pill">
               <span class="metric-val">{metric.value}</span>
@@ -73,7 +73,7 @@ import {
           ))}
         </div>
 
-        <ul class="hero-trust-strip" aria-label="Salvaguardas objetivas do processo">
+        <ul class="hero-trust-strip" aria-label="Princípios práticos da Yuko v1.0">
           {HERO_TRUST_SEALS.map((seal) => (
             <li class="hero-trust-seal">
               <svg
@@ -99,20 +99,20 @@ import {
     </div>
   </section>
 
-  <!-- 2. 2 Públicos (Microempresas e Desenvolvedores com paridade visual) -->
-  <section id="atuacao" class="section" aria-labelledby="atuacaoHeading">
+  <!-- 2. Comunidade vs. Projeto Associado -->
+  <section id="espaco" class="section" aria-labelledby="espacoHeading">
     <div class="container">
       <div class="plans-header">
         <div>
-          <div class="section-kicker">Parceria assistida</div>
-          <h2 id="atuacaoHeading" class="section-title" style="margin-bottom:0">
-            Fim do isolamento para quem cria, fim da caixa-preta para quem contrata
+          <div class="section-kicker">Modelo de Hub</div>
+          <h2 id="espacoHeading" class="section-title" style="margin-bottom:0">
+            Um espaço aberto para criar — e casa organizada para projetos associados
           </h2>
         </div>
       </div>
 
       <div class="plans-grid">
-        {AUDIENCE_CARDS.map((card) => (
+        {SPACE_CARDS.map((card) => (
           <article
             id={card.id}
             class={card.featured ? 'audience-card plan-card featured' : 'audience-card plan-card'}
@@ -139,8 +139,8 @@ import {
               {card.secondaryCtaLabel && card.secondaryCtaHref && (
                 <a
                   href={card.secondaryCtaHref}
-                  target={card.secondaryExternal ? '_blank' : undefined}
-                  rel={card.secondaryExternal ? 'noopener noreferrer' : undefined}
+                  target={card.secondaryCtaExternal ? '_blank' : undefined}
+                  rel={card.secondaryCtaExternal ? 'noopener noreferrer' : undefined}
                   class="btn btn-tonal"
                 >
                   {card.secondaryCtaLabel}
@@ -153,110 +153,84 @@ import {
     </div>
   </section>
 
-  <!-- 3. Como protegemos a continuidade de cada projeto -->
-  <section id="continuidade" class="stage-section" aria-labelledby="continuidadeHeading">
-    <div class="container">
-      <YukoContinuityStage
-        client:visible={{ rootMargin: '250px' }}
-        stages={CONTINUITY_STAGES}
-        headingId="continuidadeHeading"
-      />
-    </div>
-  </section>
-
-  <!-- 4. 3 Pilares Estruturais -->
-  <section id="pilares" class="section" aria-labelledby="pilaresHeading">
+  <!-- 3. Regra 70/30 -->
+  <section id="ritmo" class="section" aria-labelledby="ritmoHeading">
     <div class="container">
       <div class="section-head">
-        <div class="section-kicker">Como a rede funciona</div>
-        <h2 id="pilaresHeading" class="section-title">Engrenagens claras, do pedido ao suporte</h2>
+        <div class="section-kicker">Equilíbrio Diário</div>
+        <h2 id="ritmoHeading" class="section-title">Regra 70/30: convivência que sustenta entrega</h2>
         <p class="section-desc">
-          Seis extensões integradas, um ciclo de seis etapas sem caixa-preta e simplicidade técnica com foco em LGPD.
+          Comunidade que só fala de tarefa esvazia rápido. Na Yuko, o vínculo diário em jogos, calls e conversa alimenta entregas públicas enxutas e consistentes.
         </p>
       </div>
 
-      <div class="features-grid">
+      <div class="ratio-bar-card" aria-label="Proporção 70% convivência e 30% execução pública">
+        <div class="ratio-bar-track">
+          <div class="ratio-segment ratio-social">
+            <strong>70% Convivência &amp; Retenção</strong>
+            <span>Discord, jogos, calls e troca diária</span>
+          </div>
+          <div class="ratio-segment ratio-build">
+            <strong>30% Execução Pública</strong>
+            <span>1 artefato aberto a cada 2–4 semanas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Sprints em 5 passos -->
+  <section id="sprints" class="section" aria-labelledby="sprintsHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Yuko Work</div>
+        <h2 id="sprintsHeading" class="section-title">Como uma ideia vira entrega em 5 passos</h2>
+        <p class="section-desc">
+          Fluxo leve para projetos temporários e tarefas em comum — sem contratos mensais nem burocracia desproporcional.
+        </p>
+      </div>
+
+      <YukoCycleStage client:visible stages={SPRINT_STAGES} />
+    </div>
+  </section>
+
+  <!-- 5. Frentes em Foco -->
+  <section id="pilares" class="section" aria-labelledby="pilaresHeading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Escopos Atuais</div>
+        <h2 id="pilaresHeading" class="section-title">Onde a comunidade concentra energia hoje</h2>
+      </div>
+
+      <div class="grid-3">
         {HOME_PILLARS.map((pillar) => (
-          <article class={`feature-card feature-${pillar.variant}`}>
-            <div class="feature-card-body">
-              <div class="feature-shape-icon" aria-hidden="true">
-                {pillar.variant === 'arch' && (
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 3v18M3 12h18" />
-                  </svg>
-                )}
-                {pillar.variant === 'xl' && (
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M4 12h4l3-7 4 14 3-7h2" />
-                  </svg>
-                )}
-                {pillar.variant === 'soft' && (
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <rect x="4" y="10" width="16" height="10" rx="4" />
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                  </svg>
-                )}
-              </div>
-              <h3>{pillar.title}</h3>
+          <article class={pillar.tone === 'default' ? 'm3-card' : `m3-card ${pillar.tone}`}>
+            <div>
+              <div class="section-kicker" style="margin-bottom:8px">{pillar.kicker}</div>
+              <h3 style="margin-bottom:8px">{pillar.title}</h3>
               <p>{pillar.description}</p>
             </div>
-            <a href={pillar.href} class="feature-tag feature-link">{pillar.tag}</a>
+            <span class="card-code">{pillar.tag}</span>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 5. Simulador Prático de Pedido & Atuação na Comunidade -->
-  <section id="simulador" class="section" aria-labelledby="simuladorHeading">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-kicker">Simulador de Parceria</div>
-        <h2 id="simuladorHeading" class="section-title">
-          Veja como seu projeto ou atuação entra na rede
-        </h2>
-        <p class="section-desc">
-          Alterne entre Microempresa e Desenvolvedor para explorar prazos indicativos, faixa de complexidade (sem valores fechados em reais), enquadramento no Termo v1.0, cuidados de LGPD e gerar um resumo local em texto (.txt) pronto para triagem.
-        </p>
-      </div>
-
-      <YukoOrderSimulator client:visible={{ rootMargin: '200px' }} />
-    </div>
-  </section>
-
-  <!-- 6. Dúvidas Frequentes (P1–P9) -->
+  <!-- 6. FAQ -->
   <section id="duvidas" class="section" aria-labelledby="duvidasHeading">
     <div class="container">
       <div class="section-head">
         <div class="section-kicker">Dúvidas Frequentes</div>
-        <h2 id="duvidasHeading" class="section-title">
-          Perguntas diretas sobre contratação, código e entrada na rede
-        </h2>
-        <p class="section-desc">
-          Respostas objetivas baseadas no Manual Institucional v1.0 e no Termo Comercial v1.0, sem promessas fora do método.
-        </p>
+        <h2 id="duvidasHeading" class="section-title">Respostas diretas sobre a Yuko v1.0</h2>
       </div>
 
       <div class="faq-list">
         {HOME_FAQ_ITEMS.map((item) => (
-          <details class="faq-item" id={item.id}>
-            <summary class="faq-summary">
-              <span class="faq-question">{item.question}</span>
-              <span class="faq-icon" aria-hidden="true">+</span>
-            </summary>
+          <details class="faq-item">
+            <summary>{item.question}</summary>
             <div class="faq-answer">
               <p>{item.answer}</p>
-              {item.links && item.links.length > 0 && (
-                <div class="faq-links" aria-label="Referências relacionadas">
-                  {item.links.map((link) => (
-                    <a href={link.href} class="faq-link-pill">
-                      <span>{link.label}</span>
-                      <span aria-hidden="true">→</span>
-                    </a>
-                  ))}
-                </div>
-              )}
             </div>
           </details>
         ))}
@@ -264,54 +238,54 @@ import {
     </div>
   </section>
 
-  <!-- 7. CTA Manual Institucional v1.0, Governança & Discord -->
-  <section id="manual" class="section" aria-labelledby="manualCtaHeading" style="padding-block:16px 24px">
+  <!-- 7. Começar -->
+  <section id="comecar" class="section" aria-labelledby="comecarHeading">
     <div class="container">
-      <div class="cta-banner">
-        <div>
-          <h2 id="manualCtaHeading">Leia o Manual v1.0 ou chegue junto no Discord</h2>
-          <p>
-            Consulte as regras do Ciclo em 6 etapas, o Critério de Pronto (DoD), a proteção de dados na LGPD e o resumo do Termo Comercial v1.0 no Manual (guia orientativo, sem caráter contratual), ou participe da convivência diária no Discord — espaço voluntário e autônomo, sem vínculo empregatício ou societário.
-          </p>
-          <div class="manual-quick-links" aria-label="Acessos diretos a documentos e privacidade">
-            <a href="/manual/#termo" class="btn btn-tonal btn-sm">Resumo do Termo v1.0</a>
-            <a href="/manual/#glossario" class="btn btn-tonal btn-sm">Glossário v1.0</a>
-            <a href="/governanca/#privacidade" class="btn btn-tonal btn-sm">Privacidade &amp; LGPD</a>
-          </div>
-        </div>
-        <div class="hero-actions" style="margin-bottom:0">
-          <a href="/manual/" class="btn btn-primary">Abrir Manual v1.0</a>
-          <a
-            href={DISCORD_INVITE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-tonal"
-          >
-            Entrar no Discord ↗
-          </a>
-        </div>
+      <div class="section-head">
+        <div class="section-kicker">Próximo Passo</div>
+        <h2 id="comecarHeading" class="section-title">Entre na conversa ou acompanhe pelo código</h2>
       </div>
 
-      <div class="manual-governance-box" aria-labelledby="manualGovHeading">
-        <div class="manual-gov-head">
-          <div>
-            <div class="section-kicker">Governança e Transparência</div>
-            <h3 id="manualGovHeading" class="manual-gov-title">
-              Regras verificáveis antes de contratar ou contribuir
-            </h3>
-          </div>
-          <a href="/governanca/" class="btn btn-outline btn-sm">Explorar Qualidade &amp; LGPD →</a>
-        </div>
-        <div class="manual-gov-grid">
-          {HOME_GOVERNANCE_LINKS.map((item) => (
-            <article class="manual-gov-card">
-              <span class="manual-gov-badge">{item.badge}</span>
-              <h4 class="manual-gov-card-title">{item.title}</h4>
-              <p class="manual-gov-card-desc">{item.description}</p>
-              <a href={item.href} class="manual-gov-link">{item.ctaLabel}</a>
-            </article>
-          ))}
-        </div>
+      <div class="grid-3">
+        {HOME_QUICK_LINKS.map((link) => (
+          <article class={link.tone === 'default' ? 'm3-card' : `m3-card ${link.tone}`}>
+            <div>
+              <div class="section-kicker" style="margin-bottom:8px">{link.kicker}</div>
+              <h3 style="margin-bottom:8px">{link.title}</h3>
+              <p>{link.description}</p>
+            </div>
+            <div style="margin-top:auto">
+              <a
+                href={link.href}
+                target={link.external ? '_blank' : undefined}
+                rel={link.external ? 'noopener noreferrer' : undefined}
+                class="btn btn-outline btn-sm"
+              >
+                {link.ctaLabel}
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="hero-actions" style="margin-top:28px; margin-bottom:0">
+        <a
+          href={DISCORD_INVITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          Entrar no Discord ↗
+        </a>
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-tonal"
+        >
+          Ver no GitHub ↗
+        </a>
+        <a href="/manual/" class="btn btn-outline">Ler Manual v1.0</a>
       </div>
     </div>
   </section>

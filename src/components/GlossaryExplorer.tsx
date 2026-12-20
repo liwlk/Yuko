@@ -80,7 +80,7 @@ export default function GlossaryExplorer({ terms }: GlossaryExplorerProps) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ex.: LGPD, DoD, chore, Issue, Termo v1.0..."
+              placeholder="Ex.: Yukon, 70/30, DK Dimos, Sprint, MIT..."
             />
             {hasActiveFilter && (
               <button

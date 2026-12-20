@@ -14,9 +14,8 @@ const REQUEST_TIMEOUT_MS = 15_000;
 
 const EXPECTED_200_PATHS = [
   '/',
+  '/projetos/',
   '/extensoes/',
-  '/ciclo/',
-  '/governanca/',
   '/manual/',
   '/robots.txt',
   '/sitemap-index.xml',

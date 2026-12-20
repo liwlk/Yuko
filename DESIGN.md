@@ -1,53 +1,23 @@
-# Yuko Institucional — Material You 3 Expressive Design System (v2.0)
+# Yuko v1.0 — Design System (Monocromático Oslo)
 
-Sistema de design e arquitetura frontend da **Yuko**, alinhado ao **Manual Institucional da Yuko — v1.0** e ao **Termo de Prestação de Serviços e Política Comercial — v1.0**, desenvolvido sobre **Node.js + Astro + React 19 + TypeScript + Tailwind CSS v4 + GSAP (`ScrollTrigger`) + Lenis + ESLint + Playwright**. O padrão visual oficial adota **Monocromático Oslo** (`oslo`, `#fafafa` / `#0e1012`) com tipografia self-hosted (`Fraunces`, `DM Sans` e `JetBrains Mono`), alto contraste WCAG 2.2 AA e abertura instantânea sem tela de splash (`SiteIntro`).
+Sistema visual e arquitetural do portal oficial da **Yuko v1.0** (comunidade brasileira, laboratório digital e hub de projetos associados).
 
-## Arquitetura Multi-Rota (`trailingSlash: 'always'`)
+## Identidade
 
-- **`/` (`src/pages/index.astro`)**:
-  - **Hero**: proposta de parceria assistida com respaldo coletivo (`§1.3` em implantação gradual), emblema `<YukoMark />`, escultura vetorial `HeroSculpture` (4 pétalas + 3 nós nomeados: `Executor`, `2+ Revisores`, `Repositório & Suporte`) e `SplitButton` acessível direcionando para `#simulador`.
-  - **`#atuacao`**: paridade visual e estrutural entre Microempresas e Desenvolvedores (2 CTAs por card).
-  - **`#continuidade`**: palco **`Como protegemos a continuidade de cada projeto`** (`YukoContinuityStage.tsx`, contido em `<= 100vh`) com 4 marcos e atalho permanente para `/ciclo/#papeis` (sem `data-stage-lens`).
-  - **`#pilares`**: 3 cards unificados com glossários em PT-BR integrados.
-  - **`#simulador`**: `YukoOrderSimulator.tsx` (`client:visible`) com estritamente 2 abas (`Microempresa | Desenvolvedor`), grupos visíveis (`Papel na rede`, `Alcance`, `Momento`, `Dados & LGPD`), medidor adimensional `Piso ↔ Teto` (`Nível 1–4`, sem valores em R$), enquadramento comercial no **Termo v1.0** (`Assinatura Mensal` / `Termo Aditivo` + titularidade `mediante quitação` em `§9.1`, licença **MIT** comunitária em `§9.2`, aviso prévio formal em `§8.1`, `Desligamento Assistido sem vendor lock-in` e nota orientativa `§12.1`), 3 campos locais opcionais com guarda anti-PII (`§13.2–13.3`), prévia `<pre>` sanitizada, download `.txt` via `Blob`, cópia, guia de recepção em `Canais Institucionais e Gerais` no Discord + `Yuko Field` (`§8.1`, sem SLA fixo publicado) e bloco opcional pós-geração em `.sim-what-next` para envio voluntário via `POST /api/triagem/` (`P9`: checkbox de consentimento LGPD obrigatório, exibição de `protocolId` em região `aria-live="polite"` para `protocol-only`, `forwarded`, `400` ou `502`, e preservação integral do fallback `.txt` + cópia + Discord/`Yuko Field`).
-  - **`#duvidas`**: 7 itens `<details>`/`<summary>` semânticos cobrindo perguntas frequentes (`P1–P9`, incluindo critérios de recusa `P5`, habilitação `2+` `P7` e envio opcional `/api/triagem` `P9`).
-  - **`#manual`** e **Monument Footer** (`variant="monument"`).
-- **`/extensoes/` (`src/pages/extensoes.astro` · Extensões & Rede)**: `#fundamentos` dividido em 3 subblocos com título (`Pilares da Marca`, `Diretrizes Visuais & Marca Monocromática` e `Trajetória Histórica de Maturação NYX → Expliance → Yuko`), `#extensoes` (6 extensões canônicas em implantação gradual), `#frentes` (6 frentes internas), `#discord` (`Canais Institucionais e Gerais`, `Canais de Conhecimento Técnico`, `Canais Temporários de Projetos Ativos` e conduta voluntária) e rodapé compacto.
-- **`/ciclo/` (`src/pages/ciclo.astro`)**: `#etapas` (6 etapas sem dupla numeração `1.`–`6.`, destaque tonal apenas nas etapas 04 e 06), `#triagem` (`TRIAGE_VIABILITY`, `TRIAGE_PRIORITIZATION` com `Nível de Criticidade Operacional`, `TRIAGE_REFUSAL_CRITERIA` com os 4 critérios objetivos de recusa e transparência de ausência de SLA fixo — `P5` / `ALE-105`), `#registro` (ficha oficial em issue proibindo combinado apenas verbal), `#papeis` (`Papéis na Entrega`, `Protocolos de Continuidade` com regra de `5 dias úteis` / `mais de 5 dias úteis` e `REVIEWER_QUALIFICATION_CRITERIA` com os 4 critérios de habilitação de revisores `2+` — `P7` / `ALE-105`), `#modelo-comercial` (4 cards do **Termo v1.0** com titularidade sob medida mediante quitação, licença **MIT** comunitária e nota `§12.1`) e rodapé compacto.
-- **`/governanca/` (`src/pages/governanca.astro`)**: `#arquitetura` (DoD completo com `chore`, auditoria automatizada de dependências, 4 cards `STACK_ITEMS` sem lock-in e nota de titularidade sob medida + **licença MIT** em `LICENSE`), `#seguranca` (seção autônoma e uniforme cobrindo SQLi/XSS, HTTPS/Argon2/`.env.example` e auditoria automatizada pré-encerramento), `#privacidade` (LGPD, Regra de Ouro e ilha interativa `<GovernanceChecklist client:visible />` em `#diagnostico-prontidao`), `#etica` (`Mediação de Conflitos em 3 Passos` e `Autonomia sem Vínculo`) e rodapé compacto.
-- **`/manual/` (`src/pages/manual.astro`)**: `#quadro` usando `<dl class="control-dl">` semântico (sem `<table>` e sem overflow horizontal em mobile), `#origem` (ressalvas jurídicas, linhagem `NYX → Expliance → Yuko`, implantação gradual e síntese do `Termo v1.0` com titularidade mediante quitação e **licença MIT**) e `#glossario` (`<GlossaryExplorer client:visible />` com `<label>` visível, chips de categoria, botão limpar `×`, região `aria-live="polite"`, span completo para resultado único e verbete `Licença MIT & Titularidade`).
-- **`/404.html` (`src/pages/404.astro`)**: página de erro em PT-BR com `noindex, nofollow` e omissão de `canonical`/`og:url`.
+- **Paleta padrão:** `oslo` (`light`: `#fafafa` / `#111315`, `dark`: `#0e1012` / `#f4f5f7`), com contraste `WCAG 2.2 AA` e 4 sementes opcionais no seletor `Aparência` (`terracota`, `botanico`, `oceanico`, `ameixa`).
+- **Tipografia self-hosted:** `Fraunces Variable` (display/títulos), `DM Sans Variable` (corpo/UI) e `JetBrains Mono Variable` (metadados, tags e códigos).
+- **Wordmark & Emblema:** palavra `"Yuko"` + `<YukoMark />` oficializado para favicon, avatar do Discord, selos compactos e Open Graph (`public/assets/og-yuko.png`).
 
-## Ilha de Autodiagnóstico (`GovernanceChecklist.tsx`)
+## Rotas (`trailingSlash: 'always'`)
 
-- **`src/components/GovernanceChecklist.tsx` + `src/components/governance-checklist.css`**: componente React hidratado sob demanda (`client:visible`) dentro de `/governanca/#privacidade` (`#diagnostico-prontidao`).
-- **Funcionalidade & Privacidade**: ferramenta gratuita (`P1.8`) 100% client-side, sem coleta de PII e com **0 requisições externas**; organiza 8 controles em 2 eixos (`Continuidade & Titularidade` e `LGPD & Segurança`), atualiza dinamicamente o placar de prontidão (`Atenção prioritária` → `Base em construção` → `Boa maturidade operacional` → `Prontidão completa`), barra `role="progressbar"`, regiões `aria-live="polite"`, resumo qualitativo de lacunas, `Copiar diagnóstico` (Clipboard API + fallback `execCommand` + `<pre>`), `Limpar marcações` e CTA para `/#simulador`.
+- **`/` (`index.astro`):** Hero (`SplitButton` para Discord + atalhos + `HeroSculpture`), comparação `Comunidade & Lab` × `Projeto Associado (DK Dimos)`, barra visual `70/30`, palco interativo de sprints (`YukoCycleStage`), escopos em foco, FAQ e atalhos finais.
+- **`/projetos/` (`projetos.astro`):** `<ProjectHubGrid />` com filtros `Todos | Open Source | Sprints | Associados`, `<YukoCycleStage />` e critérios de associação (`DK Dimos` como referência ativa).
+- **`/extensoes/` (`extensoes.astro`):** pilares **Yukon / Oslo / Verona**, as **6 extensões** (`Place`, `Dev`, `Inline`, `Make`, `Work`, `Field`), focos atuais e estratégia *Hub, não Ilha*, papéis e categorias do Discord.
+- **`/manual/` (`manual.astro`):** quadro de controle (`<dl>`), premissa e limites, linhagem (`Guildas/E-Sports → NYX → Expliance → Yuko`), modelo de hub, licença **MIT**/segurança/LGPD e `<GlossaryExplorer />`.
+- **`/404.html` (`404.astro`):** erro PT-BR com `noindex, nofollow`.
 
-## Recepção Serverless & Validação Anti-PII (`api/triagem.ts` + `triage-validation.ts`)
+## Redirecionamentos (`vercel.json`)
 
-- **`api/triagem.ts`**: Vercel Function (`POST /api/triagem/`, com rewrite em `vercel.json` de `/api/triagem/` → `/api/triagem` compatível com `trailingSlash: true`, `Cache-Control: no-store` e `X-Content-Type-Options: nosniff`). Aceita exclusivamente `POST` com `Content-Type: application/json` até `16 KB` (`MAX_TRIAGE_BODY_BYTES`), valida o payload via `validateTriagePayload` e emite `protocolId` (`YK-TRI-AAAAMMDD-XXXXXX`).
-  - **Modo `protocol-only` (padrão sem `YUKO_TRIAGE_WEBHOOK_URL`)**: valida e retorna `200` com protocolo local sem realizar chamadas externas.
-  - **Modo `forwarded` (com `YUKO_TRIAGE_WEBHOOK_URL` `https:`, ou `http:` local em `localhost`/`127.0.0.1`)**: encaminha `POST` JSON com `redirect: 'error'` e timeout de `4000 ms`, retornando `200` (`mode: 'forwarded'`) ou `502 FORWARD_FAILED` (preservando `protocolId` para fallback).
-- **`src/lib/triage-validation.ts`**: módulo puro compartilhado com `normalizeTriageText` (remoção de controles ASCII, bidi/invisíveis, HTML e URIs perigosas), `detectSensitivePii` (bloqueio `400 PII_DETECTED` para CPF, RG, cartão/Luhn, CVV, chaves privadas, tokens/JWT, webhooks Discord e atribuições de senha, além de suporte opcional a `blockEmails`/`blockPhones`), validação obrigatória de `lgpdConsent === true` (`CONSENT_REQUIRED`) e geração determinística/entrópica de `protocolId` (`generateTriageProtocolId`).
-
-## Camada de Dados, Operação & Licença
-
-- **Módulos de Dados (`src/data/`)**: `core.ts` (constantes globais, sementes, `NAV_ITEMS`), `home.ts` (Home e FAQ `P1–P9`), `simulator.ts` (matriz adimensional, `Termo v1.0`, `SIMULATOR_NEXT_STEP_GUIDES` e `SIMULATOR_DIRECT_TRIAGE_CONFIG`), `pages.ts` (subpáginas, `TRIAGE_REFUSAL_CRITERIA`, `REVIEWER_QUALIFICATION_CRITERIA` e glossário categorizado) e `yuko.ts` (barrel `export *`).
-- **Camadas de Estilo (`src/styles/`)**: `global.css` importa em ordem `tokens.css`, `shell.css`, `sections-home.css` e `sections-subpages.css` (enquanto `governance-checklist.css` é importado diretamente em `GovernanceChecklist.tsx`). Tokens garantem `--md-outline-ui` (`>= 3.0:1`), contraste de trilha do simulador (`>= 3.5:1`) e tipografia self-hosted em todas as rotas.
-- **Operação, Templates, Variáveis & Licença (`ALE-107`, `ALE-108`)**:
-  - `LICENSE` (MIT oficial, `Copyright (c) 2026 Yuko`) e `"license": "MIT"` em `package.json` (`P8`, `Termo §9.2`).
-  - `.env.example` (liberado via `!.env.example` no `.gitignore`) documentando `YUKO_TRIAGE_WEBHOOK_URL` sem segredos reais (`Manual §10.4–10.5`).
-  - `.github/ISSUE_TEMPLATE/`: formulários estruturados `triagem-microempresa.yml` e `ingresso-desenvolvedor.yml` (`Manual §8.1, §9.1–9.2`).
-  - `docs/operacao/`: `kit-conversao-simulador.md` (fluxo `#simulador` → recepção/triagem → issue → Anexo I) e `template-anexo-i-termo-v1.md` (minuta em branco do `Anexo I` do `Termo v1.0` com guarda anti-PII).
-
-## Resoluções Institucionais (`P5`, `P7`, `P8`, `P9`)
-
-- **`P5` (`ALE-105`, `Manual §8.1` & `§1.3`)**: 4 critérios objetivos de recusa na triagem (`TRIAGE_REFUSAL_CRITERIA`) e priorização por `Nível de Criticidade Operacional` em `/ciclo/#triagem` e FAQ, mantendo ausência de SLA fixo na implantação gradual.
-- **`P7` (`ALE-105`, `Manual §7.2`, `§8.4`)**: 4 critérios objetivos de entrada e habilitação de revisores `2+` (`REVIEWER_QUALIFICATION_CRITERIA`: domínio da stack, adesão ao Manual v1.0 e DoD `§10.2–10.5`, independência em relação ao Executor e validação técnica por pares) em `/ciclo/#papeis` e FAQ.
-- **`P8` (`ALE-108`, `Termo §9.1–9.3`)**: licença **MIT** oficial na raiz (`LICENSE`, `package.json`) para bibliotecas e componentes comunitários (`§9.2`), preservando titularidade exclusiva da microempresa sobre o código sob medida mediante quitação (`§9.1`).
-- **`P9` (`ALE-106` / `ALE-109`)**: recepção complementar opcional no `#simulador` via `POST /api/triagem/` com consentimento LGPD e guarda anti-PII (*Privacy by Design*), mantendo geração inicial 100% local e fallback permanente via `.txt`, cópia, `Canais Institucionais e Gerais` no Discord e `Yuko Field`.
-
-## Temas, Acessibilidade & Qualidade
-
-- **5 Sementes × 2 Polaridades × 2 Movimentos**: padrão `oslo` (`light`, `expressive`, `theme-color` `#fafafa`), mais `terracota`, `botanico`, `oceanico` e `ameixa` no popover `Aparência` (alvos `>= 40px`), persistidos em `localStorage` (`yuko_seed`, `yuko_mode`, `yuko_motion`) com fallback seguro para valores corrompidos e sincronização dinâmica de favicon SVG.
-- **Landmarks & Navegação**: `#inicio-pagina` (`aria-hidden="true"`), `.skip-link[href="#conteudo"]`, `<main id="conteudo" tabindex="-1">`, hidratação preguiçosa (`client:visible`) abaixo da dobra e conformidade validada via `astro check`, `tsc --noEmit`, `tsc -p tests/e2e/tsconfig.json --noEmit`, ESLint 10 (`--max-warnings=0`), Playwright + `@axe-core/playwright` e auditoria estática `CONF-01..08`.
+- `/ciclo/` → `/projetos/` (`308`)
+- `/governanca/` → `/manual/#regras` (`308`)
+- Site 100% estático (sem endpoints serverless `/api/*`).

@@ -1,0 +1,47 @@
+name: Projeto Associado (Yuko Field)
+description: Solicite espaço isolado na categoria PARCEIROS do Discord e cartão identificado em /projetos/.
+title: "[Associado] "
+labels: ["projeto-associado"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Projetos associados mantêm **identidade, operação e responsabilidade jurídica próprias**, separados da marca principal **Yuko**.
+        **Segurança:** não envie credenciais, dados sensíveis ou contratos privados aqui.
+  - type: input
+    id: projeto
+    attributes:
+      label: Nome do projeto
+      placeholder: "Ex.: DK Dimos"
+    validations:
+      required: true
+  - type: input
+    id: responsavel
+    attributes:
+      label: Responsável ativo no hub
+      placeholder: "Seu nome/nick no Discord ou GitHub"
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que o projeto faz (resumo público)
+      placeholder: "Resumo curto em 2–3 linhas para eventual exibição em /projetos/."
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link público (opcional)
+      placeholder: "https://..."
+  - type: checkboxes
+    id: criterios
+    attributes:
+      label: Confirmação dos critérios do Manual v1.0
+      options:
+        - label: O projeto mantém identidade, atendimento e responsabilidades independentes da Yuko.
+          required: true
+        - label: Não faremos spam, golpes nem exposição de dados pessoais ou segredos.
+          required: true
+        - label: Aceitamos o espaço isolado em PARCEIROS e o selo "Projeto Associado" no portal.
+          required: true
